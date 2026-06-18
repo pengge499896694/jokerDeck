@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>小白 Docker 实战教程（Rocky Linux）</title>
+<style>
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.8;
+    background: #f7f9fa;
+    color: #333;
+    padding: 20px;
+}
+h1, h2, h3 {
+    color: #1f2937;
+}
+code {
+    background: #eef2ff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, monospace;
+}
+pre {
+    background: #1e293b;
+    color: #e5e7eb;
+    padding: 14px;
+    overflow-x: auto;
+    border-radius: 8px;
+}
+.note {
+    background: #fffbe6;
+    border-left: 4px solid #f59e0b;
+    padding: 10px 14px;
+    margin: 12px 0;
+}
+.ok {
+    background: #ecfdf5;
+    border-left: 4px solid #10b981;
+    padding: 10px 14px;
+    margin: 12px 0;
+}
+.error {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 10px 14px;
+    margin: 12px 0;
+}
+.step {
+    background: white;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.05);
+}
+</style>
+</head>
+<body>
+
+<h1>🐳 Docker 小白实战教程（Rocky Linux）</h1>
+
+<p>本教程适合：第一次在 Linux 上用 Docker 搭建 Java 后端环境的小白。</p>
+
+<div class="ok">
+✅ 最终效果：<br>
+Nginx ↔ Java(JDK) ↔ MySQL ↔ Redis，<strong>容器之间全部互通</strong>
+</div>
+
+<!-- 第一步 -->
+<div class="step">
+<h2>第一步：停掉旧的 nginx 容器</h2>
+
+<pre>
+docker stop nginx
+docker rm nginx
+</pre>
+
+<p>确认端口已释放：</p>
+<pre>
+ss -lntp | grep :9091
+</pre>
+
+<div class="note">
+💡 如果没有任何输出，说明端口已经成功释放。
+</div>
+</div>
+
+<!-- 第二步 -->
+<div class="step">
+<h2>第二步：创建统一的目录结构</h2>
+
+<pre>
+mkdir -p /home/docker/nginx/{conf,conf.d,html,logs}
+mkdir -p /home/docker/mysql/{data,conf}
+mkdir -p /home/docker/redis
+</pre>
+</div>
+
+<!-- 第三步 -->
+<div class="step">
+<h2>第三步：创建 Docker 专用网络（非常重要）</h2>
+
+<pre>
+docker network create app-net
+</pre>
+
+<div class="ok">
+✅ 以后所有容器都加入 <code>app-net</code><br>
+✅ 容器之间用 <strong>容器名</strong> 互相访问
+</div>
+</div>
+
+<!-- ⭐ 新增：Docker 镜像加速（国内必看） -->
+<div class="step">
+<h2>⭐ 国内服务器必看：Docker 镜像加速</h2>
+
+<p>在国内服务器上拉取 <code>redis</code>、<code>mysql</code>、<code>nginx</code> 时，经常会出现：</p>
+
+<pre>
+Unable to find image 'redis:7' locally
+</pre>
+
+<div class="ok">
+✅ 这不是错误，只是 Docker 在告诉你：本地没有，我去网上拉。
+</div>
+
+<p>但如果卡住、超时，就需要配置 <strong>国内镜像加速器</strong>。</p>
+
+<h3>配置方法</h3>
+
+<pre>
+mkdir -p /etc/docker
+vim /etc/docker/daemon.json
+</pre>
+
+<p>写入以下内容：</p>
+
+<pre>
+{
+  "registry-mirrors": [
+    "https://docker.m.daocloud.io",
+    "https://hub-mirror.c.163.com",
+    "https://mirror.baidubce.com"
+  ]
+}
+</pre>
+
+<h3>重启 Docker</h3>
+
+<pre>
+systemctl daemon-reload
+systemctl restart docker
+</pre>
+
+<h3>验证</h3>
+
+<pre>
+docker info | grep -A 5 "Registry Mirrors"
+</pre>
+
+<div class="ok">
+✅ 配置完成后，Redis / MySQL / Nginx 拉取速度会明显变快。
+</div>
+</div>
+
+<!-- 第四步 -->
+<div class="step">
+<h2>第四步：启动 MySQL</h2>
+
+<pre>
+docker run -d \
+  --name mysql \
+  --network app-net \
+  -p 3306:3306 \
+  -v /home/docker/mysql/data:/var/lib/mysql \
+  -v /home/docker/mysql/conf:/etc/mysql/conf.d \
+  -e MYSQL_ROOT_PASSWORD=Root@123 \
+  --restart=always \
+  mysql:8.0
+</pre>
+
+<p>Java 中连接 MySQL：</p>
+<pre>
+jdbc:mysql://mysql:3306/数据库名
+</pre>
+</div>
+
+<!-- 第五步 -->
+<div class="step">
+<h2>第五步：启动 Redis</h2>
+
+<pre>
+docker run -d \
+  --name redis \
+  --network app-net \
+  -p 6379:6379 \
+  -v /home/docker/redis/data:/data \
+  --restart=always \
+  redis:7
+</pre>
+
+<div class="note">
+💡 如果看到 <code>Unable to find image 'redis:7' locally</code>，
+只要配置了上面的镜像加速，就会自动下载并启动。
+</div>
+
+<p>Java 中连接 Redis：</p>
+<pre>
+host: redis
+port: 6379
+</pre>
+</div>
+
+<!-- 第六步 -->
+<div class="step">
+<h2>第六步：启动 Nginx（端口映射）</h2>
+
+<pre>
+docker run --name nginx -d nginx:latest
+docker cp nginx:/etc/nginx/nginx.conf /home/docker/nginx/conf/
+docker cp nginx:/etc/nginx/conf.d /home/docker/nginx/
+docker cp nginx:/usr/share/nginx/html /home/docker/nginx/
+docker stop nginx && docker rm nginx
+</pre>
+
+<pre>
+docker run -d \
+  --name nginx \
+  --network app-net \
+  -p 80:80 \
+  -p 9091:9091 \
+  -v /home/docker/nginx/conf/nginx.conf:/etc/nginx/nginx.conf:ro \
+  -v /home/docker/nginx/conf.d:/etc/nginx/conf.d \
+  -v /home/docker/nginx/html:/usr/share/nginx/html \
+  -v /home/docker/nginx/logs:/var/log/nginx \
+  --restart=always \
+  nginx:latest
+</pre>
+
+<p>Nginx 反向代理 Java：</p>
+
+<pre>
+location /api/ {
+    proxy_pass http://app:8080/;
+}
+</pre>
+</div>
+
+<!-- 第七步 -->
+<div class="step">
+<h2>第七步：启动 Java（JDK 容器）</h2>
+
+<pre>
+docker run -d \
+  --name app \
+  --network app-net \
+  -p 8080:8080 \
+  -v /home/app:/app \
+  openjdk:17-jdk \
+  java -jar /app/your-spring-boot.jar
+</pre>
+</div>
+
+<!-- 第八步 -->
+<div class="step">
+<h2>第八步：验证容器互通</h2>
+
+<pre>
+docker exec -it app ping mysql
+docker exec -it nginx ping app
+</pre>
+
+<div class="ok">
+✅ 能 ping 通，说明 Docker 网络配置正确。
+</div>
+</div>
+
+<!-- 常见错误 -->
+<div class="step">
+<h2>❌ 新手常见错误</h2>
+
+<ul>
+<li>❌ Java 配置写成 <code>localhost:3306</code></li>
+<li>✅ 正确写法：<code>mysql:3306</code></li>
+</ul>
+
+<ul>
+<li>❌ 容器之间用 IP 地址</li>
+<li>✅ 正确做法：用 <strong>容器名</strong></li>
+</ul>
+</div>
+
+<!-- 最终结构 -->
+<div class="step">
+<h2>✅ 最终访问结构</h2>
+
+<pre>
+浏览器
+  ↓
+80 / 9091（宿主机）
+  ↓
+nginx 容器
+  ↓
+app（Java）容器
+  ↓↘
+mysql 容器   redis 容器
+</pre>
+</div>
+
+<div class="ok">
+🎉 到这一步，你已经完成了标准的 Docker 生产级环境搭建！
+</div>
+
+</body>
+</html>

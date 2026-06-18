@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="0.8" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <polygon points="16 2 28 8.5 28 23.5 16 30 4 23.5 4 8.5" fill="none" stroke="url(#g)" stroke-width="2" filter="url(#glow)"/>
+  <text x="16" y="21" text-anchor="middle" font-size="16" font-weight="800" fill="url(#g)" font-family="system-ui,sans-serif">J</text>
+</svg>

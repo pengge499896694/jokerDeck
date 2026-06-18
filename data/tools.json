@@ -1,0 +1,73 @@
+[ {
+  "id" : 1,
+  "categoryName" : "AI 工具",
+  "name" : "AI 模型工坊",
+  "description" : "Gemini / GPT / Claude / Grok / 豆包 / Kimi 模型对比与提示词生成",
+  "icon" : "Cpu",
+  "route" : "/tool/ai-guide",
+  "requiredPlan" : "体验会员"
+}, {
+  "id" : 2,
+  "categoryName" : "AI 工具",
+  "name" : "万能提示词库",
+  "description" : "文本创作、图片生成、视频生成、方案规划 四大类提示词模板",
+  "icon" : "Edit",
+  "route" : "/tool/ai-guide",
+  "requiredPlan" : "体验会员"
+}, {
+  "id" : 3,
+  "categoryName" : "DevOps 工具",
+  "name" : "Docker 实战教程",
+  "description" : "从零开始学习 Docker 容器化部署，涵盖 MySQL、Redis、Nginx、Java",
+  "icon" : "Tools",
+  "route" : "/tool/docker",
+  "requiredPlan" : "月度会员"
+}, {
+  "id" : 4,
+  "categoryName" : "开发教程",
+  "name" : "OpenCode CLI 教程",
+  "description" : "从 Node.js 安装到 AI 编程助手，学会用 OpenCode 高效开发",
+  "icon" : "Reading",
+  "route" : "/tool/opencode",
+  "requiredPlan" : "体验会员"
+}, {
+  "id" : 5,
+  "categoryName" : "开发教程",
+  "name" : "Codex 学习路径",
+  "description" : "提示词、代码理解、项目交付 — 把 AI 编程能力拆成可练习的课程",
+  "icon" : "Files",
+  "route" : "/tool/codex",
+  "requiredPlan" : "月度会员"
+}, {
+  "id" : 6,
+  "categoryName" : "DevOps 工具",
+  "name" : "Docker 镜像加速配置",
+  "description" : "国内 Docker 镜像源配置（daocloud / 163 / 百度）",
+  "icon" : "Tools",
+  "route" : "/tool/docker",
+  "requiredPlan" : "月度会员"
+}, {
+  "id" : 7,
+  "categoryName" : "开发教程",
+  "name" : "Claude 安装教程",
+  "description" : "Claude Desktop + Claude Code CLI 零基础安装使用教程（Windows/macOS）",
+  "icon" : "Cpu",
+  "route" : "/tool/claude-setup",
+  "requiredPlan" : "体验会员"
+}, {
+  "id" : 8,
+  "categoryName" : "开发教程",
+  "name" : "CC Switch 教程",
+  "description" : "跨平台 API 提供商切换工具，可视化配置 Claude / Codex / Gemini CLI",
+  "icon" : "Switch",
+  "route" : "/tool/ccswitch",
+  "requiredPlan" : "月度会员"
+}, {
+  "id" : 9,
+  "categoryName" : "开发教程",
+  "name" : "Codex++ 教程",
+  "description" : "Codex 桌面版增强启动器，解锁插件 / 会话管理 / 多供应商",
+  "icon" : "Lightning",
+  "route" : "/tool/codexpp",
+  "requiredPlan" : "体验会员"
+} ]

@@ -1,0 +1,3614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 专家速成指南：Gemini & GPT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #4285f4;
+            --primary-green: #10a37f;
+            --bg-gradient: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 35%, #c7d2fe 70%, #a5b4fc 100%);
+            --bg-mesh: radial-gradient(at 20% 30%, rgba(66,133,244,0.12) 0%, transparent 50%),
+                radial-gradient(at 80% 20%, rgba(16,163,127,0.1) 0%, transparent 45%),
+                radial-gradient(at 60% 80%, rgba(139,92,246,0.08) 0%, transparent 45%);
+            --card-bg: rgba(255, 255, 255, 0.92);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-image: var(--bg-gradient), var(--bg-mesh);
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            width: 520px;
+            height: 520px;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.35;
+            z-index: -1;
+            pointer-events: none;
+            transform: translateZ(0);
+            animation: floatBlob 12s ease-in-out infinite;
+        }
+
+        body::before {
+            left: -180px;
+            top: -140px;
+            background: radial-gradient(circle at 30% 30%, rgba(66, 133, 244, 0.55), rgba(66, 133, 244, 0) 60%);
+        }
+
+        body::after {
+            right: -200px;
+            bottom: -170px;
+            background: radial-gradient(circle at 30% 30%, rgba(16, 163, 127, 0.45), rgba(16, 163, 127, 0) 60%);
+            animation-delay: -6s;
+        }
+
+        @keyframes floatBlob {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(20px, 24px) scale(1.04); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body::before,
+            body::after {
+                animation: none;
+            }
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+            padding: 2rem 0;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar::-webkit-scrollbar { width: 10px; }
+        .sidebar::-webkit-scrollbar-track { background: transparent; }
+        .sidebar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+        body.dark-mode .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); border: 2px solid transparent; background-clip: padding-box; }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 0 1rem;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 0 1rem;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 0.9rem 1.2rem;
+            color: #555;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .nav-item i {
+            width: 1.35rem;
+            margin-right: 0.55rem;
+            text-align: center;
+            opacity: 0.95;
+        }
+
+        .nav-item:hover {
+            background: rgba(66, 133, 244, 0.1);
+            color: var(--primary-blue);
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: var(--primary-blue);
+            color: white;
+            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.3);
+        }
+
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 2rem 3rem;
+            width: calc(100% - 260px);
+            position: relative;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active-view {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeIn 1s ease-in-out;
+            position: relative;
+        }
+        #view-home header::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            margin: 1.5rem auto 0;
+            background: linear-gradient(90deg, var(--primary-blue), var(--primary-green));
+            border-radius: 2px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            color: #1e293b;
+            margin-bottom: 1rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 50%, var(--primary-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        p.subtitle {
+            font-size: 1.2rem;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(66, 133, 244, 0.2);
+            outline: 1px solid rgba(255, 255, 255, 0.45);
+            outline-offset: -1px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.65);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(66, 133, 244, 0.45);
+            box-shadow: 0 10px 36px rgba(0,0,0,0.12), 0 0 0 1px rgba(66,133,244,0.16), inset 0 1px 0 rgba(255,255,255,0.72);
+        }
+
+
+        .glow-active {
+            box-shadow: 0 0 25px rgba(66, 133, 244, 0.6), inset 0 0 10px rgba(66, 133, 244, 0.1) !important;
+            transform: translateY(-5px);
+        }
+
+        .home-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.1rem;
+            margin-top: 1.5rem;
+        }
+        @media (max-width: 960px) {
+            .home-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 520px) {
+            .home-grid { grid-template-columns: 1fr; }
+        }
+        .home-grid .quick-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 100%;
+            background: linear-gradient(180deg, var(--card-bg) 0%, rgba(255,255,255,0.85) 100%);
+            border-left: 4px solid rgba(66, 133, 244, 0.4);
+            transition: border-left-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+            padding: 1.15rem 1.25rem;
+            margin-bottom: 0;
+        }
+        .home-grid .quick-card .icon { font-size: 2rem; margin-bottom: 0.6rem; flex-shrink: 0; }
+        .home-grid .quick-card h3 { font-size: 1.15rem; margin-bottom: 0.4rem; flex-shrink: 0; }
+        .home-grid .quick-card p { font-size: 0.9rem; margin-bottom: 0.6rem; line-height: 1.45; flex: 1; min-height: 0; }
+        .home-grid .quick-card .model-tags { margin: 0.4rem 0 0.5rem; gap: 0.35rem; flex-shrink: 0; }
+        .home-grid .quick-card .model-tag { font-size: 0.75rem; padding: 0.2rem 0.5rem; }
+        .home-grid .quick-card .model-meta { font-size: 0.8rem; margin-bottom: 0.6rem; flex-shrink: 0; }
+        .home-grid .quick-card .card-actions { margin-top: auto; gap: 0.5rem; flex-shrink: 0; padding-top: 0.5rem; }
+        .home-grid .quick-card:hover {
+            border-left-color: var(--primary-blue);
+            box-shadow: 0 16px 40px rgba(66,133,244,0.15), 0 0 0 1px rgba(66,133,244,0.1);
+        }
+        .home-grid .quick-card:nth-child(2) { border-left-color: rgba(16,163,127,0.5); }
+        .home-grid .quick-card:nth-child(2):hover { border-left-color: var(--primary-green); box-shadow: 0 16px 40px rgba(16,163,127,0.12), 0 0 0 1px rgba(16,163,127,0.1); }
+        .home-grid .quick-card:nth-child(3) { border-left-color: rgba(243,156,18,0.5); }
+        .home-grid .quick-card:nth-child(3):hover { border-left-color: #f39c12; box-shadow: 0 16px 40px rgba(243,156,18,0.12), 0 0 0 1px rgba(243,156,18,0.1); }
+        .home-grid .quick-card:nth-child(4) { border-left-color: rgba(142,68,173,0.5); }
+        .home-grid .quick-card:nth-child(4):hover { border-left-color: #8e44ad; box-shadow: 0 16px 40px rgba(142,68,173,0.12), 0 0 0 1px rgba(142,68,173,0.1); }
+        .home-grid .quick-card:nth-child(5) { border-left-color: rgba(22,160,133,0.5); }
+        .home-grid .quick-card:nth-child(5):hover { border-left-color: #16a085; box-shadow: 0 16px 40px rgba(22,160,133,0.12), 0 0 0 1px rgba(22,160,133,0.1); }
+
+        .notice-card {
+            border: 1px solid rgba(230, 81, 0, 0.2);
+            background: rgba(230, 81, 0, 0.06);
+        }
+
+        .notice-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .model-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin: 0.75rem 0 0.9rem;
+        }
+
+        .model-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.28rem 0.65rem;
+            border-radius: 999px;
+            background: rgba(66, 133, 244, 0.12);
+            border: 1px solid rgba(66, 133, 244, 0.22);
+            color: #1a73e8;
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 0.2px;
+        }
+
+        .model-meta {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            margin-bottom: 1rem;
+        }
+
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-top: 0.85rem;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.62rem 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(66, 133, 244, 0.25);
+            background: rgba(66, 133, 244, 0.10);
+            color: #1a73e8;
+            font-weight: 900;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            user-select: none;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(0,0,0,0.08);
+        }
+
+        .action-btn.primary {
+            background: rgba(66, 133, 244, 0.16);
+            border-color: rgba(66, 133, 244, 0.35);
+        }
+
+        body.dark-mode .action-btn {
+            border: 1px solid rgba(116, 185, 255, 0.22);
+            background: rgba(116, 185, 255, 0.10);
+            color: #74b9ff;
+        }
+
+        body.dark-mode .notice-card {
+            border: 1px solid rgba(255, 138, 101, 0.28);
+            background: rgba(255, 138, 101, 0.08);
+        }
+
+        body.dark-mode .model-tag {
+            background: rgba(116, 185, 255, 0.14);
+            border: 1px solid rgba(116, 185, 255, 0.25);
+            color: #74b9ff;
+        }
+
+        body.dark-mode .model-meta { color: #b2bec3; }
+
+        .quick-card {
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-card .icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .quick-card .icon i {
+            filter: drop-shadow(0 10px 18px rgba(0,0,0,0.12));
+        }
+
+        .quick-card h3 {
+            margin-bottom: 0.8rem;
+        }
+
+        .quick-card p {
+            color: #666;
+            margin-bottom: 1rem;
+        }
+
+        .btn-jump {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(66, 133, 244, 0.1);
+            color: var(--primary-blue);
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+
+        .btn-jump i { margin-left: 0.4rem; }
+
+        .url-box {
+            background: #f1f3f4;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+        }
+
+        .url-box a {
+            color: #1a73e8;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .url-box a:hover { text-decoration: underline; }
+
+        .features {
+            list-style: none;
+        }
+
+        .features li {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .features li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+
+        .step-list { margin-left: 1.5rem; margin-top: 0.8rem; }
+
+        .step-list li { margin-bottom: 0.8rem; }
+
+        .gemini-title { color: var(--primary-blue); }
+
+        .gpt-title { color: var(--primary-green); }
+
+        .tips-section {
+            background: #fff3e0;
+            border-left: 5px solid #ff9800;
+        }
+
+        .formula {
+            background: #2c3e50;
+            color: #fff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 1.1rem;
+            margin: 1rem 0;
+        }
+
+        .example-box {
+            background: rgba(255,255,255,0.7);
+            padding: 1rem;
+            border-radius: 8px;
+        }
+
+        .preview-box { 
+            background: #f1f3f4; 
+            padding: 15px; 
+            border-radius: 8px; 
+            margin-top: 15px; 
+            font-family: monospace; 
+            font-size: 1.05rem; 
+            white-space: pre-wrap; 
+            color: #2c3e50; 
+            border-left: 4px solid var(--primary-blue); 
+        }
+
+        .copy-btn {
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: background 0.3s, transform 0.1s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .copy-btn:hover { background: #0b8265; }
+
+
+        .copy-btn i { opacity: 0.95; }
+
+        .task-type-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.8rem;
+        }
+
+        .task-form {
+            display: none;
+        }
+
+        .task-form.active-form {
+            display: block;
+        }
+
+        .task-type-btn {
+            padding: 0.9rem 1rem;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: #555;
+        }
+
+        .task-type-btn:hover {
+            border-color: var(--primary-blue);
+            background: rgba(66, 133, 244, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .task-type-btn.active {
+            border-color: var(--primary-blue);
+            background: var(--primary-blue);
+            color: white;
+            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.3);
+        }
+
+        .keyword-tips {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .keyword-category {
+            margin-bottom: 1.2rem;
+        }
+
+        .keyword-category:last-child {
+            margin-bottom: 0;
+        }
+
+        .keyword-category strong {
+            display: block;
+            margin-bottom: 0.6rem;
+            color: #2c3e50;
+        }
+
+        .keyword-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+
+        .keyword-tag {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            color: #555;
+        }
+
+        .keyword-tag:hover {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+            transform: scale(1.05);
+        }
+
+        .keyword-tag.selected {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary-green) 0%, #0d8f6f 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(16, 163, 127, 0.3);
+            margin-top: 1rem;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 163, 127, 0.4);
+        }
+
+        .generate-btn.secondary {
+            width: auto;
+            background: #f9fafb;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            box-shadow: none;
+            font-size: 0.95rem;
+            margin-top: 0.6rem;
+            padding: 0.6rem 1rem;
+        }
+
+        .generate-btn.secondary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+        }
+
+        .quick-fill-btn {
+            margin-top: 0.8rem;
+            padding: 0.7rem 1.5rem;
+            background: linear-gradient(135deg, #e65100 0%, #ff6f00 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(230, 81, 0, 0.3);
+        }
+
+        .quick-example {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .quick-example-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .quick-generate-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid rgba(66, 133, 244, 0.35);
+            background: rgba(66, 133, 244, 0.12);
+            color: #1a73e8;
+            font-weight: 800;
+            font-size: 0.92rem;
+            white-space: nowrap;
+        }
+
+        body.dark-mode .quick-generate-pill {
+            border: 1px solid rgba(116, 185, 255, 0.35);
+            background: rgba(116, 185, 255, 0.14);
+            color: #74b9ff;
+        }
+
+        .quick-example:hover {
+            transform: translateY(-2px);
+        }
+
+        .quick-fill-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(230, 81, 0, 0.4);
+        }
+
+        .theme-toggle {
+            position: fixed !important;
+            top: 1rem !important;
+            right: 1.5rem !important;
+            left: auto !important;
+            margin: 0 !important;
+            padding: 0.5rem 1rem 0.5rem 0.65rem;
+            background: #f1f5f9;
+            border: 1px solid rgba(66, 133, 244, 0.25);
+            border-radius: 999px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            color: #1e293b;
+        }
+
+        .theme-toggle i { color: #1e293b !important; font-size: 1.2rem; }
+        .theme-toggle .theme-toggle-text { color: #1e293b !important; }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+            background: #e2e8f0;
+        }
+
+        body.dark-mode .theme-toggle {
+            background: rgba(40, 40, 45, 0.95);
+            border-color: rgba(116, 185, 255, 0.25);
+            color: #e2e8f0;
+        }
+        body.dark-mode .theme-toggle i { color: #f5f6fa !important; }
+        body.dark-mode .theme-toggle .theme-toggle-text { color: #e2e8f0 !important; }
+
+        /* 首页模型卡片：整卡可点，弹出「跳转说明 / 去生成器」选择 */
+        .home-grid .quick-card { cursor: pointer; }
+        .home-grid .quick-card .card-actions {
+            pointer-events: none;
+            align-items: stretch;
+            flex-wrap: nowrap;
+        }
+        .home-grid .quick-card .card-actions .action-btn {
+            pointer-events: auto;
+            min-height: 2.25rem;
+            padding: 0.45rem 0.75rem;
+            font-size: 0.88rem;
+            flex: 1;
+            min-width: 0;
+            white-space: nowrap;
+        }
+        /* 卡片点击后的选择弹层 */
+        .card-choice-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            z-index: 9000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        .card-choice-overlay.show { opacity: 1; visibility: visible; }
+        .card-choice-modal {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 1.75rem 2rem;
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        body.dark-mode .card-choice-modal { background: rgba(40,40,45,0.98); border: 1px solid rgba(116,185,255,0.2); }
+        .card-choice-modal .card-choice-title { font-size: 1.1rem; font-weight: 800; color: #1e293b; margin-bottom: 1.25rem; }
+        body.dark-mode .card-choice-modal .card-choice-title { color: #e2e8f0; }
+        .card-choice-modal .card-choice-btns { display: flex; flex-direction: column; gap: 0.75rem; }
+        .card-choice-modal .card-choice-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card-choice-modal .card-choice-btn.btn-desc {
+            background: rgba(66,133,244,0.12);
+            color: var(--primary-blue);
+            border: 1px solid rgba(66,133,244,0.3);
+        }
+        .card-choice-modal .card-choice-btn.btn-desc:hover { background: rgba(66,133,244,0.2); transform: translateY(-1px); }
+        .card-choice-modal .card-choice-btn.btn-generator {
+            background: var(--primary-blue);
+            color: #fff;
+        }
+        .card-choice-modal .card-choice-btn.btn-generator:hover { box-shadow: 0 8px 24px rgba(66,133,244,0.4); transform: translateY(-1px); }
+        body.dark-mode .card-choice-modal .card-choice-btn.btn-desc { background: rgba(116,185,255,0.15); color: #74b9ff; border-color: rgba(116,185,255,0.35); }
+        /* 说明页底部：是否学会了 + 去生成器 */
+        .ripple {
+            position: relative;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .ripple-circle {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple 650ms ease-out;
+            background: rgba(255, 255, 255, 0.55);
+            pointer-events: none;
+        }
+
+        body.dark-mode .ripple-circle {
+            background: rgba(116, 185, 255, 0.35);
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        body.dark-mode { background: linear-gradient(135deg, #0f1115 0%, #1a1d23 40%, #2d3436 100%); color: #e0e0e0; }
+
+        body.dark-mode .card {
+            background: rgba(40, 40, 45, 0.85);
+            border: 1px solid rgba(116, 185, 255, 0.28);
+            outline: 1px solid rgba(255,255,255,0.06);
+            outline-offset: -1px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+        body.dark-mode .card:hover {
+            border-color: rgba(116, 185, 255, 0.55);
+            box-shadow: 0 10px 36px rgba(0,0,0,0.45), 0 0 0 1px rgba(116,185,255,0.22), inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+
+        body.dark-mode .sidebar { background: rgba(40, 40, 45, 0.9); box-shadow: 2px 0 20px rgba(0,0,0,0.5); }
+
+        body.dark-mode .sidebar-logo { color: #74b9ff; }
+
+        body.dark-mode .nav-item { color: #b2bec3; }
+
+        body.dark-mode .nav-item:hover { background: rgba(116, 185, 255, 0.15); color: #74b9ff; }
+
+        body.dark-mode .nav-item.active { background: #74b9ff; color: #121212; }
+
+        body.dark-mode h1 {
+            color: #f5f6fa;
+            background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 50%, #74b9ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        body.dark-mode p.subtitle { color: #b2bec3; }
+
+        body.dark-mode .home-grid .quick-card {
+            background: linear-gradient(180deg, rgba(40,40,45,0.9) 0%, rgba(35,38,42,0.85) 100%);
+        }
+
+        body.dark-mode .url-box { background: #2d3436; }
+
+        body.dark-mode .url-box a { color: #74b9ff; }
+
+        body.dark-mode .tips-section { background: #3e2723; border-left-color: #e65100; }
+
+        body.dark-mode .formula { background: #111; color: #00d2d3; }
+
+        body.dark-mode .example-box { background: rgba(0,0,0,0.4) !important; }
+
+        body.dark-mode .preview-box { background: #1a1a1a; color: #a29bfe; border-left-color: #74b9ff; }
+
+        body.dark-mode .quick-card p { color: #b2bec3; }
+
+        body.dark-mode .task-type-btn { background: #2d3436; border-color: #555; color: #b2bec3; }
+
+        body.dark-mode .task-type-btn:hover { border-color: #74b9ff; background: rgba(116, 185, 255, 0.1); }
+
+        body.dark-mode .task-type-btn.active { background: #74b9ff; color: #121212; border-color: #74b9ff; }
+
+        body.dark-mode .keyword-tips { background: #1a1a1a; }
+
+        body.dark-mode .keyword-tag { background: #2d3436; border-color: #555; color: #b2bec3; }
+
+        body.dark-mode .keyword-tag:hover { background: #74b9ff; color: #121212; border-color: #74b9ff; }
+
+        body.dark-mode .keyword-tag.selected { background: #74b9ff; color: #121212; border-color: #74b9ff; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+
+            .theme-toggle { top: 0.75rem; right: 0.75rem; left: auto; transform: none; padding: 0.4rem 0.75rem 0.4rem 0.5rem; font-size: 0.85rem; }
+            .theme-toggle i { font-size: 1.1rem; }
+            .theme-toggle:hover { transform: scale(1.08); }
+
+            .sidebar { position: sticky; top: 0; width: 100%; padding: 1rem; border-right: none; border-bottom: 1px solid rgba(0,0,0,0.1); flex-direction: row; overflow-x: auto; white-space: nowrap; align-items: center; z-index: 1000; background: var(--card-bg); backdrop-filter: blur(10px); }
+
+            .sidebar-logo { display: none; }
+
+            .nav-item { margin-bottom: 0; margin-right: 10px; padding: 10px 14px; font-size: 0.95rem; flex-shrink: 0; }
+
+            .main-content { margin-left: 0; padding: 1rem; }
+        }
+
+        .gpt-header-icon {
+            color: var(--primary-green);
+            margin-right: 0.55rem;
+            filter: drop-shadow(0 6px 12px rgba(16, 163, 127, 0.25));
+        }
+
+        .platform-tip {
+            margin-top: 0.8rem;
+            color: #666;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .guide-panel {
+            background: rgba(66, 133, 244, 0.05);
+            border: 1px solid rgba(66, 133, 244, 0.18);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-top: 1.2rem;
+        }
+
+        .guide-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.9rem;
+        }
+
+        .guide-title {
+            font-weight: 800;
+            color: #2c3e50;
+        }
+
+        body.dark-mode .guide-title { color: #f5f6fa; }
+
+        .guide-meta {
+            font-size: 0.95rem;
+            color: #555;
+            font-weight: 700;
+        }
+
+        body.dark-mode .guide-meta { color: #b2bec3; }
+
+        .guide-tips-list {
+            margin-top: 0.8rem;
+            padding-left: 1.2rem;
+        }
+
+        .guide-tips-list li {
+            margin: 0.35rem 0;
+        }
+
+        body.dark-mode .platform-tip {
+            color: #b2bec3;
+        }
+
+        /* 欢迎弹框 */
+        .welcome-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+        .welcome-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .welcome-modal {
+            background: linear-gradient(165deg, #ffffff 0%, #f8fafc 50%, #f1f5f9 100%);
+            border-radius: 24px;
+            padding: 2.25rem 2.5rem;
+            max-width: 440px;
+            width: 100%;
+            position: relative;
+            transform: scale(0.88) translateY(10px);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 32px 64px rgba(0,0,0,0.18), 0 0 0 1px rgba(255,255,255,0.8) inset, 0 0 0 1px rgba(66,133,244,0.12);
+        }
+        .welcome-modal::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 26px;
+            padding: 2px;
+            background: linear-gradient(135deg, rgba(66,133,244,0.5), rgba(16,163,127,0.35), rgba(66,133,244,0.25));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+        .welcome-overlay.show .welcome-modal {
+            transform: scale(1) translateY(0);
+        }
+        body.dark-mode .welcome-modal {
+            background: linear-gradient(165deg, rgba(45,52,54,0.98) 0%, rgba(30,35,40,0.98) 100%);
+            border: 1px solid rgba(116, 185, 255, 0.25);
+            box-shadow: 0 32px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(116,185,255,0.1) inset;
+        }
+        body.dark-mode .welcome-modal::before {
+            background: linear-gradient(135deg, rgba(116,185,255,0.4), rgba(0,210,211,0.25));
+        }
+        .welcome-modal .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 38px;
+            height: 38px;
+            border: none;
+            background: rgba(0,0,0,0.06);
+            color: #64748b;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.35rem;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, color 0.2s, transform 0.2s;
+        }
+        .welcome-modal .modal-close:hover {
+            background: rgba(66,133,244,0.12);
+            color: var(--primary-blue);
+            transform: rotate(90deg);
+        }
+        body.dark-mode .welcome-modal .modal-close {
+            background: rgba(255,255,255,0.08);
+            color: #94a3b8;
+        }
+        body.dark-mode .welcome-modal .modal-close:hover {
+            background: rgba(116,185,255,0.2);
+            color: #74b9ff;
+        }
+        .welcome-modal .modal-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            color: var(--primary-blue);
+            background: linear-gradient(135deg, rgba(66,133,244,0.15), rgba(16,163,127,0.1));
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(66,133,244,0.2);
+        }
+        body.dark-mode .welcome-modal .modal-icon {
+            background: linear-gradient(135deg, rgba(116,185,255,0.2), rgba(0,210,211,0.1));
+            color: #74b9ff;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        .welcome-modal h2 {
+            color: #1e293b;
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            padding-right: 2.5rem;
+            text-align: center;
+            letter-spacing: -0.02em;
+        }
+        .welcome-modal h2 .accent { color: var(--primary-blue); }
+        body.dark-mode .welcome-modal h2 { color: #f1f5f9; }
+        body.dark-mode .welcome-modal h2 .accent { color: #74b9ff; }
+        .welcome-modal .modal-desc {
+            color: #475569;
+            font-size: 0.95rem;
+            line-height: 1.65;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+        body.dark-mode .welcome-modal .modal-desc { color: #b2bec3; }
+        .welcome-modal .modal-hint {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            text-align: center;
+        }
+        body.dark-mode .welcome-modal .modal-hint { color: #64748b; }
+        .welcome-modal .modal-countdown {
+            display: block;
+            margin-top: 0.5rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            font-size: 1rem;
+        }
+        body.dark-mode .welcome-modal .modal-countdown { color: #74b9ff; }
+        .welcome-modal .modal-actions {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid rgba(0,0,0,0.08);
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        body.dark-mode .welcome-modal .modal-actions { border-top-color: rgba(255,255,255,0.08); }
+        .welcome-modal .btn-close-confirm {
+            padding: 0.65rem 1.5rem;
+            border-radius: 12px;
+            border: none;
+            background: var(--primary-blue);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .welcome-modal .btn-close-confirm:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(66,133,244,0.4);
+        }
+        /* 说明页滑到底部时自动弹出的弹框 */
+        .desc-scroll-done-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(3px);
+            z-index: 8800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        .desc-scroll-done-overlay.show { opacity: 1; visibility: visible; }
+        .desc-scroll-done-modal {
+            position: relative;
+            background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 20px;
+            padding: 2rem 2.25rem;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.18);
+            transform: scale(0.9);
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .desc-scroll-done-modal .modal-close {
+            position: absolute;
+            right: 0.75rem;
+            top: 0.75rem;
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.06);
+            color: #64748b;
+            font-size: 1.4rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+        .desc-scroll-done-modal .modal-close:hover {
+            background: rgba(66,133,244,0.12);
+            color: var(--primary-blue);
+        }
+        body.dark-mode .desc-scroll-done-modal .modal-close {
+            background: rgba(255,255,255,0.08);
+            color: #94a3b8;
+        }
+        body.dark-mode .desc-scroll-done-modal .modal-close:hover {
+            background: rgba(116,185,255,0.2);
+            color: #74b9ff;
+        }
+        .desc-scroll-done-modal .scroll-done-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        .desc-scroll-done-modal .scroll-done-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            border: 2px solid #e2e8f0;
+            background: #fff;
+            color: #64748b;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s, color 0.2s;
+        }
+        .desc-scroll-done-modal .scroll-done-btn-secondary:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+        body.dark-mode .desc-scroll-done-modal .scroll-done-btn-secondary {
+            background: transparent;
+            border-color: rgba(255,255,255,0.2);
+            color: #94a3b8;
+        }
+        body.dark-mode .desc-scroll-done-modal .scroll-done-btn-secondary:hover {
+            border-color: #74b9ff;
+            color: #74b9ff;
+        }
+        .desc-scroll-done-overlay.show .desc-scroll-done-modal { transform: scale(1); }
+        body.dark-mode .desc-scroll-done-modal {
+            background: linear-gradient(165deg, rgba(45,52,54,0.98) 0%, rgba(30,35,40,0.98) 100%);
+            border: 1px solid rgba(116,185,255,0.25);
+        }
+        .desc-scroll-done-modal .scroll-done-text {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 1.25rem;
+            line-height: 1.5;
+        }
+        body.dark-mode .desc-scroll-done-modal .scroll-done-text { color: #e2e8f0; }
+        .desc-scroll-done-modal .scroll-done-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            border: none;
+            background: var(--primary-blue);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .desc-scroll-done-modal .scroll-done-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(66,133,244,0.4);
+        }
+        .desc-scroll-sentinel { height: 1px; margin: 0; padding: 0; pointer-events: none; visibility: hidden; }
+        .fab-to-generator {
+            display: none;
+            position: fixed;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 500;
+            padding: 0.85rem 1.25rem;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary-blue), #5a9cf5);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(66,133,244,0.4);
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .fab-to-generator.show { display: inline-flex; }
+        .fab-to-generator:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 12px 32px rgba(66,133,244,0.5);
+        }
+        body.dark-mode .fab-to-generator {
+            background: linear-gradient(135deg, #74b9ff, #0984e3);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+        /* 右侧浮动：回首页（说明页、生成器页显示） */
+        .fab-back-home {
+            display: none;
+            position: fixed;
+            right: 1.5rem;
+            top: 38%;
+            transform: translateY(-50%);
+            z-index: 500;
+            padding: 0.85rem 1.25rem;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, #64748b, #475569);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(71,85,105,0.4);
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .fab-back-home.show { display: inline-flex; }
+        .fab-back-home.alone { top: 50%; }
+        .fab-back-home:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 12px 32px rgba(71,85,105,0.5);
+        }
+        body.dark-mode .fab-back-home {
+            background: linear-gradient(135deg, #94a3b8, #64748b);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        /* 手机端适配 */
+        @media (max-width: 900px) {
+            .app-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                padding: 0.75rem 1rem 0.6rem;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                box-shadow: 0 2px 12px rgba(15,23,42,0.08);
+            }
+            .sidebar-logo {
+                font-size: 1.1rem;
+                margin: 0;
+                padding-right: 0.5rem;
+                white-space: nowrap;
+            }
+            .sidebar nav {
+                flex-direction: row;
+                gap: 0.5rem;
+                padding: 0;
+                overflow-x: auto;
+            }
+            .nav-item {
+                padding: 0.55rem 0.8rem;
+                font-size: 0.9rem;
+                white-space: nowrap;
+            }
+            .nav-item:hover {
+                transform: none;
+            }
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding: 1.25rem 1.25rem 1.75rem;
+            }
+            header {
+                margin-bottom: 2rem;
+            }
+            h1 {
+                font-size: 2rem;
+            }
+            p.subtitle {
+                font-size: 1rem;
+            }
+            .card {
+                padding: 1.4rem 1.25rem;
+                margin-bottom: 1.5rem;
+            }
+            .home-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .theme-toggle {
+                top: 0.6rem;
+                right: 0.6rem;
+                transform: none;
+            }
+            .theme-toggle-text {
+                font-size: 0.8rem;
+            }
+            .fab-to-generator,
+            .fab-back-home {
+                right: 1rem;
+                left: auto;
+                top: auto;
+                bottom: 1.1rem;
+                transform: none;
+            }
+            .fab-back-home.show {
+                margin-right: 3.5rem;
+            }
+            .fab-back-home.alone {
+                bottom: 1.1rem;
+                margin-right: 0;
+            }
+            .fab-to-generator:hover,
+            .fab-back-home:hover {
+                transform: scale(1.05);
+            }
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.7rem;
+            }
+            p.subtitle {
+                font-size: 0.9rem;
+            }
+            .card {
+                padding: 1.2rem 1rem;
+            }
+            .home-grid {
+                grid-template-columns: 1fr;
+            }
+            .model-meta {
+                font-size: 0.85rem;
+            }
+            .theme-toggle {
+                padding: 0.35rem 0.7rem;
+            }
+        }
+
+ 
+    </style>
+</head>
+<body>
+    <!-- 欢迎弹框：进入时显示，倒计时 3 秒可自动关闭，可手动关闭 -->
+    <div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-label="欢迎">
+        <div class="welcome-modal" id="welcomeModal">
+            <button type="button" class="modal-close" id="welcomeClose" aria-label="关闭">&times;</button>
+            <div class="modal-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <h2><span class="accent">欢迎来到</span> AI 探索中心</h2>
+            <p class="modal-desc">最常用的模型入口 + 可复用的提示词模板：写作、画图、视频、推理，一键开干。从下面选一个入口直接开始。</p>
+            <p class="modal-hint"><span id="welcomeCountdown">3</span> 秒后自动关闭</p>
+            <div class="modal-actions">
+                <button type="button" class="btn-close-confirm ripple" id="welcomeCloseBtn">知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 点击模型卡片时：选择「跳转说明」或「去生成器」 -->
+    <div class="card-choice-overlay" id="cardChoiceOverlay">
+        <div class="card-choice-modal" id="cardChoiceModal">
+            <p class="card-choice-title">跳转说明 还是 去生成器？</p>
+            <div class="card-choice-btns">
+                <button type="button" class="card-choice-btn btn-desc ripple" id="cardChoiceBtnDesc"><i class="fa-solid fa-circle-info"></i> 阅读说明</button>
+                <button type="button" class="card-choice-btn btn-generator ripple" id="cardChoiceBtnGenerator"><i class="fa-solid fa-wand-magic-sparkles"></i> 去生成器</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 暗黑模式切换：固定在页面右上角 -->
+    <button class="theme-toggle ripple" id="themeToggle" title="切换暗黑/浅色模式" aria-label="切换暗黑模式"><span class="theme-toggle-text" id="themeToggleText">暗黑模式</span></button>
+
+    <div class="app-container">
+        <!-- 左侧导航栏 -->
+        <aside class="sidebar">
+            <div class="sidebar-logo"> AI 速成指南</div>
+            <nav>
+                <a class="nav-item ripple active" data-target="view-home"><i class="fa-solid fa-compass"></i>探索首页</a>
+                <a class="nav-item ripple" data-target="view-prompts"><i class="fa-solid fa-wand-magic-sparkles"></i>万能提示词库</a>
+            </nav>
+        </aside>
+
+        <!-- 右侧主内容区 -->
+        <main class="main-content">
+            <!-- 右侧浮动：回首页（说明页、生成器页显示） -->
+            <button type="button" class="fab-back-home" id="fabBackHome" title="返回探索首页"><i class="fa-solid fa-compass"></i> 回首页</button>
+            <!-- 右侧浮动：去生成器（仅在说明页显示） -->
+            <button type="button" class="fab-to-generator" id="fabToGenerator" title="跳转到关键词生成器"><i class="fa-solid fa-wand-magic-sparkles"></i> 去生成器</button>
+
+            <!-- 视图 1：精美首页 -->
+            <div id="view-home" class="view-section active-view">
+                <header>
+                    <h1> AI 新手到专家：傻瓜式速成指南</h1>
+                    <p class="subtitle">10 分钟上手主流 AI 模型，效率拉满。</p>
+                </header>
+
+                <div class="card notice-card">
+                    <h3 style="color: #e65100;"><i class="fa-solid fa-shield-halved"></i>使用前提示：科学上网与账号/会员建议</h3>
+                    <ul class="step-list" style="margin-top: 0.75rem;">
+                        <li><strong>Gemini / GPT / Grok</strong> 通常需要<strong>科学上网</strong>才能稳定使用。<strong>Gemini 严格分地区</strong>，若提示“当前地区不支持”，请切换到支持地区的节点，<a href="javascript:void(0)" onclick="openGeminiRegionList()" style="font-weight: 700; color: #e65100; text-decoration: underline;">查看完整支持地区清单</a>。</li>
+                        <li>建议先购买<strong>谷歌账号</strong>（参考约 50 元/年），一站可用 Gemini / GPT / Grok；会员优先开 <strong>Gemini Pro</strong>，有需要再开 <strong>GPT Plus</strong>（参考约 30 元/月，可通过谷歌账号充值）。</li>
+                    </ul>
+                </div>
+
+                <div class="card notice-card" style="border-left: 4px solid var(--primary-blue);">
+                    <h3 style="color: var(--primary-blue);"><i class="fa-solid fa-route"></i>新手引导：科学上网的流程</h3>
+                    <ul class="step-list" style="margin-top: 0.75rem;">
+                        <li><strong>推荐工具</strong>：<a href="https://clash-verge.org/zh-CN/download" target="_blank" rel="noopener noreferrer" style="font-weight: 700; color: var(--primary-blue); text-decoration: underline;">Clash Verge 下载</a></li>
+                        <li><strong>推荐节点</strong>：<a href="https://mojie.app/register?aff=wooJg8zS" target="_blank" rel="noopener noreferrer" style="font-weight: 700; color: var(--primary-blue); text-decoration: underline;">魔戒注册</a>，推荐购买 <strong>14.9 元 130GB 不限时间</strong>（性价比极高）。</li>
+                    </ul>
+                </div>
+
+                <div class="home-grid">
+                    <div class="card quick-card" data-platform="gemini" data-view="view-gemini" onclick="handleModelCardClick(event, 'gemini', 'view-gemini')">
+                        <div class="icon"><i class="fa-brands fa-google" style="color: var(--primary-blue);"></i></div>
+                        <h3 class="gemini-title">Google Gemini</h3>
+                        <p>谷歌生态之王，天生多模态，超大上下文，进阶画图与极速视频生成实战。</p>
+                        <div class="model-tags">
+                            <span class="model-tag">图片强</span>
+                            <span class="model-tag">视频强</span>
+                            <span class="model-tag">多模态</span>
+                        </div>
+                        <div class="model-meta">额度：按账号/地区/会员变化；工具：按入口支持为准（例如多模态、文件/图片理解）。</div>
+                        <div class="card-actions">
+                            <button class="action-btn" onclick="event.stopPropagation(); switchView('view-gemini','view-home')"><i class="fa-solid fa-circle-info"></i>看说明</button>
+                            <button class="action-btn primary" onclick="event.stopPropagation(); openPromptCenter('gemini')"><i class="fa-solid fa-wand-magic-sparkles"></i>去生成器</button>
+                        </div>
+                    </div>
+                    <div class="card quick-card" data-platform="gpt" data-view="view-gpt" onclick="handleModelCardClick(event, 'gpt', 'view-gpt')">
+                        <div class="icon"><i class="fa-solid fa-brain" style="color: var(--primary-green);"></i></div>
+                        <h3 class="gpt-title">OpenAI GPT</h3>
+                        <p>地表最强逻辑与代码，支持原生电脑控制与随时打断的思考模式。</p>
+                        <div class="model-tags">
+                            <span class="model-tag">编程强</span>
+                            <span class="model-tag">推理强</span>
+                            <span class="model-tag">自动化</span>
+                        </div>
+                        <div class="model-meta">额度：免费/Plus/团队版不同；工具：可接入能力视产品而定（例如 Codex 等）。</div>
+                        <div class="card-actions">
+                            <button class="action-btn" onclick="event.stopPropagation(); switchView('view-gpt','view-home')"><i class="fa-solid fa-circle-info"></i>看说明</button>
+                            <button class="action-btn primary" onclick="event.stopPropagation(); openPromptCenter('gpt')"><i class="fa-solid fa-wand-magic-sparkles"></i>去生成器</button>
+                        </div>
+                    </div>
+                    <div class="card quick-card" data-platform="grok" data-view="view-grok" onclick="handleModelCardClick(event, 'grok', 'view-grok')">
+                        <div class="icon"><i class="fa-solid fa-bolt" style="color: #f39c12;"></i></div>
+                        <h3 style="color: #f39c12;">xAI Grok</h3>
+                        <p>热点追踪与趋势解读更顺手，适合短评、观点提炼、标题与评论区互动。</p>
+                        <div class="model-tags">
+                            <span class="model-tag">热点强</span>
+                            <span class="model-tag">观点短评</span>
+                            <span class="model-tag">趋势解读</span>
+                        </div>
+                        <div class="model-meta">额度：按套餐/地区变化；工具：联网/多模态等能力以实际入口为准（例如 Antigravity 等）。</div>
+                        <div class="card-actions">
+                            <button class="action-btn" style="color:#f39c12; border-color: rgba(243,156,18,0.35); background: rgba(243,156,18,0.10);" onclick="event.stopPropagation(); switchView('view-grok','view-home')"><i class="fa-solid fa-circle-info"></i>看说明</button>
+                            <button class="action-btn primary" style="color:#f39c12; border-color: rgba(243,156,18,0.45); background: rgba(243,156,18,0.14);" onclick="event.stopPropagation(); openPromptCenter('grok')"><i class="fa-solid fa-wand-magic-sparkles"></i>去生成器</button>
+                        </div>
+                    </div>
+                    <div class="card quick-card" data-platform="doubao" data-view="view-doubao" onclick="handleModelCardClick(event, 'doubao', 'view-doubao')">
+                        <div class="icon"><i class="fa-solid fa-comments" style="color: #8e44ad;"></i></div>
+                        <h3 style="color: #8e44ad;">字节 豆包</h3>
+                        <p>中文写作与短视频脚本很友好，适合口播稿、标题、带货话术与排版润色。</p>
+                        <div class="model-tags">
+                            <span class="model-tag">中文写作</span>
+                            <span class="model-tag">短视频脚本</span>
+                            <span class="model-tag">上手快</span>
+                        </div>
+                        <div class="model-meta">额度：免费次数/权益以入口提示为准；工具：更偏中文内容生产与脚本输出。</div>
+                        <div class="card-actions">
+                            <button class="action-btn" style="color:#8e44ad; border-color: rgba(142,68,173,0.35); background: rgba(142,68,173,0.10);" onclick="event.stopPropagation(); switchView('view-doubao','view-home')"><i class="fa-solid fa-circle-info"></i>看说明</button>
+                            <button class="action-btn primary" style="color:#8e44ad; border-color: rgba(142,68,173,0.45); background: rgba(142,68,173,0.14);" onclick="event.stopPropagation(); openPromptCenter('doubao')"><i class="fa-solid fa-wand-magic-sparkles"></i>去生成器</button>
+                        </div>
+                    </div>
+                    <div class="card quick-card" data-platform="kimi" data-view="view-kimi" onclick="handleModelCardClick(event, 'kimi', 'view-kimi')">
+                        <div class="icon"><i class="fa-solid fa-file-lines" style="color: #16a085;"></i></div>
+                        <h3 style="color: #16a085;">Moonshot Kimi</h3>
+                        <p>长文阅读与要点抽取更舒服，适合报告/论文/合同总结、信息提取与行动清单。</p>
+                        <div class="model-tags">
+                            <span class="model-tag">长文总结</span>
+                            <span class="model-tag">信息抽取</span>
+                            <span class="model-tag">文档处理</span>
+                        </div>
+                        <div class="model-meta">额度：上传/长度/次数以入口提示为准；工具：适合长文粘贴/文档任务。</div>
+                        <div class="card-actions">
+                            <button class="action-btn" style="color:#16a085; border-color: rgba(22,160,133,0.35); background: rgba(22,160,133,0.10);" onclick="event.stopPropagation(); switchView('view-kimi','view-home')"><i class="fa-solid fa-circle-info"></i>看说明</button>
+                            <button class="action-btn primary" style="color:#16a085; border-color: rgba(22,160,133,0.45); background: rgba(22,160,133,0.14);" onclick="event.stopPropagation(); openPromptCenter('kimi')"><i class="fa-solid fa-wand-magic-sparkles"></i>去生成器</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 视图 4：Grok -->
+            <div id="view-grok" class="view-section">
+                <header>
+                    <h1> 探索 xAI Grok</h1>
+                    <p class="subtitle">更“在线”的问答与热点追踪体验（以实际账号权限为准）</p>
+                </header>
+                <div class="card notice-card">
+                    <h3 style="color: #e65100;"><i class="fa-solid fa-shield-halved"></i>使用前提示：科学上网与账号建议</h3>
+                    <ul class="step-list" style="margin-top: 1rem;">
+                        <li>Grok 往往需要<strong>科学上网</strong>才能稳定访问。</li>
+                        <li>你给的建议：优先购买<strong>谷歌账号</strong>（一站通），再按需开通对应会员与额度。</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="url-box">
+                         官方使用地址：<a href="https://grok.com" target="_blank" rel="noopener noreferrer">grok.com</a>
+                    </div>
+                    <h3> 核心优势（适合做什么？）</h3>
+                    <ul class="features" style="margin-top: 1rem;">
+                        <li><strong>热点/时事追踪：</strong> 适合做趋势总结、热点解读、舆情梳理（是否联网与数据源受产品策略影响）。</li>
+                        <li><strong>短平快的问答与改写：</strong> 适合快速产出观点、标题、短文案与评论风格文本。</li>
+                        <li><strong>工程化提示词：</strong> 适合做“先给结论，再给依据/要点”的结构化输出。</li>
+                    </ul>
+                </div>
+                <div class="card tips-section">
+                    <h3 style="color: #e65100;"> 额度/能力限制（重要提醒）</h3>
+                    <ul class="step-list">
+                        <li>不同地区/账号套餐的<strong>可用额度、联网能力、多模态能力</strong>可能不同。</li>
+                        <li>建议：需要长文与多轮深挖时，优先选支持大上下文的平台；需要热点时再用 Grok。</li>
+                    </ul>
+                </div>
+                <div class="desc-scroll-sentinel" aria-hidden="true"></div>
+            </div>
+
+            <!-- 视图 5：豆包 -->
+            <div id="view-doubao" class="view-section">
+                <header>
+                    <h1> 探索 字节 豆包</h1>
+                    <p class="subtitle">中文体验友好、上手快（以实际入口/权限为准）</p>
+                </header>
+                <div class="card">
+                    <div class="url-box">
+                         官方使用地址：<a href="https://www.doubao.com" target="_blank" rel="noopener noreferrer">doubao.com</a>
+                    </div>
+                    <h3> 核心优势（适合做什么？）</h3>
+                    <ul class="features" style="margin-top: 1rem;">
+                        <li><strong>中文写作与润色：</strong> 适合改写、扩写、口语化、排版成可发布内容。</li>
+                        <li><strong>短视频/社媒内容：</strong> 适合生成标题、脚本、口播稿、带货话术等。</li>
+                        <li><strong>新手友好：</strong> 适合小白照着模板填空快速出结果。</li>
+                    </ul>
+                </div>
+                <div class="card tips-section">
+                    <h3 style="color: #e65100;"> 额度/能力限制（重要提醒）</h3>
+                    <ul class="step-list">
+                        <li>不同入口可能有不同的<strong>免费额度/次数限制</strong>，以页面提示为准。</li>
+                        <li>需要严谨推理/代码时，建议优先选择更偏逻辑与代码的平台；豆包更适合“中文内容生产”。</li>
+                    </ul>
+                </div>
+                <div class="desc-scroll-sentinel" aria-hidden="true"></div>
+            </div>
+
+            <!-- 视图 6：Kimi -->
+            <div id="view-kimi" class="view-section">
+                <header>
+                    <h1> 探索 Moonshot Kimi</h1>
+                    <p class="subtitle">长文阅读、文档总结与信息提取（以实际账号权限为准）</p>
+                </header>
+                <div class="card">
+                    <div class="url-box">
+                         官方使用地址：<a href="https://kimi.moonshot.cn" target="_blank" rel="noopener noreferrer">kimi.moonshot.cn</a>
+                    </div>
+                    <h3> 核心优势（适合做什么？）</h3>
+                    <ul class="features" style="margin-top: 1rem;">
+                        <li><strong>长文总结：</strong> 适合论文/报告/合同/会议纪要的提炼与结构化总结。</li>
+                        <li><strong>信息抽取：</strong> 适合从长文本里抽取要点、时间线、人物关系、风险清单。</li>
+                        <li><strong>写作大纲：</strong> 适合先整理大纲，再逐段展开。</li>
+                    </ul>
+                </div>
+                <div class="card tips-section">
+                    <h3 style="color: #e65100;"> 额度/能力限制（重要提醒）</h3>
+                    <ul class="step-list">
+                        <li>不同账号可能有不同的<strong>上传大小、对话次数、联网能力</strong>限制，以产品提示为准。</li>
+                        <li>建议：长文/文档任务优先 Kimi；需要代码/自动化再切到 GPT；需要多模态强再用 Gemini。</li>
+                    </ul>
+                </div>
+                <div class="desc-scroll-sentinel" aria-hidden="true"></div>
+            </div>
+
+            <!-- 视图 2：Gemini -->
+            <div id="view-gemini" class="view-section">
+                <header>
+                    <h1> 探索 Google Gemini</h1>
+                    <p class="subtitle">免费多模态与谷歌生态之王</p>
+                </header>
+                <div class="card notice-card">
+                    <h3 style="color: #e65100;"><i class="fa-solid fa-shield-halved"></i>使用前提示：科学上网与会员建议</h3>
+                    <ul class="step-list" style="margin-top: 1rem;">
+                        <li>Gemini 通常需要<strong>科学上网</strong>。</li>
+                        <li><strong>严格分地区</strong>：如出现“当前城市/地区不支持”，请切换到<strong>标注为支持地区</strong>的节点（你的节点列表里已标注）。支持地区示例：美国、英国、新加坡、日本、台湾、法国、德国、澳大利亚、加拿大等。<a href="javascript:void(0)" onclick="scrollToGeminiRegions()" style="font-weight: 800; color: #e65100; text-decoration: underline;">查看完整支持地区清单</a></li>
+                        <li>你给的建议：优先开 <strong>Gemini Pro</strong>（谷歌账号归你自己），之后再按需开 GPT Plus 等。</li>
+                    </ul>
+                    <button class="copy-btn ripple" style="margin-top: 12px; background: rgba(230,81,0,0.12); color: #e65100; border: 1px solid rgba(230,81,0,0.25);" onclick="scrollToGeminiRegions()"><i class="fa-solid fa-location-dot"></i>查看支持地区清单</button>
+                </div>
+                <div class="card tips-section" id="gemini-region-list">
+                    <h3 style="color: #e65100;"> Gemini 支持的国家/地区（官方清单）</h3>
+                    <p style="color: #666; margin-top: 0.6rem;">说明：Google 会不定期调整可用地区，建议以官方页面为准。</p>
+                    <div class="url-box" style="margin-top: 0.8rem;">官方来源：<a href="https://support.google.com/gemini/answer/13575153" target="_blank" rel="noopener noreferrer">support.google.com/gemini/answer/13575153</a></div>
+                    <details style="margin-top: 1rem;" open>
+                        <summary style="cursor: pointer; font-weight: 800; color: #2c3e50;">点击展开支持地区清单（节选自官方“Gemini web app supported countries & territories”）</summary>
+                        <div style="margin-top: 0.8rem;">
+                            <ul class="step-list" style="columns: 2; column-gap: 2rem;">
+                                <li>Åland Islands</li>
+                                <li>Albania</li>
+                                <li>Algeria</li>
+                                <li>American Samoa</li>
+                                <li>Andorra</li>
+                                <li>Angola</li>
+                                <li>Anguilla</li>
+                                <li>Antarctica</li>
+                                <li>Antigua and Barbuda</li>
+                                <li>Argentina</li>
+                                <li>Armenia</li>
+                                <li>Aruba</li>
+                                <li>Australia</li>
+                                <li>Austria</li>
+                                <li>Azerbaijan</li>
+                                <li>Bahrain</li>
+                                <li>Bangladesh</li>
+                                <li>Barbados</li>
+                                <li>Belgium</li>
+                                <li>Belize</li>
+                                <li>Benin</li>
+                                <li>Bermuda</li>
+                                <li>Bhutan</li>
+                                <li>Bolivia</li>
+                                <li>Bosnia and Herzegovina</li>
+                                <li>Botswana</li>
+                                <li>Brazil</li>
+                                <li>British Indian Ocean Territory</li>
+                                <li>British Virgin Islands</li>
+                                <li>Brunei</li>
+                                <li>Bulgaria</li>
+                                <li>Burkina Faso</li>
+                                <li>Burundi</li>
+                                <li>Cabo Verde</li>
+                                <li>Cambodia</li>
+                                <li>Cameroon</li>
+                                <li>Canada</li>
+                                <li>Caribbean Netherlands</li>
+                                <li>Cayman Islands</li>
+                                <li>Central African Republic</li>
+                                <li>Chad</li>
+                                <li>Chile</li>
+                                <li>Mainland China (Workspace only)</li>
+                                <li>Christmas Island</li>
+                                <li>Cocos (Keeling) Islands</li>
+                                <li>Colombia</li>
+                                <li>Comoros</li>
+                                <li>Cook Islands</li>
+                                <li>Costa Rica</li>
+                                <li>Côte d'Ivoire</li>
+                                <li>Croatia</li>
+                                <li>Curaçao</li>
+                                <li>Czech Republic</li>
+                                <li>Democratic Republic of the Congo</li>
+                                <li>Denmark</li>
+                                <li>Djibouti</li>
+                                <li>Dominica</li>
+                                <li>Dominican Republic</li>
+                                <li>Ecuador</li>
+                                <li>Egypt</li>
+                                <li>El Salvador</li>
+                                <li>Equatorial Guinea</li>
+                                <li>Eritrea</li>
+                                <li>Estonia</li>
+                                <li>Eswatini</li>
+                                <li>Ethiopia</li>
+                                <li>Falkland Islands (Islas Malvinas)</li>
+                                <li>Faroe Islands</li>
+                                <li>Fiji</li>
+                                <li>Finland</li>
+                                <li>France</li>
+                                <li>French Guiana</li>
+                                <li>French Polynesia</li>
+                                <li>French Southern and Antarctic Lands</li>
+                                <li>Gabon</li>
+                                <li>Georgia</li>
+                                <li>Germany</li>
+                                <li>Ghana</li>
+                                <li>Gibraltar</li>
+                                <li>Greece</li>
+                                <li>Greenland</li>
+                                <li>Grenada</li>
+                                <li>Guadeloupe</li>
+                                <li>Guam</li>
+                                <li>Guatemala</li>
+                                <li>Guernsey</li>
+                                <li>Guinea</li>
+                                <li>Guinea-Bissau</li>
+                                <li>Guyana</li>
+                                <li>Haiti</li>
+                                <li>Heard Island and McDonald Islands</li>
+                                <li>Honduras</li>
+                                <li>Hungary</li>
+                                <li>Iceland</li>
+                                <li>India</li>
+                                <li>Indonesia</li>
+                                <li>Iraq</li>
+                                <li>Ireland</li>
+                                <li>Isle of Man</li>
+                                <li>Israel</li>
+                                <li>Italy</li>
+                                <li>Jamaica</li>
+                                <li>Japan</li>
+                                <li>Jersey</li>
+                                <li>Jordan</li>
+                                <li>Kazakhstan</li>
+                                <li>Kenya</li>
+                                <li>Kiribati</li>
+                                <li>Kosovo</li>
+                                <li>Kuwait</li>
+                                <li>Kyrgyzstan</li>
+                                <li>Latvia</li>
+                                <li>Lebanon</li>
+                                <li>Lesotho</li>
+                                <li>Liberia</li>
+                                <li>Liechtenstein</li>
+                                <li>Lithuania</li>
+                                <li>Luxembourg</li>
+                                <li>Malaysia</li>
+                                <li>Malta</li>
+                                <li>Mexico</li>
+                                <li>Moldova</li>
+                                <li>Monaco</li>
+                                <li>Mongolia</li>
+                                <li>Montenegro</li>
+                                <li>Morocco</li>
+                                <li>Namibia</li>
+                                <li>Nepal</li>
+                                <li>Netherlands</li>
+                                <li>New Zealand</li>
+                                <li>Nigeria</li>
+                                <li>Norway</li>
+                                <li>Oman</li>
+                                <li>Pakistan</li>
+                                <li>Philippines</li>
+                                <li>Poland</li>
+                                <li>Portugal</li>
+                                <li>Qatar</li>
+                                <li>Romania</li>
+                                <li>Saudi Arabia</li>
+                                <li>Singapore</li>
+                                <li>Slovakia</li>
+                                <li>Slovenia</li>
+                                <li>South Africa</li>
+                                <li>South Korea</li>
+                                <li>Spain</li>
+                                <li>Sri Lanka</li>
+                                <li>Sweden</li>
+                                <li>Switzerland</li>
+                                <li>Taiwan</li>
+                                <li>Thailand</li>
+                                <li>Tunisia</li>
+                                <li>Türkiye</li>
+                                <li>Ukraine</li>
+                                <li>United Arab Emirates</li>
+                                <li>United Kingdom</li>
+                                <li>United States</li>
+                                <li>Uruguay</li>
+                                <li>Uzbekistan</li>
+                                <li>Vietnam</li>
+                                <li>Zambia</li>
+                                <li>Zimbabwe</li>
+                            </ul>
+                            <p style="color:#666; margin-top: 0.8rem;">注：上面为页面展示用的清单（可能会随官方更新而变化）。如需完整/最新列表，请以上方官方链接为准。</p>
+                        </div>
+                    </details>
+                </div>
+                <div class="card">
+                    <div class="url-box">
+                         官方使用地址：<a href="https://gemini.google.com" target="_blank">gemini.google.com</a>
+                    </div>
+                    <h3> 核心优势（为什么用它？）</h3>
+                    <ul class="features" style="margin-top: 1rem;">
+                        <li><strong>谷歌生态无缝对接：</strong> 可以直接让它读取你的 Google Docs、Gmail 和 Google Drive 文件，办公神器。</li>
+                        <li><strong>实时联网检索：</strong> 依托谷歌强大的搜索引擎，随时获取最新、最快的新闻和资讯。</li>
+                        <li><strong>天生多模态：</strong> 不需要各种复杂的插件，它天生就能同时理解文字、图片、音频甚至视频，你可以直接把视频或长图扔给它分析。</li>
+                        <li><strong>超大上下文：</strong> 领先的上下文窗口，可以一次性吃透好几本厚厚的电子书内容。</li>
+                        <li><strong>图像生成能力：</strong> 支持高质量的 Text to Image 图像生成，可以创建各种风格的精美图片。</li>
+                        <li><strong>视频生成能力：</strong> 提供 Sora 级别的视频生成体验，支持多种镜头运动和场景效果。</li>
+                        <li><strong>规划生成能力：</strong> 擅长生成结构化的计划表格，可一键导出到 Google Sheets。</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3 style="color: var(--primary-blue);"> 使用技巧</h3>
+                    <ul class="step-list">
+                        <li>使用<strong>提示词神器</strong>生成专业的结构化提示词，然后复制到 Gemini 使用</li>
+                        <li>图像生成后可以点击图片全屏预览并右上角下载</li>
+                        <li>视频生成后可以在聊天框内直接播放并下载 MP4 文件</li>
+                        <li>生成的表格可以滚动到底部右下角，点击"导出到 Google Sheets"一键同步到云盘</li>
+                        <li>充分利用谷歌生态，让 AI 直接读取你的文档和邮件进行分析</li>
+                    </ul>
+                </div>
+                <div class="desc-scroll-sentinel" aria-hidden="true"></div>
+            </div>
+
+            <!-- 视图 3：GPT -->
+            <div id="view-gpt" class="view-section">
+                <header>
+                    <h1><i class="fa-solid fa-brain gpt-header-icon"></i>探索 OpenAI GPT</h1>
+                    <p class="subtitle">极致的逻辑推演与系统自动化控制</p>
+                </header>
+                <div class="card notice-card">
+                    <h3 style="color: #e65100;"><i class="fa-solid fa-shield-halved"></i>使用前提示：科学上网与账号建议</h3>
+                    <ul class="step-list" style="margin-top: 1rem;">
+                        <li>GPT 通常需要<strong>科学上网</strong>。</li>
+                        <li>你给的建议：先准备好<strong>谷歌账号</strong>（国外账号一站通），再按需开通 <strong>GPT Plus</strong> 等套餐与额度。</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="url-box">
+                         官方使用地址：<a href="https://chatgpt.com" target="_blank">chatgpt.com</a>
+                    </div>
+                    <h3> 核心优势（为什么用它？）</h3>
+                    <ul class="features" style="margin-top: 1rem;">
+                        <li><strong>原生电脑控制能力 (Computer Use)：</strong> 作为最前沿的突破，它不仅能打字，还能识别屏幕截图，甚至能够在你授权下操作鼠标和键盘自动化完成跨软件的工作流。</li>
+                        <li><strong>可打断的思考模式 (Thinking Mode)：</strong> 在给出最终答案前，它会先展示计划和推理过程。如果你发现它想偏了，可以<strong>随时打断并纠正方向</strong>，再也不用等它长篇大论完再重新修改提示词了。</li>
+                        <li><strong>极致的代码与逻辑能力：</strong> 融合了顶尖的逻辑推理与 Codex 的代码能力，无论是写复杂程序、排查 Bug，还是分析晦涩的长篇商业及法律文档，都是行业的标杆。</li>
+                        <li><strong>多模态理解：</strong> 支持图片、文档上传和分析，可以理解复杂的视觉内容。</li>
+                        <li><strong>联网搜索：</strong> 可以实时搜索网络获取最新信息，确保回答的时效性。</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <h3 style="color: var(--primary-green);"> 使用技巧</h3>
+                    <ul class="step-list">
+                        <li>使用<strong>提示词神器</strong>生成专业的结构化提示词，然后复制到 ChatGPT 使用</li>
+                        <li>遇到复杂问题时，开启 Thinking Mode 查看推理过程</li>
+                        <li>如果 AI 的思路不对，随时打断并纠正方向</li>
+                        <li>充分利用代码能力，让它帮你写程序、调试代码</li>
+                        <li>上传截图或文档，让 AI 帮你分析和处理</li>
+                    </ul>
+                </div>
+                <div class="desc-scroll-sentinel" aria-hidden="true"></div>
+            </div>
+
+            <!-- 视图 4：提示词 -->
+            <div id="view-prompts" class="view-section">
+                <header>
+                    <h1> 万能提示词库</h1>
+                    <p class="subtitle">不再烦恼怎么提问，小白秒变架构师</p>
+                </header>
+
+                <div class="card tips-section">
+                    <h3 style="color: #e65100;"> 傻瓜式 AI 沟通秘籍 (Prompt 公式)</h3>
+                    <p>跟 AI 交流不要像用搜索引擎搜关键词，请把它当成一个<strong>非常聪明的实习生</strong>。新手只需套用下面这个"万能公式"：</p>
+
+                    <div class="formula">
+                         万能公式 = [设定角色] + [明确任务] + [提供背景/细节] + [输出格式要求]
+                    </div>
+
+                    <h4> 举个栗子：</h4>
+                    <div class="example-box" style="margin-top: 0.5rem;">
+                        <strong> 新手错误问法：</strong><br>
+                        "怎么写一篇关于 AI 的短文？"<br><br>
+                        <strong> 专家级问法（结构化规范）：</strong>
+                        <div class="preview-box" id="expert-preview" style="margin-top: 10px; margin-bottom: 15px; font-size: 0.95rem;">【角色设定】
+你现在是一位资深的科技自媒体爆款文章作者。
+
+【任务目标】
+请帮我写一篇介绍 GPT 和 Gemini 的科普短文。
+
+【背景与细节】
+目标读者是对 AI 感兴趣但没有技术背景的小白，文章要幽默风趣，多用比喻，字数在500字左右。
+
+【输出要求】
+请以带有Emoji的纯文本格式输出，段落分明。</div>
+                        <button class="copy-btn ripple" id="copyExpertBtn"><i class="fa-regular fa-copy"></i>一键复制该提示词</button>
+                    </div>
+                </div>
+
+                <div class="card" id="prompt-generator">
+                    <h3 style="color: var(--primary-blue); margin-bottom: 1.5rem;"> 小白专属：万能提示词生成器</h3>
+                    <p>先选平台，再选择文本/图像/视频类型，点击关键词并补充描述，一键复制即可使用。</p>
+
+                    <div style="margin: 1.5rem 0;">
+                        <label style="font-weight: bold; color: #2c3e50; display: block; margin-bottom: 0.8rem;"> 选择平台：</label>
+                        <div class="task-type-grid">
+                            <button class="task-type-btn ripple platform-btn active" data-platform="gemini" onclick="jumpToPlatform('gemini')">
+                                Google Gemini
+                            </button>
+                            <button class="task-type-btn ripple platform-btn" data-platform="gpt" onclick="jumpToPlatform('gpt')">
+                                OpenAI GPT
+                            </button>
+                            <button class="task-type-btn ripple platform-btn" data-platform="grok" onclick="jumpToPlatform('grok')">
+                                xAI Grok
+                            </button>
+                            <button class="task-type-btn ripple platform-btn" data-platform="doubao" onclick="jumpToPlatform('doubao')">
+                                豆包
+                            </button>
+                            <button class="task-type-btn ripple platform-btn" data-platform="kimi" onclick="jumpToPlatform('kimi')">
+                                Kimi
+                            </button>
+                        </div>
+                        <p class="platform-tip" id="platform-tip">当前平台：Google Gemini</p>
+                        <div class="url-box" id="platform-url-box" style="margin-top: 0.8rem;">
+                            网页版地址：<a id="platform-url" href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">gemini.google.com</a>
+                        </div>
+                    </div>
+
+                    <div style="margin: 1.5rem 0;">
+                        <label style="font-weight: bold; color: #2c3e50; display: block; margin-bottom: 0.8rem;"> 选择模型（可自填）：</label>
+                        <div class="task-type-grid" style="grid-template-columns: 1fr;">
+                            <input id="model-input" type="text" placeholder="例：GPT / GPT-4o / Gemini 1.5 Pro（不确定就填 GPT 或 Gemini）" style="width: 100%; padding: 0.9rem 1rem; border: 2px solid #ddd; border-radius: 10px; font-size: 1rem; font-weight: 600; color: #555;" />
+                        </div>
+                    </div>
+
+                    <div style="margin: 1.5rem 0;">
+                        <label style="font-weight: bold; color: #2c3e50; display: block; margin-bottom: 0.8rem;"> 选择任务类型：</label>
+                        <div class="task-type-grid">
+                            <button class="task-type-btn ripple active" data-type="text" onclick="switchTaskType('text')">
+                                 文本创作
+                            </button>
+                            <button class="task-type-btn ripple" data-type="image" onclick="switchTaskType('image')">
+                                 图像生成
+                            </button>
+                            <button class="task-type-btn ripple" data-type="video" onclick="switchTaskType('video')">
+                                 视频生成
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="guide-panel" id="prompt-guide">
+                        <div class="guide-head">
+                            <div class="guide-title" id="guide-title">平台与任务建议</div>
+                            <div class="guide-meta" id="guide-model">当前模型：</div>
+                        </div>
+                        <div class="preview-box" id="guide-example" style="font-size: 0.95rem;">切换平台或任务类型后，这里会展示对应的范例提示词。</div>
+                        <button class="copy-btn ripple" id="copyGuideBtn" style="margin-top: 12px;"><i class="fa-regular fa-copy"></i>一键复制该范例</button>
+                        <ul class="guide-tips-list" id="guide-tips"></ul>
+                    </div>
+
+                    <!-- 文本创作表单 -->
+                    <div id="form-text" class="task-form active-form">
+                        <p style="color: #666; margin-bottom: 1rem;"> 适用于写文章、写代码、写方案等文本创作任务</p>
+                        <div class="keyword-tips">
+                            <h4 style="color: var(--primary-blue); margin-bottom: 1rem;">常用角色示例（点击选择）</h4>
+                            <div class="keyword-tags">
+                                <span class="keyword-tag" onclick="selectTextRole('资深旅游博主')">资深旅游博主</span>
+                                <span class="keyword-tag" onclick="selectTextRole('资深程序员')">资深程序员</span>
+                                <span class="keyword-tag" onclick="selectTextRole('专业营销策划师')">营销策划师</span>
+                                <span class="keyword-tag" onclick="selectTextRole('资深产品经理')">产品经理</span>
+                                <span class="keyword-tag" onclick="selectTextRole('专业文案撰稿人')">文案撰稿人</span>
+                                <span class="keyword-tag" onclick="selectTextRole('资深数据分析师')">数据分析师</span>
+                                <span class="keyword-tag" onclick="selectTextRole('企业规划师')">企业规划师</span>
+                                <span class="keyword-tag" onclick="selectTextRole('视频剪辑师')">视频剪辑</span>
+                                <span class="keyword-tag" onclick="selectTextRole('AI动漫导演')">AI动漫</span>
+                                <span class="keyword-tag" onclick="selectTextRole('分镜策划师')">分镜策划</span>
+                            </div>
+                        </div>
+                        <div class="preview-box" id="text-preview">点击上方角色标签，系统会自动生成提示词模板</div>
+                        <div style="margin-top: 1rem; background: #ffffff; padding: 1.1rem 1.2rem; border-radius: 10px; border: 1px solid #e5e7eb;">
+                            <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 0.8rem;">按照下面分块填写，每个【标题】为固定结构，只修改下面的具体内容即可：</p>
+                            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                                <div>
+                                    <div style="font-weight: 700; color: #374151; margin-bottom: 0.25rem;">【角色设定】</div>
+                                    <textarea id="text-section-role" rows="2" placeholder="例：你现在是一位资深旅游博主，擅长设计小众路线和深度体验。" style="width: 100%; padding: 0.7rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.95rem; resize: vertical;" oninput="updateTextPreviewWithCustom()"></textarea>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 700; color: #374151; margin-bottom: 0.25rem;">【任务目标】</div>
+                                    <textarea id="text-section-goal" rows="2" placeholder="例：请为我产出一份可直接发布的旅行攻略与行程安排。" style="width: 100%; padding: 0.7rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.95rem; resize: vertical;" oninput="updateTextPreviewWithCustom()"></textarea>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 700; color: #374151; margin-bottom: 0.25rem;">【交付物标准】</div>
+                                    <textarea id="text-section-deliverable" rows="2" placeholder="例：旅行攻略 + 行程规划 + 吃住行清单，可直接复制发小红书或公众号。" style="width: 100%; padding: 0.7rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.95rem; resize: vertical;" oninput="updateTextPreviewWithCustom()"></textarea>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 700; color: #374151; margin-bottom: 0.25rem;">【背景与细节（请按要点补充）】</div>
+                                    <textarea id="text-section-background" rows="3" placeholder="例：&#10;- 目的地：日本关西（大阪/京都/奈良）&#10;- 出行时间：5月中旬，樱花季后，人少景美&#10;- 人群：第一次出国旅行的年轻情侣&#10;- 预算：人均 8000 元以内&#10;- 偏好：人文+美食，不想赶行程" style="width: 100%; padding: 0.7rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.95rem; resize: vertical;" oninput="updateTextPreviewWithCustom()"></textarea>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 700; color: #374151; margin-bottom: 0.25rem;">【输出要求（行业标准）】</div>
+                                    <textarea id="text-section-output" rows="3" placeholder="例：&#10;- 用第二人称、口语化写作，适合小红书风格&#10;- 结构：总览 &gt; 每日行程 &gt; 住宿推荐 &gt; 美食清单 &gt; 注意事项&#10;- 每天给出【时间段-地点-玩法-交通-人均消费】&#10;- 结尾附 3 条本地避坑提醒" style="width: 100%; padding: 0.7rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 0.95rem; resize: vertical;" oninput="updateTextPreviewWithCustom()"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="margin-top: 0.9rem;">
+                            <label style="display: block; margin-bottom: 0.4rem; font-weight: 600; color: #555;"> 最终提示词预览（会自动根据上方分块组合，可继续微调）：</label>
+                            <textarea id="text-preview-editable" rows="8" placeholder="这里会自动根据上方分块内容组合成完整提示词，你也可以在此基础上继续微调再复制使用。" style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; resize: vertical;" readonly></textarea>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #555;"> 附加描述（可选）：</label>
+                            <textarea id="text-custom-extra" rows="2" placeholder="例：目标读者是职场新人，语言更口语化，给出可直接执行的步骤" style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; resize: vertical;" oninput="updateTextPreviewWithCustom()"></textarea>
+                        </div>
+                        <button class="generate-btn ripple" id="copyTextBtn"><i class="fa-regular fa-copy" style="margin-right: 0.5rem;"></i>一键复制文本提示词</button>
+                        <button type="button" class="generate-btn secondary ripple" id="clearTextBtn">清空本栏提示词</button>
+                    </div>
+
+                    <!-- 图像生成表单 -->
+                    <div id="form-image" class="task-form">
+                        <p style="color: #666; margin-bottom: 1rem;"> 先选择关键词标签，再补充你的个性化描述，系统会合并生成完整提示词</p>
+
+                        <div class="keyword-tips">
+                            <h4 style="color: var(--primary-blue); margin-bottom: 1rem;">图像生成关键词库（点击多选组合）</h4>
+
+                            <div class="keyword-category">
+                                <strong> 画面比例：</strong>
+                                <div class="keyword-tags" id="img-ratio-tags">
+                                    <span class="keyword-tag" data-category="ratio" data-keyword="16:9 横屏比例" onclick="toggleKeyword(this, 'image', '16:9 横屏比例')">16:9 横屏</span>
+                                    <span class="keyword-tag" data-category="ratio" data-keyword="9:16 竖屏比例" onclick="toggleKeyword(this, 'image', '9:16 竖屏比例')">9:16 竖屏</span>
+                                    <span class="keyword-tag" data-category="ratio" data-keyword="1:1 正方形" onclick="toggleKeyword(this, 'image', '1:1 正方形')">1:1 正方形</span>
+                                    <span class="keyword-tag" data-category="ratio" data-keyword="21:9 超宽屏" onclick="toggleKeyword(this, 'image', '21:9 超宽屏')">21:9 超宽屏</span>
+                                </div>
+                            </div>
+
+                            <div class="keyword-category">
+                                <strong> 人物特征：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '一位气质优雅的东方美女')">东方美女</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '一位金发碧眼的欧美美女')">欧美美女</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '一位阳光帅气的年轻男性')">阳光帅哥</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '长发飘逸')">长发飘逸</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '短发干练')">短发干练</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '精致妆容')">精致妆容</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '微笑表情')">微笑表情</span>
+                                </div>
+                            </div>
+
+                            <div class="keyword-category">
+                                <strong> 服装风格：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '穿着优雅的晚礼服')">晚礼服</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '穿着休闲的牛仔装')">休闲牛仔</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '穿着中国传统旗袍')">中式旗袍</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '穿着职业套装')">职业套装</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '穿着古装汉服')">古装汉服</span>
+                                </div>
+                            </div>
+
+                            <div class="keyword-category">
+                                <strong> 场景环境：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '站在繁华的都市街头')">都市街头</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '坐在咖啡厅窗边')">咖啡厅</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '漫步在樱花树下')">樱花树下</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '站在海边沙滩上')">海边沙滩</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '在山顶俯瞰风景')">山顶风景</span>
+                                </div>
+                            </div>
+
+                            <div class="keyword-category">
+                                <strong> 艺术风格：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '写实摄影风格')">写实摄影</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '赛博朋克风格')">赛博朋克</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '动漫二次元风格')">动漫风格</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '水彩画风格')">水彩画</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '复古胶片风格')">复古胶片</span>
+                                </div>
+                            </div>
+
+                            <div class="keyword-category">
+                                <strong> 光影效果：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '电影级光影')">电影级光影</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '柔和自然光')">柔和自然光</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '日落金色光线')">日落金光</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '逆光剪影')">逆光剪影</span>
+                                </div>
+                            </div>
+
+                            <div class="keyword-category">
+                                <strong> 画质要求：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '8K超高清分辨率')">8K超高清</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '虚幻引擎5渲染')">虚幻引擎5</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '超精细细节刻画')">超精细细节</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'image', '景深虚化效果')">景深虚化</span>
+                                </div>
+                            </div>
+
+                            <div class="ripple quick-example" onclick="quickFillBeauty()" style="margin-top: 1.5rem; padding: 1rem; background: rgba(66, 133, 244, 0.05); border-radius: 8px; border-left: 4px solid var(--primary-blue);">
+                                <div class="quick-example-head">
+                                    <strong style="color: var(--primary-blue);"> 快速示例：生成美女图片</strong>
+                                    <span class="quick-generate-pill"><i class="fa-solid fa-bolt"></i>生成</span>
+                                </div>
+                                <p style="margin-top: 0.5rem; color: #555; font-size: 0.95rem;">
+                                    推荐组合：东方美女 + 长发飘逸 + 晚礼服 + 都市街头 + 16:9横屏 + 写实摄影 + 电影级光影 + 8K超高清
+                                </p>
+                            </div>
+                        </div>
+                        <div class="preview-box" id="image-preview">点击上方关键词标签，系统会自动组合生成提示词</div>
+                        <div style="margin-top: 0.75rem;">
+                            <label style="display: block; margin-bottom: 0.4rem; font-weight: 600; color: #555;"> 最终提示词（可手动微调）：</label>
+                            <textarea id="image-preview-editable" rows="8" placeholder="这里会自动同步上方生成的提示词，你可以在此基础上自由修改后再复制使用。" style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; resize: vertical;" readonly></textarea>
+                        </div>
+                        <!-- 自定义输入区 -->
+                        <div style="background: #fff; padding: 1.5rem; border-radius: 10px; margin-top: 1rem; margin-bottom: 1rem; border: 2px solid #e0e0e0;">
+                            <h4 style="color: var(--primary-blue); margin-bottom: 1rem;"> 附加描述（可选）</h4>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #555;">基于标签结果，继续补充你的要求：</label>
+                            <textarea id="img-custom-extra" rows="3" placeholder="例：人物表情更自然，镜头稍微拉远，背景加入细雨氛围，整体偏电影感。" style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; resize: vertical;" oninput="updateImagePreviewWithCustom()"></textarea>
+                        </div>
+                        <button class="generate-btn ripple" id="copyImageBtn"><i class="fa-regular fa-copy" style="margin-right: 0.5rem;"></i>一键复制图像提示词</button>
+                        <button type="button" class="generate-btn secondary ripple" id="clearImageBtn">清空本栏提示词</button>
+                    </div>
+
+                    <!-- 视频生成表单 -->
+                    <div id="form-video" class="task-form">
+                        <p style="color: #666; margin-bottom: 1rem;"> 先选择关键词标签，再补充你的个性化描述，系统会合并生成完整提示词</p>
+
+                        <div class="keyword-tips">
+                            <h4 style="color: var(--primary-blue); margin-bottom: 1rem;">视频生成关键词库（点击多选组合）</h4>
+
+                            <div class="keyword-category">
+                                <strong> 视频时长：</strong>
+                                <div class="keyword-tags" id="vid-duration-tags">
+                                    <span class="keyword-tag" data-category="duration" data-keyword="5秒短视频" onclick="toggleKeyword(this, 'video', '5秒短视频')">5秒</span>
+                                    <span class="keyword-tag" data-category="duration" data-keyword="10秒视频" onclick="toggleKeyword(this, 'video', '10秒视频')">10秒</span>
+                                    <span class="keyword-tag" data-category="duration" data-keyword="15秒视频" onclick="toggleKeyword(this, 'video', '15秒视频')">15秒</span>
+                                    <span class="keyword-tag" data-category="duration" data-keyword="30秒视频" onclick="toggleKeyword(this, 'video', '30秒视频')">30秒</span>
+                                </div>
+                            </div>
+
+                            <div class="keyword-category">
+                                <strong> 镜头运动：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '航拍镜头 Drone shot')">航拍镜头</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '慢动作 Slow motion')">慢动作</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '跟踪镜头 Tracking shot')">跟踪镜头</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '推进镜头 Push in')">推进镜头</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '环绕镜头 Orbit shot')">环绕镜头</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '第一人称视角 POV')">第一人称</span>
+                                </div>
+                            </div>
+
+                            <div class="keyword-category">
+                                <strong> 人物动作：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '一位美女正在')">美女</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '一位帅哥正在')">帅哥</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '优雅旋转')">优雅旋转</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '快速奔跑')">快速奔跑</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '跳跃腾空')">跳跃腾空</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '回眸一笑')">回眸一笑</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '长发飘动')">长发飘动</span>
+                                </div>
+                            </div>
+
+                            <div class="keyword-category">
+                                <strong> 场景氛围：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '樱花飘落')">樱花飘落</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '阳光透过树叶')">阳光透过树叶</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '水花四溅')">水花四溅</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '烟雾缭绕')">烟雾缭绕</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '风吹动衣物')">风吹动衣物</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '霓虹灯闪烁')">霓虹灯闪烁</span>
+                                </div>
+                            </div>
+
+                            <div class="keyword-category">
+                                <strong> 视频风格：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '电影级画质')">电影级画质</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '复古胶片质感')">复古胶片</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '赛博朋克风格')">赛博朋克</span>
+                                    <span class="keyword-tag" onclick="toggleKeyword(this, 'video', '梦幻唯美风格')">梦幻唯美</span>
+                                </div>
+                            </div>
+
+                            <div class="ripple quick-example" onclick="quickFillVideo()" style="margin-top: 1.5rem; padding: 1rem; background: rgba(66, 133, 244, 0.05); border-radius: 8px; border-left: 4px solid var(--primary-blue);">
+                                <div class="quick-example-head">
+                                    <strong style="color: var(--primary-blue);"> 快速示例：美女慢动作视频</strong>
+                                    <span class="quick-generate-pill"><i class="fa-solid fa-bolt"></i>生成</span>
+                                </div>
+                                <p style="margin-top: 0.5rem; color: #555; font-size: 0.95rem;">
+                                    推荐组合：10秒 + 慢动作 + 美女 + 优雅旋转 + 长发飘动 + 樱花飘落 + 电影级画质
+                                </p>
+                            </div>
+                        </div>
+                        <div class="preview-box" id="video-preview">点击上方关键词标签，系统会自动组合生成提示词</div>
+                        <div style="margin-top: 0.75rem;">
+                            <label style="display: block; margin-bottom: 0.4rem; font-weight: 600; color: #555;"> 最终提示词（可手动微调）：</label>
+                            <textarea id="video-preview-editable" rows="8" placeholder="这里会自动同步上方生成的提示词，你可以在此基础上自由修改后再复制使用。" style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; resize: vertical;" readonly></textarea>
+                        </div>
+                        <!-- 自定义输入区 -->
+                        <div style="background: #fff; padding: 1.5rem; border-radius: 10px; margin-top: 1rem; margin-bottom: 1rem; border: 2px solid #e0e0e0;">
+                            <h4 style="color: var(--primary-blue); margin-bottom: 1rem;"> 附加描述（可选）</h4>
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #555;">基于标签结果，继续补充你的要求：</label>
+                            <textarea id="vid-custom-extra" rows="3" placeholder="例：结尾镜头给人物特写，加入环境音和轻微慢动作，整体节奏更有情绪张力。" style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; resize: vertical;" oninput="updateVideoPreviewWithCustom()"></textarea>
+                        </div>
+                        <button class="generate-btn ripple" id="copyVideoBtn"><i class="fa-regular fa-copy" style="margin-right: 0.5rem;"></i>一键复制视频提示词</button>
+                        <button type="button" class="generate-btn secondary ripple" id="clearVideoBtn">清空本栏提示词</button>
+                    </div>
+
+                    <!-- 规划制定表单 -->
+                    <div id="form-plan" class="task-form">
+                        <p style="color: #666; margin-bottom: 1rem;"> 点击下方场景示例，快速生成规划提示词</p>
+                        <div class="keyword-tips">
+                            <h4 style="color: var(--primary-blue); margin-bottom: 1rem;">规划制定常用场景</h4>
+
+                            <div class="keyword-category">
+                                <strong> 学习规划：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="selectPlanType('零基础学习 Python 的 30 天计划')">Python学习</span>
+                                    <span class="keyword-tag" onclick="selectPlanType('英语四级备考 60 天计划')">英语备考</span>
+                                    <span class="keyword-tag" onclick="selectPlanType('前端开发技能提升计划')">前端开发</span>
+                                    <span class="keyword-tag" onclick="selectPlanType('数据分析入门 45 天学习计划')">数据分析</span>
+                                </div>
+                            </div>
+
+                            <div class="keyword-category">
+                                <strong> 旅游规划：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="selectPlanType('日本东京 5 日深度游')">日本旅游</span>
+                                    <span class="keyword-tag" onclick="selectPlanType('云南大理丽江 7 日自由行')">云南旅游</span>
+                                    <span class="keyword-tag" onclick="selectPlanType('欧洲多国 15 日游')">欧洲旅游</span>
+                                    <span class="keyword-tag" onclick="selectPlanType('成都美食 3 日打卡之旅')">成都美食</span>
+                                </div>
+                            </div>
+
+                            <div class="keyword-category">
+                                <strong> 项目规划：</strong>
+                                <div class="keyword-tags">
+                                    <span class="keyword-tag" onclick="selectPlanType('移动应用开发项目排期')">应用开发</span>
+                                    <span class="keyword-tag" onclick="selectPlanType('产品上线前的测试计划')">产品测试</span>
+                                    <span class="keyword-tag" onclick="selectPlanType('团队季度 OKR 规划')">OKR规划</span>
+                                    <span class="keyword-tag" onclick="selectPlanType('新员工入职培训计划')">入职培训</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="preview-box" id="plan-preview">点击上方场景标签，系统会自动生成提示词</div>
+                        <div style="margin-top: 0.75rem;">
+                            <label style="display: block; margin-bottom: 0.4rem; font-weight: 600; color: #555;"> 最终提示词（可手动微调）：</label>
+                            <textarea id="plan-preview-editable" rows="8" placeholder="这里会自动同步上方生成的提示词，你可以在此基础上自由修改后再复制使用。" style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; resize: vertical;" readonly></textarea>
+                        </div>
+                        <div style="margin-top: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #555;"> 附加描述（可选）：</label>
+                            <textarea id="plan-custom-extra" rows="2" placeholder="例：预算有限，偏向高性价比；每周可投入 6 小时；结果用表格输出" style="width: 100%; padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; resize: vertical;" oninput="updatePlanPreviewWithCustom()"></textarea>
+                        </div>
+                        <button class="generate-btn ripple" id="copyPlanBtn"><i class="fa-regular fa-copy" style="margin-right: 0.5rem;"></i>一键复制规划提示词</button>
+                        <button type="button" class="generate-btn secondary ripple" id="clearPlanBtn">清空本栏提示词</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-text" style="text-align: center; color: #777; margin-top: 4rem; padding-bottom: 2rem;">
+                <p>AI 时代已经到来，立刻开启你的提效之旅吧！</p>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // 全局变量存储选中的关键词
+        let selectedKeywords = {
+            image: [],
+            video: []
+        };
+
+        let currentPlatform = 'gemini';
+        const platformLabels = {
+            gemini: 'Google Gemini',
+            gpt: 'OpenAI GPT',
+            grok: 'xAI Grok',
+            doubao: '字节 豆包',
+            kimi: 'Moonshot Kimi'
+        };
+
+        const platformUrls = {
+            gemini: {
+                href: 'https://gemini.google.com',
+                label: 'gemini.google.com'
+            },
+            gpt: {
+                href: 'https://chatgpt.com',
+                label: 'chatgpt.com'
+            },
+            grok: {
+                href: 'https://grok.com',
+                label: 'grok.com'
+            },
+            doubao: {
+                href: 'https://www.doubao.com',
+                label: 'doubao.com'
+            },
+            kimi: {
+                href: 'https://kimi.moonshot.cn',
+                label: 'kimi.moonshot.cn'
+            }
+        };
+
+        const defaultModelByPlatform = {
+            gemini: 'Gemini',
+            gpt: 'GPT',
+            grok: 'Grok',
+            doubao: '豆包',
+            kimi: 'Kimi'
+        };
+
+        let userModelByPlatform = {
+            gemini: defaultModelByPlatform.gemini,
+            gpt: defaultModelByPlatform.gpt,
+            grok: defaultModelByPlatform.grok,
+            doubao: defaultModelByPlatform.doubao,
+            kimi: defaultModelByPlatform.kimi
+        };
+
+        let textBasePrompt = '';
+        let planBasePrompt = '';
+
+        const PROMPT_GUIDES = {
+            gemini: {
+                text: {
+                    model: 'Gemini（通用对话/长文/多模态）',
+                    example: `你是一位中文短视频编导。\n请为我生成一条可直接拍摄的短视频脚本。\n\n【主题】普通人如何用任意AI模型在10分钟内写出一条短视频口播脚本\n【目标人群】0基础短视频新人（刚开始做账号/不会写文案/表达不顺）\n【时长】30秒\n【风格】口语化、节奏快、有反转\n\n【输出要求】\n- 开头3秒钩子\n- 分段口播稿（每段不超过2句，并标注[镜头/动作]）\n- 屏幕字幕文案（逐句断句，适合剪映）\n- 结尾CTA（引导关注/评论，给一个评论口令）\n- 再给3个可选标题`,
+                    tips: [
+                        '先给AI一个“身份/角色”，回答质量会立刻提升',
+                        '把任务拆成步骤：先大纲，再逐段写，再让它自检',
+                        '明确输出格式：表格/清单/Markdown/可直接粘贴的脚本'
+                    ]
+                },
+                image: {
+                    model: 'Gemini（图像生成/多模态理解）',
+                    example: `请生成一张高质量图像：\n\n主题：一位气质优雅的东方美女，穿着晚礼服，站在繁华都市街头\n构图：半身人像，背景虚化，主体突出\n光影：电影级光影，日落金光\n风格：写实摄影风格\n比例：16:9 横屏比例\n画质：8K超高清分辨率，细节丰富\n\n请确保画面构图合理，细节真实自然。`,
+                    tips: [
+                        '先写“主体/场景/动作”，再写“风格/光影/镜头/画质”',
+                        '比例、镜头、景深这类参数越明确越稳',
+                        '不满意就用“保持主体不变，改成xxx风格/光线/构图”迭代'
+                    ]
+                },
+                video: {
+                    model: 'Gemini（视频生成/镜头语言）',
+                    example: `请生成一段连贯的视频：\n\n时长：10秒视频\n主体：一位美女正在樱花树下优雅旋转，长发飘动\n镜头：跟踪镜头，轻微推进镜头\n氛围：樱花飘落，阳光透过树叶\n风格：电影级画质，轻微慢动作\n\n请确保镜头流畅，画面连贯，人物动作自然。`,
+                    tips: [
+                        '视频更需要“镜头运动 + 动作连续性”的描述',
+                        '把“开头-中段-结尾”三段写清楚，连贯性会显著提升',
+                        '尽量避免一次塞太多元素，先出基础版本再加细节'
+                    ]
+                }
+            },
+            gpt: {
+                text: {
+                    model: 'GPT（逻辑推演/写作/代码）',
+                    example: `你是一位中文短视频编导。\n请为我生成一条可直接拍摄的短视频脚本。\n\n【主题】普通人如何用任意AI模型在10分钟内写出一条短视频口播脚本\n【目标人群】0基础短视频新人（刚开始做账号/不会写文案/表达不顺）\n【时长】30秒\n【风格】口语化、节奏快、有反转\n\n【输出要求】\n- 开头3秒钩子\n- 分段口播稿（每段不超过2句，并标注[镜头/动作]）\n- 屏幕字幕文案（逐句断句，适合剪映）\n- 结尾CTA（引导关注/评论，给一个评论口令）\n- 再给3个可选标题`,
+                    tips: [
+                        '让GPT“先提问澄清”，能减少跑偏',
+                        '需要更强结果时：要求它“先给方案框架，再展开细节”',
+                        '写代码要加：语言/版本/运行环境/输入输出/边界条件'
+                    ]
+                },
+                image: {
+                    model: 'GPT（更适合生成“图像提示词/分镜脚本”，再交给平台出图）',
+                    example: `你是一位资深视觉导演。\n请帮我把以下需求改写成“可直接用于图像生成”的提示词，并给出3个风格变体：\n\n需求：都市街头的晚礼服东方女性，电影感，逆光，背景虚化，16:9。\n\n输出要求：\n1) 主提示词（中文+关键英文镜头词）\n2) 3个变体（赛博朋克/复古胶片/水彩）\n3) 每个变体给“构图建议 + 光影建议”。`,
+                    tips: [
+                        'GPT很强在“把模糊需求改写成可执行提示词”',
+                        '让它输出“主提示词 + 变体 + 负面词(不想要的元素)”',
+                        '如果平台支持，追加：镜头焦段/景深/摄影参数'
+                    ]
+                },
+                video: {
+                    model: 'GPT（更适合写“分镜/镜头表/旁白/节奏”，再交给视频平台生成）',
+                    example: `你是一位短视频导演。\n请把下面的想法写成10秒视频的分镜脚本：\n\n想法：樱花树下的美女慢动作旋转，电影感。\n\n输出要求：\n- 3个镜头（每个镜头：时长、景别、镜头运动、画面内容、氛围音）\n- 给出一段可直接用于视频生成平台的“合并提示词”\n- 结尾给2个可选收尾镜头。`,
+                    tips: [
+                        '把视频当作“连续镜头”，用分镜思维描述会更稳定',
+                        '给出节奏：快/慢、情绪变化点、结尾收束方式',
+                        '需要口播就要求：旁白文案 + 字幕断句 + BGM风格'
+                    ]
+                }
+            },
+            grok: {
+                text: {
+                    model: 'Grok（热点/快速观点/短评）',
+                    example: `你是一位中文短视频编导。\n请为我生成一条可直接拍摄的短视频脚本。\n\n【主题】普通人如何用任意AI模型在10分钟内写出一条短视频口播脚本\n【目标人群】0基础短视频新人（刚开始做账号/不会写文案/表达不顺）\n【时长】30秒\n【风格】口语化、节奏快、有反转\n\n【输出要求】\n- 开头3秒钩子\n- 分段口播稿（每段不超过2句，并标注[镜头/动作]）\n- 屏幕字幕文案（逐句断句，适合剪映）\n- 结尾CTA（引导关注/评论，给一个评论口令）\n- 再给3个可选标题`,
+                    tips: [
+                        '适合：趋势解读、观点提炼、短评、标题与评论区互动',
+                        '对时事务必做事实核验：先让它列出不确定点与需核实信息',
+                        '额度/联网/多模态因入口与账号不同而变化，超出就换平台'
+                    ]
+                },
+                image: {
+                    model: 'Grok（不确定是否支持出图时：先生成“出图提示词”）',
+                    example: `请把我的需求改写成“图像生成平台可用”的提示词，并给出负面词：\n\n需求：电影感城市街头人像，逆光，16:9，写实摄影。\n\n输出：\n1) 主提示词\n2) 负面词\n3) 3个风格变体`,
+                    tips: [
+                        '先把元素写清楚：主体/场景/光影/镜头/比例/画质',
+                        '负面词能显著减少翻车（例如：畸形手、糊脸、重复肢体）'
+                    ]
+                },
+                video: {
+                    model: 'Grok（更适合写分镜/旁白；生成能力以入口为准）',
+                    example: `请把下面想法写成10秒短视频分镜脚本：\n\n想法：樱花树下的女孩慢动作旋转，电影感。\n\n输出：\n- 3个镜头表（时长/景别/镜头运动/画面内容）\n- 一段合并提示词（用于视频生成平台）`,
+                    tips: [
+                        '镜头运动写清楚（推进/跟拍/环绕）比堆叠形容词更有效',
+                        '不确定能否直接生成视频时：先产出分镜+合并提示词，再去视频平台生成'
+                    ]
+                }
+            },
+            doubao: {
+                text: {
+                    model: '豆包（中文写作/脚本/社媒内容）',
+                    example: `你是一位中文短视频编导。\n请为我生成一条可直接拍摄的短视频脚本。\n\n【主题】普通人如何用任意AI模型在10分钟内写出一条短视频口播脚本\n【目标人群】0基础短视频新人（刚开始做账号/不会写文案/表达不顺）\n【时长】30秒\n【风格】口语化、节奏快、有反转\n\n【输出要求】\n- 开头3秒钩子\n- 分段口播稿（每段不超过2句，并标注[镜头/动作]）\n- 屏幕字幕文案（逐句断句，适合剪映）\n- 结尾CTA（引导关注/评论，给一个评论口令）\n- 再给3个可选标题`,
+                    tips: [
+                        '适合：中文内容生产、口播稿、标题党、脚本与带货话术',
+                        '让它一次输出多版本：稳重版/夸张版/高转化版',
+                        '免费额度/次数限制以入口提示为准'
+                    ]
+                },
+                image: {
+                    model: '豆包（以实际能力为准；建议先写可复制的出图提示词）',
+                    example: `请把我的中文需求改写成更适合图像生成平台的提示词：\n\n需求：国风二次元少女，夜景霓虹，赛博国风，9:16。\n\n输出：\n- 主提示词\n- 关键元素清单\n- 负面词`,
+                    tips: [
+                        '中文描述尽量具体：服装/材质/光线/镜头/比例',
+                        '复杂需求先拆清单再合并，稳定性更高'
+                    ]
+                },
+                video: {
+                    model: '豆包（更适合脚本/分镜；生成能力以入口为准）',
+                    example: `请输出9:16竖屏30秒视频分镜：\n\n主题：……\n\n输出：\n- 镜头表（镜头号/时长/画面/字幕/音效）\n- 旁白稿\n- 合并提示词（用于视频生成）`,
+                    tips: [
+                        '先脚本分镜，再生成/剪辑，成功率更高',
+                        '给字幕断句与节奏点，能显著提升可拍性'
+                    ]
+                }
+            },
+            kimi: {
+                text: {
+                    model: 'Kimi（长文阅读/总结/信息抽取）',
+                    example: `你是一位中文短视频编导。\n请为我生成一条可直接拍摄的短视频脚本。\n\n【主题】普通人如何用任意AI模型在10分钟内写出一条短视频口播脚本\n【目标人群】0基础短视频新人（刚开始做账号/不会写文案/表达不顺）\n【时长】30秒\n【风格】口语化、节奏快、有反转\n\n【输出要求】\n- 开头3秒钩子\n- 分段口播稿（每段不超过2句，并标注[镜头/动作]）\n- 屏幕字幕文案（逐句断句，适合剪映）\n- 结尾CTA（引导关注/评论，给一个评论口令）\n- 再给3个可选标题`,
+                    tips: [
+                        '适合：报告/论文/合同/会议纪要总结与要点抽取',
+                        '先让它给“提纲/口径”，再按口径输出，稳定性更高',
+                        '上传/长度/次数限制以入口提示为准'
+                    ]
+                },
+                image: {
+                    model: 'Kimi（更适合把长需求压缩成出图提示词）',
+                    example: `请把以下需求改写为图像生成提示词，并输出“负面词 + 3个变体”：\n\n需求：写实人像，电影感逆光，16:9，背景都市街头。`,
+                    tips: [
+                        '把长需求先压缩成可执行提示词，再交给出图平台生成',
+                        '对复杂需求：先列元素清单再合并'
+                    ]
+                },
+                video: {
+                    model: 'Kimi（更适合脚本/分镜整理；生成能力以入口为准）',
+                    example: `请根据我的想法输出可拍摄/可生成的分镜：\n\n想法：……\n\n输出：\n- 5个镜头表\n- 旁白与字幕\n- 合并提示词`,
+                    tips: [
+                        '长视频/多镜头：先做镜头表，再逐镜头生成',
+                        '写清楚开头钩子/信息密度/结尾CTA'
+                    ]
+                }
+            }
+        };
+
+        const TEXT_ROLE_STANDARDS = {
+            '资深旅游博主': {
+                deliverable: '旅行攻略/行程规划/吃住行清单',
+                goal: '请为我产出一份可直接发布的旅行攻略与行程安排。',
+                background: [
+                    '目的地与天数（例如：成都 3 天游）',
+                    '预算范围、出行时间（节假日/周末）、同行人群（亲子/情侣/朋友）',
+                    '偏好与禁忌（美食口味/是否爬山/是否购物/是否早起）',
+                    '交通方式与起止点（高铁/飞机/自驾）'
+                ],
+                output: [
+                    '按天分段：上午/下午/晚上，给出每段的地点、时长、路线',
+                    '每个景点：亮点一句话 + 拍照机位建议 + 避坑提醒',
+                    '补充：餐厅推荐、住宿区域建议、预算估算、地图动线（文字描述即可）',
+                    '语言风格：轻松口语化，可少量Emoji'
+                ]
+            },
+            '资深程序员': {
+                deliverable: '可运行代码 + 关键说明 + 测试/边界条件',
+                goal: '请帮我实现一个可运行的解决方案，并说明关键设计。',
+                background: [
+                    '编程语言/版本与运行环境（例如：Python 3.11 / Node 20 / 浏览器）',
+                    '输入输出格式、示例数据、异常情况',
+                    '性能/复杂度要求（数据规模、响应时间）',
+                    '约束条件（不能用哪些库/必须用哪些框架）'
+                ],
+                output: [
+                    '先给整体思路与步骤，再给完整代码（可直接复制运行）',
+                    '标注关键函数的作用与边界处理方式',
+                    '给出至少 3 个测试用例（含边界情况）',
+                    '如果有多种方案，请给对比与推荐方案'
+                ]
+            },
+            '专业营销策划师': {
+                deliverable: '营销方案/投放策略/文案与卖点',
+                goal: '请帮我输出一份可落地执行的营销策划方案。',
+                background: [
+                    '产品/服务是什么，核心卖点与差异化',
+                    '目标人群画像（年龄/职业/痛点/使用场景）',
+                    '渠道与预算（抖音/小红书/公众号/线下等）',
+                    '活动周期与目标（曝光/线索/成交/复购）'
+                ],
+                output: [
+                    '先给策略总览（定位、主张、核心信息）',
+                    '分渠道给内容计划（主题、频次、素材形式、转化路径）',
+                    '给 10 条可直接使用的文案（标题/正文/CTA）',
+                    '补充：风险点与复盘指标（CTR、转化率、ROI）'
+                ]
+            },
+            '资深产品经理': {
+                deliverable: 'PRD/需求拆解/验收标准',
+                goal: '请帮我把需求梳理成清晰的产品方案与落地清单。',
+                background: [
+                    '业务背景与目标（为什么做、解决什么问题）',
+                    '目标用户与使用场景',
+                    '范围边界（做什么/不做什么）',
+                    '约束与依赖（时间、资源、合规、技术限制）'
+                ],
+                output: [
+                    '输出 PRD 结构：目标、用户故事、流程、功能列表',
+                    '对每个功能写清楚：规则、边界、错误提示',
+                    '给出验收标准（可测试的 Given/When/Then）',
+                    '补充：埋点建议与指标定义'
+                ]
+            },
+            '专业文案撰稿人': {
+                deliverable: '标题+正文+结构化卖点/情绪点',
+                goal: '请帮我写一篇高质量文案/文章，能直接发布。',
+                background: [
+                    '主题/产品/事件是什么',
+                    '目标读者是谁（阅读目的、知识水平）',
+                    '希望的风格（专业/幽默/故事感/强转化）',
+                    '必须包含/不能出现的信息（合规、品牌口吻）'
+                ],
+                output: [
+                    '提供 10 个标题备选（不同风格：理性/情绪/数字/疑问）',
+                    '正文结构清晰：开头抓注意力—中段论证—结尾行动号召',
+                    '关键段落给“可替换模板句”，方便后续批量改写',
+                    '最后给 5 条短版摘要（用于社媒/封面）'
+                ]
+            },
+            '资深数据分析师': {
+                deliverable: '分析思路+指标口径+结论与建议',
+                goal: '请帮我完成一次结构化的数据分析，并给业务建议。',
+                background: [
+                    '业务问题与假设（想验证什么）',
+                    '数据来源与字段说明（口径/时间范围/缺失值）',
+                    '分析维度（人群/渠道/地区/时间）',
+                    '成功标准与可行动的方向（要优化什么）'
+                ],
+                output: [
+                    '先列分析框架（指标体系、拆解路径）再给结论',
+                    '输出：关键发现（3-5条）+ 证据（指标变化/对比）',
+                    '给出可执行建议（按优先级、预期收益、风险）',
+                    '如需图表：说明适合的图表类型与字段映射'
+                ]
+            },
+            '企业规划师': {
+                deliverable: '企业战略/业务规划/年度经营计划/里程碑与资源配置',
+                goal: '请帮我输出一份可落地的企业/业务规划方案，并给出执行路径。',
+                background: [
+                    '企业所处行业与当前阶段（初创/成长期/成熟期）',
+                    '现状数据（营收、利润、用户、渠道、组织）与主要问题',
+                    '规划周期（季度/半年/年度）与目标（增长/降本/出海等）',
+                    '关键约束（预算、人力、时间、合规、供应链/技术依赖）'
+                ],
+                output: [
+                    '先给战略总览：定位、核心抓手、优先级排序（Why/What/How）',
+                    '拆解成 3-5 个关键战役/项目：目标、负责人、资源、里程碑',
+                    '给出指标体系：北极星指标 + 分解指标 + 看板频率',
+                    '风险清单与预案：关键假设、外部变量、应对策略'
+                ]
+            },
+            '视频剪辑师': {
+                deliverable: '剪辑方案/分段节奏/字幕脚本/BGM与音效清单/导出参数',
+                goal: '请根据我的素材与目的，给出一套可直接照做的视频剪辑方案。',
+                background: [
+                    '视频平台与比例（抖音9:16 / B站16:9 / 小红书等）',
+                    '时长目标（15秒/30秒/1分钟）与受众人群',
+                    '素材情况（口播/实拍/屏幕录制/照片）与亮点片段',
+                    '风格要求（高级感/快节奏/情绪向/知识科普）'
+                ],
+                output: [
+                    '给出时间轴剪辑表：00:00-00:03做什么、镜头/转场/字幕',
+                    '给 2 套节奏版本：快节奏/稳节奏（适配不同平台）',
+                    '字幕规范：断句方式、重点词加粗、口头禅处理',
+                    '导出参数建议：分辨率、码率、帧率、音频响度'
+                ]
+            },
+            'AI动漫导演': {
+                deliverable: '世界观+角色设定+剧情大纲+关键镜头描述+风格规范',
+                goal: '请帮我把一个动漫想法扩写成可生成/可制作的动漫方案。',
+                background: [
+                    '题材与受众（热血/恋爱/悬疑/治愈；目标年龄层）',
+                    '主要角色（外观特征、性格、动机、关系网）',
+                    '世界观与规则（科技/魔法/历史背景、冲突来源）',
+                    '目标时长与形式（短剧/单集/预告片）'
+                ],
+                output: [
+                    '输出剧情结构：开端-发展-高潮-结尾（含反转/爽点）',
+                    '给 6-10 个关键镜头：景别、镜头运动、画面元素、情绪',
+                    '风格规范：画风、配色、光影、线条、表情夸张程度',
+                    '给出可直接用于生成的提示词模板（角色一致性/风格一致性）'
+                ]
+            },
+            '分镜策划师': {
+                deliverable: '分镜脚本/镜头表/旁白与字幕/节奏与转场建议',
+                goal: '请把我的想法转成专业分镜脚本，便于拍摄或AI生成。',
+                background: [
+                    '视频目标（带货/剧情/科普/品牌）与核心信息点',
+                    '时长与平台（9:16/16:9；15秒/30秒/60秒）',
+                    '人物与场景限制（室内/户外；可用道具；是否口播）',
+                    '情绪基调（搞笑/高级/紧张/温馨）'
+                ],
+                output: [
+                    '输出镜头表：镜头号、时长、景别、镜头运动、画面内容、台词/旁白',
+                    '标注节奏节点：开头钩子、信息密度最高段、结尾CTA',
+                    '给转场与声音设计：BGM风格、音效点、环境音',
+                    '最后给一段“合并提示词”（用于AI视频生成平台）'
+                ]
+            }
+        };
+
+        function buildTextPromptByRole(role) {
+            const standard = TEXT_ROLE_STANDARDS[role] || null;
+            if (!standard) {
+                return `【角色设定】\n你现在是一位${role}。\n\n【任务目标】\n请说明你希望我完成的具体任务。\n\n【背景与细节】\n请补充必要背景信息与约束条件。\n\n【输出要求】\n请说明你希望的输出格式与风格。`;
+            }
+
+            const backgroundLines = (standard.background || []).map(item => `- ${item}`).join('\n');
+            const outputLines = (standard.output || []).map(item => `- ${item}`).join('\n');
+
+            return `【角色设定】\n你现在是一位${role}。\n\n【任务目标】\n${standard.goal}\n\n【交付物标准】\n${standard.deliverable}\n\n【背景与细节（请按要点补充）】\n${backgroundLines}\n\n【输出要求（行业标准）】\n${outputLines}`;
+        }
+
+        function getPlatformLabel() {
+            return platformLabels[currentPlatform] || platformLabels.gemini;
+        }
+
+        function getSelectedModel() {
+            const model = (userModelByPlatform[currentPlatform] || '').trim();
+            if (model) {
+                return model;
+            }
+            return defaultModelByPlatform[currentPlatform] || '';
+        }
+
+        function getActiveTaskType() {
+            const activeBtn = document.querySelector('.task-type-btn.active[data-type]');
+            return activeBtn ? activeBtn.dataset.type : 'text';
+        }
+
+        function refreshActiveTaskPreview() {
+            const activeType = getActiveTaskType();
+            if (activeType === 'text') {
+                updateTextPreviewWithCustom();
+            } else if (activeType === 'image') {
+                updateImagePreviewWithCustom();
+            } else if (activeType === 'video') {
+                updateVideoPreviewWithCustom();
+            }
+
+            renderPromptGuide();
+        }
+
+        function renderPromptGuide() {
+            const activeType = getActiveTaskType();
+            const guide = (PROMPT_GUIDES[currentPlatform] && PROMPT_GUIDES[currentPlatform][activeType])
+                ? PROMPT_GUIDES[currentPlatform][activeType]
+                : null;
+
+            const titleEl = document.getElementById('guide-title');
+            const modelEl = document.getElementById('guide-model');
+            const exampleEl = document.getElementById('guide-example');
+            const tipsEl = document.getElementById('guide-tips');
+
+            if (!titleEl || !modelEl || !exampleEl || !tipsEl) {
+                return;
+            }
+
+            const typeLabel = activeType === 'text' ? '文本' : activeType === 'image' ? '图像' : '视频';
+            titleEl.textContent = `${getPlatformLabel()} · ${typeLabel}任务范例与指导`;
+
+            if (!guide) {
+                modelEl.textContent = '推荐模型：';
+                exampleEl.textContent = '切换平台或任务类型后，这里会展示对应的范例提示词。';
+                tipsEl.innerHTML = '';
+                return;
+            }
+
+            modelEl.textContent = `当前模型：${getSelectedModel()}`;
+            exampleEl.textContent = guide.example;
+            tipsEl.innerHTML = (guide.tips || []).map(t => `<li>${t}</li>`).join('');
+        }
+
+        window.selectPromptPlatform = function(platform) {
+            if (!platformLabels[platform]) {
+                return;
+            }
+
+            currentPlatform = platform;
+
+            const urlAnchor = document.getElementById('platform-url');
+            if (urlAnchor && platformUrls[currentPlatform]) {
+                urlAnchor.href = platformUrls[currentPlatform].href;
+                urlAnchor.textContent = platformUrls[currentPlatform].label;
+            }
+
+            const modelInput = document.getElementById('model-input');
+            if (modelInput) {
+                const nextModel = (userModelByPlatform[currentPlatform] || '').trim() || (defaultModelByPlatform[currentPlatform] || '').trim();
+                modelInput.value = nextModel;
+                userModelByPlatform[currentPlatform] = nextModel;
+            }
+
+            document.querySelectorAll('.platform-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.platform === platform);
+            });
+
+            const tip = document.getElementById('platform-tip');
+            if (tip) {
+                tip.textContent = `当前平台：${getPlatformLabel()}`;
+            }
+
+            refreshActiveTaskPreview();
+        };
+
+        window.openPromptCenter = function(platform) {
+            const platformToView = {
+                gemini: 'view-gemini',
+                gpt: 'view-gpt',
+                grok: 'view-grok',
+                doubao: 'view-doubao',
+                kimi: 'view-kimi'
+            };
+
+            const navTarget = 'view-prompts';
+            switchView('view-prompts', navTarget);
+            selectPromptPlatform(platform);
+            switchTaskType('text');
+            scrollToPromptGenerator();
+        };
+
+        window.jumpToPlatform = function(platform) {
+            const promptView = document.getElementById('view-prompts');
+            if (promptView) {
+                openPromptCenter(platform);
+                return;
+            }
+
+            selectPromptPlatform(platform);
+        };
+
+        function scrollToPromptGenerator() {
+            const el = document.getElementById('prompt-generator');
+            if (!el) {
+                return;
+            }
+
+            setTimeout(() => {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 80);
+        }
+
+        function scrollToGeminiRegions() {
+            const card = document.getElementById('gemini-region-list');
+            if (!card) {
+                return;
+            }
+            const details = card.querySelector('details');
+            if (details) {
+                details.open = true;
+            }
+            card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        window.openGeminiRegionList = function() {
+            switchView('view-gemini', 'view-home');
+            setTimeout(() => {
+                scrollToGeminiRegions();
+            }, 160);
+        };
+
+        function appendExtraDescription(baseText, extraText) {
+            const cleanBase = (baseText || '').trim();
+            const cleanExtra = (extraText || '').trim();
+
+            if (!cleanBase && !cleanExtra) {
+                return '';
+            }
+            if (!cleanExtra) {
+                return cleanBase;
+            }
+            if (!cleanBase) {
+                return '【附加描述】\n' + cleanExtra;
+            }
+
+            return cleanBase + '\n\n【附加描述】\n' + cleanExtra;
+        }
+
+        function flashCopied(buttonEl) {
+            if (!buttonEl) {
+                return;
+            }
+
+            const originalHtml = buttonEl.dataset.copyOriginalHtml || buttonEl.innerHTML;
+            if (!buttonEl.dataset.copyOriginalHtml) {
+                buttonEl.dataset.copyOriginalHtml = originalHtml;
+            }
+
+            buttonEl.textContent = '已复制';
+            if (buttonEl._copyResetTimer) {
+                clearTimeout(buttonEl._copyResetTimer);
+            }
+            buttonEl._copyResetTimer = setTimeout(() => {
+                buttonEl.innerHTML = buttonEl.dataset.copyOriginalHtml || originalHtml;
+                buttonEl._copyResetTimer = null;
+            }, 2500);
+        }
+
+        async function copyTextToClipboard(text, buttonEl) {
+            const content = (text || '').trim();
+            if (!content) {
+                alert('当前还没有可复制的内容，请先选择关键词或填写描述。');
+                return false;
+            }
+
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(content);
+                } else {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = content;
+                    textarea.style.position = 'fixed';
+                    textarea.style.left = '-9999px';
+                    document.body.appendChild(textarea);
+                    textarea.focus();
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                }
+
+                return true;
+            } catch (error) {
+                alert('复制失败，请手动复制内容。');
+                return false;
+            }
+        }
+
+        function applyThemeIcon(isDark) {
+            const toggleBtn = document.getElementById('themeToggle');
+            const textEl = document.getElementById('themeToggleText');
+            if (!toggleBtn) return;
+            toggleBtn.innerHTML = isDark
+                ? '<i class="fa-solid fa-sun"></i><span class="theme-toggle-text" id="themeToggleText">浅色模式</span>'
+                : '<i class="fa-solid fa-moon"></i><span class="theme-toggle-text" id="themeToggleText">暗黑模式</span>';
+        }
+
+        function bindThemeToggle() {
+            const toggleBtn = document.getElementById('themeToggle');
+            if (!toggleBtn) {
+                return;
+            }
+
+            const saved = localStorage.getItem('ai_tutorial_theme');
+            if (saved === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+            applyThemeIcon(document.body.classList.contains('dark-mode'));
+
+            toggleBtn.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+                const isDark = document.body.classList.contains('dark-mode');
+                localStorage.setItem('ai_tutorial_theme', isDark ? 'dark' : 'light');
+                applyThemeIcon(isDark);
+            });
+        }
+
+        function bindRippleEffects() {}
+
+        // 说明页当前平台（用于右侧浮动「去生成器」）
+        window.currentDescPlatform = null;
+        const DESC_VIEW_IDS = ['view-gemini', 'view-gpt', 'view-grok', 'view-doubao', 'view-kimi'];
+        const DESC_VIEW_PLATFORMS = { 'view-gemini': 'gemini', 'view-gpt': 'gpt', 'view-grok': 'grok', 'view-doubao': 'doubao', 'view-kimi': 'kimi' };
+
+        // 全局视图切换函数
+        window.switchView = function(viewId, navTarget = viewId) {
+            const targetView = document.getElementById(viewId);
+            if (!targetView) {
+                return;
+            }
+
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
+            targetView.classList.add('active-view');
+
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.toggle('active', el.dataset.target === navTarget);
+            });
+
+            var fab = document.getElementById('fabToGenerator');
+            var fabBackHome = document.getElementById('fabBackHome');
+            var scrollDoneOverlay = document.getElementById('descScrollDoneOverlay');
+            if (DESC_VIEW_IDS.indexOf(viewId) >= 0) {
+                window.currentDescPlatform = DESC_VIEW_PLATFORMS[viewId];
+                if (fab) fab.classList.add('show');
+                if (fabBackHome) { fabBackHome.classList.add('show'); fabBackHome.classList.remove('alone'); }
+                if (scrollDoneOverlay) scrollDoneOverlay.classList.remove('show');
+                teardownDescScrollDoneObserver();
+                setTimeout(function() { setupDescScrollDoneObserver(targetView); }, 100);
+            } else if (viewId === 'view-prompts') {
+                window.currentDescPlatform = null;
+                if (fab) fab.classList.remove('show');
+                if (fabBackHome) { fabBackHome.classList.add('show'); fabBackHome.classList.add('alone'); }
+                if (scrollDoneOverlay) scrollDoneOverlay.classList.remove('show');
+                teardownDescScrollDoneObserver();
+            } else {
+                window.currentDescPlatform = null;
+                if (fab) fab.classList.remove('show');
+                if (fabBackHome) fabBackHome.classList.remove('show');
+                if (scrollDoneOverlay) scrollDoneOverlay.classList.remove('show');
+                teardownDescScrollDoneObserver();
+            }
+
+            if (viewId === 'view-gemini') {
+                selectPromptPlatform('gemini');
+            } else if (viewId === 'view-gpt') {
+                selectPromptPlatform('gpt');
+            } else if (viewId === 'view-grok') {
+                selectPromptPlatform('grok');
+            } else if (viewId === 'view-doubao') {
+                selectPromptPlatform('doubao');
+            } else if (viewId === 'view-kimi') {
+                selectPromptPlatform('kimi');
+            } else if (viewId === 'view-prompts') {
+                scrollToPromptGenerator();
+                return;
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // 任务类型切换函数
+        window.switchTaskType = function(type) {
+            document.querySelectorAll('.task-type-btn[data-type]').forEach(btn => {
+                if (btn.dataset.type === type) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            document.querySelectorAll('.task-form').forEach(form => {
+                form.classList.remove('active-form');
+            });
+
+            const form = document.getElementById('form-' + type);
+            if (form) {
+                form.classList.add('active-form');
+            }
+
+            // 清空选中状态和自定义输入
+            if (type === 'image') {
+                selectedKeywords.image = [];
+                document.querySelectorAll('#form-image .keyword-tag').forEach(tag => tag.classList.remove('selected'));
+                document.getElementById('img-custom-extra').value = '';
+                updateImagePreviewWithCustom();
+            } else if (type === 'video') {
+                selectedKeywords.video = [];
+                document.querySelectorAll('#form-video .keyword-tag').forEach(tag => tag.classList.remove('selected'));
+                document.getElementById('vid-custom-extra').value = '';
+                updateVideoPreviewWithCustom();
+            }
+
+            renderPromptGuide();
+        };
+
+        // 切换关键词选中状态
+        window.toggleKeyword = function(element, type, keyword) {
+            const category = element.dataset.category;
+
+            // 如果是单选类别（比例、时长），先取消同类别的其他选中
+            if (category) {
+                const categoryTags = element.parentElement.querySelectorAll(`[data-category="${category}"]`);
+                categoryTags.forEach(tag => {
+                    if (tag !== element) {
+                        tag.classList.remove('selected');
+                        const tagKeyword = tag.dataset.keyword || tag.textContent;
+                        const idx = selectedKeywords[type].indexOf(tagKeyword);
+                        if (idx > -1) {
+                            selectedKeywords[type].splice(idx, 1);
+                        }
+                    }
+                });
+            }
+
+            element.classList.toggle('selected');
+
+            if (element.classList.contains('selected')) {
+                if (!selectedKeywords[type].includes(keyword)) {
+                    selectedKeywords[type].push(keyword);
+                }
+            } else {
+                const index = selectedKeywords[type].indexOf(keyword);
+                if (index > -1) {
+                    selectedKeywords[type].splice(index, 1);
+                }
+            }
+
+            if (type === 'image') {
+                updateImagePreviewWithCustom();
+            } else if (type === 'video') {
+                updateVideoPreviewWithCustom();
+            }
+        };
+
+        // 更新图像预览（标题 / 正文分开）
+        window.updateImagePreviewWithCustom = function() {
+            const preview = document.getElementById('image-preview');
+            const editable = document.getElementById('image-preview-editable');
+            const extra = document.getElementById('img-custom-extra').value.trim();
+            const keywordText = selectedKeywords.image.length > 0 ? selectedKeywords.image.join('，') : '';
+            const mergedText = appendExtraDescription(keywordText, extra);
+
+            if (!mergedText) {
+                preview.textContent = '点击关键词标签并补充描述，系统会自动组合生成提示词';
+                if (editable) editable.value = '';
+                return;
+            }
+
+            const header = `【使用平台】\n${getPlatformLabel()}\n【使用模型】\n${getSelectedModel()}`;
+            const body = `请帮我生成一张高质量图像：\n\n${mergedText}\n\n请确保画面构图合理，细节丰富，符合以上所有要求。`;
+            preview.textContent = header;
+            if (editable) editable.value = body;
+        };
+
+        // 更新视频预览（标题 / 正文分开）
+        window.updateVideoPreviewWithCustom = function() {
+            const preview = document.getElementById('video-preview');
+            const editable = document.getElementById('video-preview-editable');
+            const extra = document.getElementById('vid-custom-extra').value.trim();
+            const keywordText = selectedKeywords.video.length > 0 ? selectedKeywords.video.join('，') : '';
+            const mergedText = appendExtraDescription(keywordText, extra);
+
+            if (!mergedText) {
+                preview.textContent = '点击关键词标签并补充描述，系统会自动组合生成提示词';
+                if (editable) editable.value = '';
+                return;
+            }
+
+            const header = `【使用平台】\n${getPlatformLabel()}\n【使用模型】\n${getSelectedModel()}`;
+            const body = `请根据以下描述生成一段连贯的视频：\n\n${mergedText}\n\n请确保镜头流畅，画面连贯，符合以上所有要求。`;
+            preview.textContent = header;
+            if (editable) editable.value = body;
+        };
+
+        // 文本创作角色选择（填充分块表单）
+        window.selectTextRole = function(role) {
+            const standard = TEXT_ROLE_STANDARDS[role] || null;
+
+            const roleEl = document.getElementById('text-section-role');
+            const goalEl = document.getElementById('text-section-goal');
+            const deliverEl = document.getElementById('text-section-deliverable');
+            const bgEl = document.getElementById('text-section-background');
+            const outputEl = document.getElementById('text-section-output');
+
+            if (roleEl) {
+                roleEl.value = `你现在是一位${role}。`;
+            }
+
+            if (standard) {
+                if (goalEl) goalEl.value = standard.goal || '';
+                if (deliverEl) deliverEl.value = standard.deliverable || '';
+                if (bgEl) bgEl.value = (standard.background || []).map(item => `- ${item}`).join('\n');
+                if (outputEl) outputEl.value = (standard.output || []).map(item => `- ${item}`).join('\n');
+            } else {
+                if (goalEl) goalEl.value = '请说明你希望我完成的具体任务。';
+                if (deliverEl) deliverEl.value = '';
+                if (bgEl) bgEl.value = '请补充必要背景信息与约束条件。';
+                if (outputEl) outputEl.value = '请说明你希望的输出格式与风格。';
+            }
+
+            // 基础模板改为由分块表单实时组合
+            textBasePrompt = '';
+            updateTextPreviewWithCustom();
+        };
+
+        // 文本创作预览（标题 / 正文分块组合）
+        window.updateTextPreviewWithCustom = function() {
+            const preview = document.getElementById('text-preview');
+            const editable = document.getElementById('text-preview-editable');
+            const extra = (document.getElementById('text-custom-extra')?.value || '').trim();
+
+            const roleText = (document.getElementById('text-section-role')?.value || '').trim();
+            const goalText = (document.getElementById('text-section-goal')?.value || '').trim();
+            const deliverText = (document.getElementById('text-section-deliverable')?.value || '').trim();
+            const bgText = (document.getElementById('text-section-background')?.value || '').trim();
+            const outputText = (document.getElementById('text-section-output')?.value || '').trim();
+
+            const sections = [];
+            if (roleText) {
+                sections.push(`【角色设定】\n${roleText}`);
+            }
+            if (goalText) {
+                sections.push(`【任务目标】\n${goalText}`);
+            }
+            if (deliverText) {
+                sections.push(`【交付物标准】\n${deliverText}`);
+            }
+            if (bgText) {
+                sections.push(`【背景与细节（请按要点补充）】\n${bgText}`);
+            }
+            if (outputText) {
+                sections.push(`【输出要求（行业标准）】\n${outputText}`);
+            }
+
+            const baseText = sections.join('\n\n');
+            const finalText = appendExtraDescription(baseText, extra);
+
+            if (!finalText) {
+                if (preview) {
+                    preview.textContent = '点击上方角色标签，系统会自动生成提示词模板';
+                }
+                if (editable) editable.value = '';
+                return;
+            }
+
+            const header = `【使用平台】\n${getPlatformLabel()}\n【使用模型】\n${getSelectedModel()}`;
+            const body = finalText;
+            if (preview) {
+                preview.textContent = header;
+            }
+            if (editable) editable.value = body;
+        };
+
+        // 规划类型选择
+        window.selectPlanType = function(planType) {
+            planBasePrompt = `请帮我制定一份结构清晰的详细规划：
+
+【规划主题】
+${planType}
+
+【时间限制与条件】
+[在这里说明时间和条件限制，比如：每天只有晚上1小时学习时间]
+
+【最终目标】
+[在这里说明最终要达成的目标，比如：能够独立完成简单的数据分析项目]
+
+【输出要求】
+请以表格的形式输出，包含每天/每阶段的具体任务、重点内容和预期成果。`;
+            updatePlanPreviewWithCustom();
+        };
+
+        // 规划预览（标题 / 正文分开）
+        window.updatePlanPreviewWithCustom = function() {
+            const preview = document.getElementById('plan-preview');
+            const editable = document.getElementById('plan-preview-editable');
+            const extra = document.getElementById('plan-custom-extra').value.trim();
+            const finalText = appendExtraDescription(planBasePrompt, extra);
+
+            if (!finalText) {
+                preview.textContent = '点击上方场景标签，系统会自动生成提示词';
+                if (editable) editable.value = '';
+                return;
+            }
+
+            const header = `【使用平台】\n${getPlatformLabel()}\n【使用模型】\n${getSelectedModel()}`;
+            const body = finalText;
+            preview.textContent = header;
+            if (editable) editable.value = body;
+        };
+
+        // 快速填充美女示例
+        window.quickFillBeauty = function() {
+            document.querySelectorAll('#form-image .keyword-tag').forEach(tag => tag.classList.remove('selected'));
+            selectedKeywords.image = [];
+
+            document.getElementById('img-custom-extra').value = '';
+
+            const keywords = [
+                '16:9 横屏比例',
+                '一位气质优雅的东方美女',
+                '长发飘逸',
+                '穿着优雅的晚礼服',
+                '站在繁华的都市街头',
+                '写实摄影风格',
+                '电影级光影',
+                '8K超高清分辨率'
+            ];
+
+            keywords.forEach(keyword => {
+                selectedKeywords.image.push(keyword);
+                document.querySelectorAll('#form-image .keyword-tag').forEach(tag => {
+                    if (tag.textContent.includes(keyword.split(' ')[0]) || keyword.includes(tag.textContent)) {
+                        tag.classList.add('selected');
+                    }
+                });
+            });
+
+            updateImagePreviewWithCustom();
+        };
+
+        // 快速填充视频示例
+        window.quickFillVideo = function() {
+            document.querySelectorAll('#form-video .keyword-tag').forEach(tag => tag.classList.remove('selected'));
+            selectedKeywords.video = [];
+
+            document.getElementById('vid-custom-extra').value = '';
+
+            const keywords = [
+                '10秒视频',
+                '慢动作 Slow motion',
+                '一位美女正在',
+                '优雅旋转',
+                '长发飘动',
+                '樱花飘落',
+                '电影级画质'
+            ];
+
+            keywords.forEach(keyword => {
+                selectedKeywords.video.push(keyword);
+                document.querySelectorAll('#form-video .keyword-tag').forEach(tag => {
+                    if (tag.textContent.includes(keyword.split(' ')[0]) || keyword.includes(tag.textContent)) {
+                        tag.classList.add('selected');
+                    }
+                });
+            });
+
+            updateVideoPreviewWithCustom();
+        };
+
+        function bindNavigation() {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const platform = item.dataset.promptPlatform;
+                    if (platform) {
+                        openPromptCenter(platform);
+                        return;
+                    }
+
+                    const target = item.dataset.target;
+                    if (target) {
+                        switchView(target);
+                    }
+                });
+            });
+        }
+
+        function bindCopyButtons() {
+            const expertBtn = document.getElementById('copyExpertBtn');
+            const textBtn = document.getElementById('copyTextBtn');
+            const imageBtn = document.getElementById('copyImageBtn');
+            const videoBtn = document.getElementById('copyVideoBtn');
+            const planBtn = document.getElementById('copyPlanBtn');
+            const guideBtn = document.getElementById('copyGuideBtn');
+
+            const clearTextBtn = document.getElementById('clearTextBtn');
+            const clearImageBtn = document.getElementById('clearImageBtn');
+            const clearVideoBtn = document.getElementById('clearVideoBtn');
+            const clearPlanBtn = document.getElementById('clearPlanBtn');
+
+            if (expertBtn) {
+                expertBtn.addEventListener('click', () => {
+                    copyTextToClipboard(document.getElementById('expert-preview').textContent, expertBtn);
+                });
+            }
+            if (textBtn) {
+                textBtn.addEventListener('click', async () => {
+                    const header = `【使用平台】\n${getPlatformLabel()}\n【使用模型】\n${getSelectedModel()}\n\n`;
+                    const editable = document.getElementById('text-preview-editable');
+                    const body = editable ? (editable.value || '').trim() : '';
+                    const src = header + body;
+                    const ok = await copyTextToClipboard(src, textBtn);
+                    if (ok) {
+                        flashCopied(textBtn);
+                    }
+                });
+            }
+            if (imageBtn) {
+                imageBtn.addEventListener('click', () => {
+                    const header = `【使用平台】\n${getPlatformLabel()}\n【使用模型】\n${getSelectedModel()}\n`;
+                    const editable = document.getElementById('image-preview-editable');
+                    const body = editable ? (editable.value || '').trimStart() : '';
+                    const src = header + (body ? `\n${body}` : '');
+                    copyTextToClipboard(src, imageBtn);
+                });
+            }
+            if (videoBtn) {
+                videoBtn.addEventListener('click', () => {
+                    const header = `【使用平台】\n${getPlatformLabel()}\n【使用模型】\n${getSelectedModel()}\n`;
+                    const editable = document.getElementById('video-preview-editable');
+                    const body = editable ? (editable.value || '').trimStart() : '';
+                    const src = header + (body ? `\n${body}` : '');
+                    copyTextToClipboard(src, videoBtn);
+                });
+            }
+            if (planBtn) {
+                planBtn.addEventListener('click', () => {
+                    const header = `【使用平台】\n${getPlatformLabel()}\n【使用模型】\n${getSelectedModel()}\n\n`;
+                    const editable = document.getElementById('plan-preview-editable');
+                    const body = editable ? (editable.value || '').trim() : '';
+                    const src = header + body;
+                    copyTextToClipboard(src, planBtn);
+                });
+            }
+
+            if (guideBtn) {
+                guideBtn.addEventListener('click', async () => {
+                    const ok = await copyTextToClipboard(document.getElementById('guide-example').textContent, guideBtn);
+                    if (ok) {
+                        flashCopied(guideBtn);
+                    }
+                });
+            }
+
+            if (clearTextBtn) {
+                clearTextBtn.addEventListener('click', () => {
+                    textBasePrompt = '';
+                    const roleEl = document.getElementById('text-section-role');
+                    const goalEl = document.getElementById('text-section-goal');
+                    const deliverEl = document.getElementById('text-section-deliverable');
+                    const bgEl = document.getElementById('text-section-background');
+                    const outputEl = document.getElementById('text-section-output');
+                    const preview = document.getElementById('text-preview');
+                    const editable = document.getElementById('text-preview-editable');
+
+                    if (roleEl) roleEl.value = '';
+                    if (goalEl) goalEl.value = '';
+                    if (deliverEl) deliverEl.value = '';
+                    if (bgEl) bgEl.value = '';
+                    if (outputEl) outputEl.value = '';
+
+                    const extra = document.getElementById('text-custom-extra');
+                    if (extra) extra.value = '';
+                    if (editable) editable.value = '';
+                    if (preview) preview.textContent = '点击上方角色标签，系统会自动生成提示词模板';
+                    updateTextPreviewWithCustom();
+                });
+            }
+
+            if (clearImageBtn) {
+                clearImageBtn.addEventListener('click', () => {
+                    selectedKeywords.image = [];
+                    document.querySelectorAll('#form-image .keyword-tag').forEach(tag => tag.classList.remove('selected'));
+                    const extra = document.getElementById('img-custom-extra');
+                    if (extra) extra.value = '';
+                    updateImagePreviewWithCustom();
+                });
+            }
+
+            if (clearVideoBtn) {
+                clearVideoBtn.addEventListener('click', () => {
+                    selectedKeywords.video = [];
+                    document.querySelectorAll('#form-video .keyword-tag').forEach(tag => tag.classList.remove('selected'));
+                    const extra = document.getElementById('vid-custom-extra');
+                    if (extra) extra.value = '';
+                    updateVideoPreviewWithCustom();
+                });
+            }
+
+            if (clearPlanBtn) {
+                clearPlanBtn.addEventListener('click', () => {
+                    planBasePrompt = '';
+                    document.querySelectorAll('#form-plan .keyword-tag').forEach(tag => tag.classList.remove('selected'));
+                    const extra = document.getElementById('plan-custom-extra');
+                    if (extra) extra.value = '';
+                    updatePlanPreviewWithCustom();
+                });
+            }
+        }
+
+        function bindModelSelector() {
+            const modelInput = document.getElementById('model-input');
+            if (!modelInput) {
+                return;
+            }
+
+            const ensureDefaultModel = () => {
+                const current = (modelInput.value || '').trim();
+                if (current) {
+                    return current;
+                }
+                const fallback = (defaultModelByPlatform[currentPlatform] || '').trim();
+                modelInput.value = fallback;
+                return fallback;
+            };
+
+            modelInput.value = userModelByPlatform[currentPlatform] || defaultModelByPlatform[currentPlatform] || '';
+            ensureDefaultModel();
+
+            modelInput.addEventListener('input', () => {
+                userModelByPlatform[currentPlatform] = (modelInput.value || '').trim();
+                refreshActiveTaskPreview();
+            });
+
+            modelInput.addEventListener('blur', () => {
+                const model = ensureDefaultModel();
+                userModelByPlatform[currentPlatform] = model;
+                refreshActiveTaskPreview();
+            });
+        }
+
+        function initPage() {
+            bindNavigation();
+            bindModelSelector();
+            bindThemeToggle();
+            bindRippleEffects();
+            bindCopyButtons();
+            selectPromptPlatform('gemini');
+            switchView('view-home');
+            switchTaskType('text');
+            renderPromptGuide();
+            showWelcomeModal();
+            bindDescViewActions();
+            bindCardChoiceModal();
+        }
+
+        var cardChoicePlatform = null;
+        var cardChoiceViewId = null;
+        window.handleModelCardClick = function(ev, platform, viewId) {
+            if (ev.target.closest('.card-actions')) return;
+            cardChoicePlatform = platform;
+            cardChoiceViewId = viewId;
+            var overlay = document.getElementById('cardChoiceOverlay');
+            if (overlay) overlay.classList.add('show');
+        };
+        function closeCardChoice() {
+            cardChoicePlatform = null;
+            cardChoiceViewId = null;
+            var overlay = document.getElementById('cardChoiceOverlay');
+            if (overlay) overlay.classList.remove('show');
+        }
+        function bindCardChoiceModal() {
+            var overlay = document.getElementById('cardChoiceOverlay');
+            var btnDesc = document.getElementById('cardChoiceBtnDesc');
+            var btnGenerator = document.getElementById('cardChoiceBtnGenerator');
+            var modal = document.getElementById('cardChoiceModal');
+            if (overlay) {
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === overlay) closeCardChoice();
+                });
+            }
+            if (modal) {
+                modal.addEventListener('click', function(e) { e.stopPropagation(); });
+            }
+            if (btnDesc) {
+                btnDesc.addEventListener('click', function() {
+                    if (cardChoiceViewId) switchView(cardChoiceViewId, 'view-home');
+                    closeCardChoice();
+                });
+            }
+            if (btnGenerator) {
+                btnGenerator.addEventListener('click', function() {
+                    if (cardChoicePlatform) openPromptCenter(cardChoicePlatform);
+                    closeCardChoice();
+                });
+            }
+        }
+
+        var descScrollDoneObserver = null;
+        function setupDescScrollDoneObserver(descViewEl) {
+            if (!descViewEl) return;
+            var overlay = document.getElementById('descScrollDoneOverlay');
+            var sentinel = descViewEl.querySelector('.desc-scroll-sentinel');
+            if (!overlay || !sentinel) return;
+            teardownDescScrollDoneObserver();
+            descScrollDoneObserver = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) overlay.classList.add('show');
+                    else overlay.classList.remove('show');
+                });
+            }, { root: null, rootMargin: '0px', threshold: 0.2 });
+            descScrollDoneObserver.observe(sentinel);
+        }
+        function teardownDescScrollDoneObserver() {
+            if (descScrollDoneObserver) {
+                descScrollDoneObserver.disconnect();
+                descScrollDoneObserver = null;
+            }
+        }
+        function bindDescViewActions() {
+            var fab = document.getElementById('fabToGenerator');
+            var fabBackHome = document.getElementById('fabBackHome');
+            var scrollDoneBtn = document.getElementById('descScrollDoneBtn');
+            var scrollDoneOverlay = document.getElementById('descScrollDoneOverlay');
+            if (fabBackHome) {
+                fabBackHome.addEventListener('click', function () {
+                    switchView('view-home', 'view-home');
+                });
+            }
+            if (fab) {
+                fab.addEventListener('click', function () {
+                    if (window.currentDescPlatform) openPromptCenter(window.currentDescPlatform);
+                });
+            }
+            if (scrollDoneBtn) {
+                scrollDoneBtn.addEventListener('click', function () {
+                    if (scrollDoneOverlay) scrollDoneOverlay.classList.remove('show');
+                    if (window.currentDescPlatform) openPromptCenter(window.currentDescPlatform);
+                });
+            }
+            function closeScrollDoneOverlay() {
+                if (scrollDoneOverlay) scrollDoneOverlay.classList.remove('show');
+            }
+            var scrollDoneClose = document.getElementById('descScrollDoneClose');
+            var scrollDoneCloseBtn = document.getElementById('descScrollDoneCloseBtn');
+            if (scrollDoneClose) scrollDoneClose.addEventListener('click', closeScrollDoneOverlay);
+            if (scrollDoneCloseBtn) scrollDoneCloseBtn.addEventListener('click', closeScrollDoneOverlay);
+            if (scrollDoneOverlay) {
+                scrollDoneOverlay.addEventListener('click', function (e) {
+                    if (e.target === scrollDoneOverlay) closeScrollDoneOverlay();
+                });
+            }
+        }
+
+        function showWelcomeModal() {
+            var overlay = document.getElementById('welcomeOverlay');
+            var modal = document.getElementById('welcomeModal');
+            var closeBtn = document.getElementById('welcomeClose');
+            var closeBtnConfirm = document.getElementById('welcomeCloseBtn');
+            var countdownEl = document.getElementById('welcomeCountdown');
+            if (!overlay || !modal) return;
+
+            overlay.classList.add('show');
+            if (countdownEl) countdownEl.textContent = '3';
+
+            var autoCloseTimer = null;
+            var countdownTimer = null;
+
+            function closeModal() {
+                overlay.classList.remove('show');
+                if (autoCloseTimer) clearTimeout(autoCloseTimer);
+                if (countdownTimer) clearInterval(countdownTimer);
+                document.dispatchEvent(new CustomEvent('welcome_closed'));
+            }
+
+            closeBtn.addEventListener('click', closeModal);
+            if (closeBtnConfirm) closeBtnConfirm.addEventListener('click', closeModal);
+            overlay.addEventListener('click', function (e) {
+                if (e.target === overlay) closeModal();
+            });
+
+            var sec = 3;
+            if (countdownEl) {
+                countdownTimer = setInterval(function () {
+                    sec--;
+                    countdownEl.textContent = sec > 0 ? sec : '0';
+                    if (sec <= 0 && countdownTimer) {
+                        clearInterval(countdownTimer);
+                        countdownTimer = null;
+                    }
+                }, 1000);
+            }
+            autoCloseTimer = setTimeout(closeModal, 3000);
+        }
+
+ 
+
+        document.addEventListener('DOMContentLoaded', initPage);
+    </script>
+</body>
+</html>
+
+

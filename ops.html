@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Desktop & Claude Code CLI 小白安装使用教程</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #1d1d1f; line-height: 1.7; }
+  .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+  h1 { text-align: center; font-size: 28px; margin-bottom: 8px; }
+  .subtitle { text-align: center; color: #666; margin-bottom: 36px; font-size: 14px; }
+  .card { background: #fff; border-radius: 12px; padding: 28px 32px; margin-bottom: 24px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+  .card h2 { font-size: 20px; color: #4a3ab0; border-left: 4px solid #7c5cfc; padding-left: 12px; margin-bottom: 18px; }
+  .card h3 { font-size: 16px; color: #333; margin: 16px 0 8px; }
+  .step { display: flex; gap: 14px; margin: 14px 0; align-items: flex-start; }
+  .step-num { flex-shrink: 0; width: 30px; height: 30px; background: #7c5cfc; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; margin-top: 2px; }
+  .step-body { flex: 1; }
+  .step-body strong { display: block; margin-bottom: 4px; }
+  .step-body p { color: #555; font-size: 14px; }
+  code { background: #f4f0ff; color: #5b3ec4; padding: 2px 7px; border-radius: 4px; font-size: 13px; font-family: "Cascadia Code", "Fira Code", Consolas, monospace; }
+  pre { background: #1e1e2e; color: #cdd6f4; padding: 14px 18px; border-radius: 8px; overflow-x: auto; font-size: 13px; margin: 8px 0; font-family: "Cascadia Code", "Fira Code", Consolas, monospace; }
+  pre .comment { color: #6c7086; }
+  .tip { background: #eefbf1; border-left: 3px solid #2ecc71; padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 13px; color: #1a5c34; margin: 10px 0; }
+  .warn { background: #fff0f0; border-left: 3px solid #e74c3c; padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 13px; color: #8b1a1a; margin: 10px 0; }
+  .tag { display: inline-block; background: #ede9fe; color: #5b3ec4; font-size: 12px; padding: 1px 8px; border-radius: 4px; margin-bottom: 6px; }
+  ul li { margin: 4px 0 4px 18px; font-size: 14px; color: #444; }
+  a { color: #5b3ec4; }
+  footer { text-align: center; color: #aaa; font-size: 12px; padding: 20px 0 40px; }
+  .badge { display: inline-block; background: #ffeff3; color: #c0392b; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🤖 Claude Desktop + Claude Code CLI<br><small style="font-size:16px;color:#888">零基础 小白安装 & 使用 教程</small></h1>
+<p class="subtitle">适用于 Windows 10/11 和 macOS · 2026 年最新整理</p>
+
+<!-- ==================== 一、准备 ==================== -->
+<div class="card">
+  <h2>① 开始前准备</h2>
+  <div class="tag">必看</div>
+  <ul>
+    <li>注册一个 <strong>Anthropic 账号</strong>（Claude Pro / Max 订阅或 API Key 均可）→ <a href="https://claude.ai" target="_blank">https://claude.ai</a></li>
+    <li><strong>安装 Node.js 18+</strong>（推荐 20 LTS，全程默认下一步）→ <a href="https://nodejs.org/" target="_blank">https://nodejs.org/</a></li>
+    <li>安装完成后，打开 CMD 输入 <code>node -v</code> 和 <code>npm -v</code>，能看到版本号才算成功</li>
+    <li><strong>Claude Code CLI 运行时需要能访问境外网络</strong>（API 调用）</li>
+  </ul>
+</div>
+
+<!-- ==================== 二、Desktop ==================== -->
+<div class="card">
+  <h2>② 安装 Claude Desktop（桌面聊天版）</h2>
+  <p style="font-size:14px;color:#555;margin-bottom:12px">适合不想碰命令行的人，直接当 AI 对话框用，也能跑 Code 模式（需 Pro/Max）。</p>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <strong>下载安装包</strong>
+      <p>访问官方下载页，按系统下载：<br>
+      👉 <a href="https://claude.com/download" target="_blank">https://claude.com/download</a><br>
+      · macOS → 下载 <code>.dmg</code>，打开拖入「应用程序」<br>
+      · Windows → 下载 <code>.exe</code>，双击一路「下一步」安装</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <strong>登录账号</strong>
+      <p>从开始菜单 / 应用程序启动 <strong>Claude</strong>，用邮箱或 Google/Apple 登录即可开始聊天。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 三、CLI（重点改造） ==================== -->
+<div class="card">
+  <h2>③ 安装 Claude Code CLI（命令行版 · 强烈推荐 npm）</h2>
+  <p style="font-size:14px;color:#555;margin-bottom:12px">
+    <span class="badge">不用管理员</span>
+    <span class="badge">不容易失败</span>
+    <span class="badge">国内可加速</span>
+  </p>
+
+  <div class="tip">
+    ✅ <strong>重点结论：以后装 Claude Code CLI，只用普通 CMD / PowerShell，不要用管理员，也不要用 irm 官方脚本（很慢）。</strong>
+  </div>
+
+  <h3>🪟 Windows（99% 小白用这个）</h3>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <strong>打开普通 CMD（不是管理员）</strong>
+      <p>
+        · 按 <kbd>Win + R</kbd> → 输入 <code>cmd</code> → 回车<br>
+        · <strong>不要</strong>右键「以管理员身份运行」
+      </p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <strong>切换到国内 npm 镜像（非常重要，不然很慢）</strong>
+<pre>npm config set registry https://registry.npmmirror.com</pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <strong>安装 Claude Code CLI</strong>
+<pre>npm install -g @anthropic-ai/claude-code</pre>
+      <p>看到进度条跑完，没有红色报错就是成功。</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <strong>验证安装</strong>
+<pre>claude --version</pre>
+      <p>能看到版本号（如 <code>1.x.x</code>）就说明 OK。</p>
+    </div>
+  </div>
+
+  <div class="warn">
+    ⚠️ 如果之前用管理员装过 npm 包导致权限报错，执行一次：<br>
+    <code>npm config set prefix "%APPDATA%\npm"</code><br>
+    然后重新打开 CMD 再装一遍。
+  </div>
+
+  <h3 style="margin-top:22px">🍎 macOS / Linux</h3>
+  <p style="font-size:13px;color:#555;margin-bottom:4px">打开终端，执行：</p>
+<pre># 可选：国内用户加速
+npm config set registry https://registry.npmmirror.com
+
+npm install -g @anthropic-ai/claude-code
+claude --version</pre>
+
+  <h3 style="margin-top:22px">🔑 首次登录</h3>
+  <p style="font-size:13px;color:#555">在 CMD / 终端中输入：</p>
+<pre>claude</pre>
+  <p style="font-size:13px;color:#555">
+    会自动打开浏览器，登录你的 Claude 账号并授权。<br>
+    授权完成后回到命令行即可使用。
+  </p>
+</div>
+
+<!-- ==================== 四、使用 ==================== -->
+<div class="card">
+  <h2>④ Claude Code CLI 基础使用</h2>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <strong>进入项目目录再启动（很重要）</strong>
+<pre>cd C:\Users\你的名字\Documents\my-project
+claude</pre>
+      <p>Claude 会读取当前目录下的代码，之后你就可以用中文和它对话。</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <strong>常用对话示例</strong>
+<pre><span class="comment">> 这个项目是做什么的？简单介绍下架构</span>
+<span class="comment">> 帮我在 src/utils/ 下新增一个日期格式化函数</span>
+<span class="comment">> 运行测试，失败的帮我分析原因并修复</span>
+<span class="comment">> /clear     ← 清空上下文</span>
+<span class="comment">> /exit      ← 退出（或 Ctrl+C）</span></pre>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <strong>非交互模式（一次性提问）</strong>
+<pre>claude -p "列出所有超过200行的 .js 文件"</pre>
+    </div>
+  </div>
+
+  <div class="tip">
+    🛡️ Claude Code 在修改文件或执行命令前<strong>都会询问你是否允许</strong>，看清 diff 后再按 Y / N。新手建议保持默认，不要开启自动批准。
+  </div>
+</div>
+
+<!-- ==================== 五、常见问题 ==================== -->
+<div class="card">
+  <h2>⑤ 常见问题（小白必看）</h2>
+  <ul>
+    <li><strong>一定要管理员 CMD 吗？</strong> ❌ 不需要，普通 CMD 就够了</li>
+    <li><strong>irm 安装很慢怎么办？</strong> ✅ 改用本教程的 npm 方法 + 国内镜像</li>
+    <li><strong>claude 命令找不到？</strong> 重开 CMD；确认 <code>npm config get prefix</code> 对应的目录在 PATH 里</li>
+    <li><strong>能卸载吗？</strong> <code>npm uninstall -g @anthropic-ai/claude-code</code></li>
+    <li><strong>如何升级？</strong> 重复执行安装命令即可</li>
+    <li><strong>安装快，运行慢？</strong> 这是网络问题，确保运行时能访问 Anthropic API</li>
+  </ul>
+</div>
+
+<footer>
+  教程整理自 Anthropic 官方文档 · 仅供学习参考 · 2026-06<br>
+  Desktop 下载 <a href="https://claude.com/download">claude.com/download</a> ·
+  CLI 文档 <a href="https://docs.anthropic.com/claude-code">docs.anthropic.com/claude-code</a>
+</footer>
+
+</div>
+</body>
+</html>
