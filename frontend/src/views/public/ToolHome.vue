@@ -9,7 +9,7 @@
       </div>
       <nav class="topnav">
         <div class="topnav-left">
-          <button class="sidebar-toggle" @click="sidebarOpen = !sidebarOpen" title="功能目录">
+          <button class="sidebar-mobile-toggle" @click="sidebarOpen = !sidebarOpen" title="功能目录">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <span class="logo">
@@ -36,33 +36,30 @@
           <button v-if="user" class="logout-btn" @click="logout">退出</button>
         </div>
       </nav>
-      <!-- Collapsible sidebar -->
-      <transition name="sidebar-slide">
-        <aside v-if="sidebarOpen" class="sidebar-overlay" @click.self="sidebarOpen = false">
-          <div class="sidebar-panel">
-            <div class="sidebar-header">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-              <input v-model="sidebarSearch" class="sidebar-search" placeholder="搜索功能名称、描述..." autocomplete="off" />
-              <button v-if="sidebarSearch" class="sidebar-clear" @click="sidebarSearch = ''">&times;</button>
-            </div>
-            <div class="sidebar-body">
-              <div v-for="cat in categories" :key="cat.id" class="sidebar-cat">
-                <div class="sidebar-cat-name">{{ cat.name }}</div>
-                <div
-                  v-for="t in filteredSidebarTools.filter(t => t.categoryName === cat.name)"
-                  :key="t.id"
-                  class="sidebar-item"
-                  @click="handleSidebarClick(t)"
-                >
-                  <span class="sidebar-item-name">{{ t.name }}</span>
-                  <span class="sidebar-item-plan" :class="planClass(t.requiredPlan)">{{ t.requiredPlan }}</span>
-                </div>
-              </div>
-              <div v-if="!filteredSidebarTools.length" class="sidebar-empty">未找到匹配功能</div>
+      <!-- Persistent sidebar -->
+      <div v-if="sidebarOpen" class="sidebar-backdrop" @click="sidebarOpen = false" />
+      <aside class="sidebar" :class="{ open: sidebarOpen }">
+        <div class="sidebar-header">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input v-model="sidebarSearch" class="sidebar-search" placeholder="搜索功能名称、描述..." autocomplete="off" />
+          <button v-if="sidebarSearch" class="sidebar-clear" @click="sidebarSearch = ''">&times;</button>
+        </div>
+        <div class="sidebar-body">
+          <div v-for="cat in categories" :key="cat.id" class="sidebar-cat">
+            <div class="sidebar-cat-name">{{ cat.name }}</div>
+            <div
+              v-for="t in filteredSidebarTools.filter(t => t.categoryName === cat.name)"
+              :key="t.id"
+              class="sidebar-item"
+              @click="handleSidebarClick(t)"
+            >
+              <span class="sidebar-item-name">{{ t.name }}</span>
+              <span class="sidebar-item-plan" :class="planClass(t.requiredPlan)">{{ t.requiredPlan }}</span>
             </div>
           </div>
-        </aside>
-      </transition>
+          <div v-if="!filteredSidebarTools.length" class="sidebar-empty">未找到匹配功能</div>
+        </div>
+      </aside>
 
       <div class="hero-content">
         <div class="hero-badge">by jokerPeng</div>
@@ -473,7 +470,7 @@ onMounted(async () => {
 .particle-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
 /* ===== Hero ===== */
-.hero { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; padding: 0 24px; overflow: hidden; }
+.hero { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; padding: 0 24px 0 320px; overflow: hidden; }
 .hero-bg { position: absolute; inset: 0; pointer-events: none; }
 .hero-grid {
   position: absolute; inset: 0;
@@ -487,28 +484,47 @@ onMounted(async () => {
   background: radial-gradient(ellipse 60% 45% at 50% 40%, color-mix(in srgb, var(--accent) 8%, transparent) 0%, transparent 60%);
 }
 
-.topnav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; position: relative; z-index: 2; }
+.topnav { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px 18px 320px; position: relative; z-index: 2; }
 .topnav-left { display: flex; align-items: center; gap: 10px; }
-.sidebar-toggle {
-  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
-  border: 1px solid var(--border); background: var(--glass-bg); color: var(--text-secondary);
-  cursor: pointer; transition: all 0.2s;
-}
-.sidebar-toggle:hover { border-color: var(--accent); color: var(--accent); }
 .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; color: var(--text-primary); }
 
-/* ===== Sidebar ===== */
-.sidebar-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.3); backdrop-filter: blur(4px); }
-.sidebar-panel {
-  position: fixed; top: 0; left: 0; bottom: 0; width: 300px; z-index: 201;
-  background: var(--bg-primary); border-right: 1px solid var(--border);
-  display: flex; flex-direction: column; animation: sidebarIn 0.25s ease;
+/* ===== Persistent Sidebar ===== */
+.sidebar {
+  position: fixed; top: 0; left: 0; bottom: 0; width: 300px; z-index: 150;
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-right: 1px solid var(--glass-border);
+  display: flex; flex-direction: column;
+  box-shadow: 4px 0 32px rgba(0, 0, 0, 0.08);
 }
-@keyframes sidebarIn { from { transform: translateX(-100%) } to { transform: translateX(0) } }
+
+.sidebar::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), #a78bfa, var(--accent));
+  background-size: 200% 100%;
+  animation: sidebarTopGlow 3s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes sidebarTopGlow {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
 .sidebar-header {
-  display: flex; align-items: center; gap: 10px; padding: 16px 16px;
+  display: flex; align-items: center; gap: 10px; padding: 20px 20px;
   border-bottom: 1px solid var(--border); color: var(--text-muted);
+  position: relative;
 }
+
+.sidebar-header::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 20px; right: 20px; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
+}
+
 .sidebar-search {
   flex: 1; border: none; background: none; outline: none;
   color: var(--text-primary); font-size: 14px;
@@ -520,24 +536,56 @@ onMounted(async () => {
   font-size: 14px; display: grid; place-items: center;
 }
 .sidebar-clear:hover { background: var(--border); color: var(--text-primary); }
-.sidebar-body { flex: 1; overflow-y: auto; padding: 8px 0; }
+
+.sidebar-body { flex: 1; overflow-y: auto; padding: 12px 0; }
+.sidebar-body::-webkit-scrollbar { width: 4px; }
+.sidebar-body::-webkit-scrollbar-track { background: transparent; }
+.sidebar-body::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 2px; }
+.sidebar-body::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
 .sidebar-cat { padding: 4px 0; }
-.sidebar-cat-name { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); padding: 8px 16px 4px; }
+.sidebar-cat-name {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--accent); padding: 12px 20px 6px;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
 .sidebar-item {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 8px 16px; cursor: pointer; transition: background 0.15s;
+  padding: 10px 20px; cursor: pointer; transition: all 0.2s;
   border-left: 2px solid transparent;
+  position: relative;
 }
-.sidebar-item:hover { background: color-mix(in srgb, var(--accent) 4%, transparent); border-left-color: var(--accent); }
-.sidebar-item-name { font-size: 14px; color: var(--text-primary); font-weight: 500; }
-.sidebar-item-plan { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 100px; flex-shrink: 0; }
+
+.sidebar-item::before {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 15%, transparent), transparent);
+  transition: width 0.3s;
+}
+
+.sidebar-item:hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  border-left-color: var(--accent);
+  padding-left: 24px;
+}
+
+.sidebar-item:hover::before { width: 100%; }
+
+.sidebar-item-name {
+  font-size: 14px; color: var(--text-primary); font-weight: 500;
+  position: relative; z-index: 1;
+  transition: color 0.2s;
+}
+
+.sidebar-item:hover .sidebar-item-name {
+  color: var(--accent);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.sidebar-item-plan { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 100px; flex-shrink: 0; position: relative; z-index: 1; }
 .sidebar-empty { text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 14px; }
-.sidebar-slide-enter-active { transition: opacity 0.2s; }
-.sidebar-slide-leave-active { transition: opacity 0.2s; }
-.sidebar-slide-enter-from,
-.sidebar-slide-leave-to { opacity: 0; }
-.sidebar-slide-enter-to,
-.sidebar-slide-leave-from { opacity: 1; }
+
 .topnav-right { display: flex; align-items: center; gap: 14px; }
 .theme-btn {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
@@ -701,12 +749,43 @@ onMounted(async () => {
 .modal-success { margin: 12px 0 0; font-size: 13px; color: var(--green, #10b981); text-align: center; }
 
 /* ===== Footer ===== */
-.footer { position: relative; z-index: 1; text-align: center; padding: 40px 24px 32px; color: var(--text-muted); font-size: 13px; }
+.footer { position: relative; z-index: 1; text-align: center; padding: 40px 24px 32px 320px; color: var(--text-muted); font-size: 13px; }
 .footer-glow { position: absolute; top: 0; left: 50%; width: 400px; height: 1px; transform: translateX(-50%); background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 70%); }
 
 @media (max-width: 640px) {
   .hero-stats { gap: 24px; }
   .card-grid { grid-template-columns: 1fr; }
   .hero-content { padding: 20px 0; }
+}
+
+@media (max-width: 1024px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .topnav { padding-left: 24px; }
+  .hero { padding-left: 24px; }
+  .tools-section { padding-left: 24px; }
+  .footer { padding-left: 24px; }
+  .sidebar-mobile-toggle { display: grid !important; }
+}
+
+.sidebar-mobile-toggle {
+  display: none;
+  place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--glass-bg); color: var(--text-secondary);
+  cursor: pointer; transition: all 0.2s;
+}
+.sidebar-mobile-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed; inset: 0; z-index: 140; background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(4px);
+}
+
+@media (max-width: 1024px) {
+  .sidebar-backdrop.open { display: block; }
 }
 </style>

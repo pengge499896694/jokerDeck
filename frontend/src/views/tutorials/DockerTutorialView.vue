@@ -95,6 +95,9 @@
         <h3><span class="step-num">08</span> 验证连通性</h3>
         <p>进入 Java 容器，测试连接 MySQL 和 Redis：</p>
         <div class="code-block"><code>docker exec -it java-app bash<br># 在容器内测试连接<br>ping mysql8<br>telnet mysql8 3306<br>telnet redis7 6379</code></div>
+        <div class="terminal-preview" style="margin-top:12px"><div class="tp-header">终端 - Docker 容器状态</div><div class="tp-body"><div class="tp-line"><span class="tp-prompt">$</span> docker ps</div><div class="tp-line dim">CONTAINER ID   IMAGE          STATUS         PORTS                  NAMES</div><div class="tp-line dim">a1b2c3d4e5f6   mysql:8.0      Up 2 minutes   3306/tcp               mysql8</div><div class="tp-line dim">b2c3d4e5f6a7   redis:7        Up 2 minutes   6379/tcp               redis7</div><div class="tp-line dim">c3d4e5f6a7b8   nginx:alpine   Up 1 minute    0.0.0.0:80->80/tcp    nginx-web</div><div class="tp-line dim">d4e5f6a7b8c9   openjdk:17     Up 30 seconds                         java-app</div><div class="tp-line answer">✓ 4 个容器全部运行中</div></div></div>
+        <div class="error-box" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span><strong>常见问题</strong>：如果容器启动后立即退出，检查日志 <code>docker logs 容器名</code>。端口被占用时修改 <code>-p</code> 参数的宿主端口。</span></div>
+        <div class="solution-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span><strong>解决方案</strong>：使用 <code>docker logs -f 容器名</code> 实时查看日志。端口冲突时用 <code>netstat -ano | findstr :80</code> 查找占用进程。</span></div>
       </div>
 
       <div class="bonus-card glass">
@@ -103,7 +106,7 @@
           <span>Docker 镜像加速配置（国内）</span>
         </div>
         <p>编辑 <code>/etc/docker/daemon.json</code>：</p>
-        <div class="code-block"><code>{<br>&nbsp;&nbsp;"registry-mirrors": [<br>&nbsp;&nbsp;&nbsp;&nbsp;"https://docker.m.daocloud.io",<br>&nbsp;&nbsp;&nbsp;&nbsp;"https://hub-mirror.c.163.com",<br>&nbsp;&nbsp;&nbsp;&nbsp;"https://mirror.baidubce.com"<br>&nbsp;&nbsp;]<br>}</code></div>
+        <div class="code-block"><code>{<br>&nbsp;&nbsp;"registry-mirrors": [<br>&nbsp;&nbsp;&nbsp;&nbsp;"https://docker.nju.edu.cn",<br>&nbsp;&nbsp;&nbsp;&nbsp;"https://docker.mirrors.sjtug.sjtu.edu.cn",<br>&nbsp;&nbsp;&nbsp;&nbsp;"https://hub.rat.dev"<br>&nbsp;&nbsp;]<br>}</code></div>
       </div>
     </section>
   </main>
@@ -124,43 +127,7 @@ const activeStep = ref(0)
 </script>
 
 <style scoped>
-.tutorial-page {
-  min-height: 100vh;
-  background: var(--bg-primary);
-}
-.bg-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.orb { position: absolute; border-radius: 50%; filter: blur(80px); animation: orbFloat 20s ease-in-out infinite; }
-.orb-1 { width: 350px; height: 350px; top: -8%; left: -5%; background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%); }
-.orb-2 { width: 400px; height: 400px; bottom: -5%; right: -5%; background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%); animation-delay: -8s; }
-.orb-3 { width: 350px; height: 350px; top: 40%; right: 15%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 6%, transparent) 0%, transparent 70%); animation-delay: -14s; display: block; }
-@keyframes orbFloat { 0%,100%{transform:translate(0,0)} 33%{transform:translate(30px,-30px)} 66%{transform:translate(-20px,20px)} }
-.tutorial-header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  border-radius: 0;
-}
-.back-link { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-weight: 600; font-size: 14px; transition: all 0.2s; white-space: nowrap; }
-.back-link:hover { color: var(--accent); transform: translateX(-2px); }
-.header-center { display: flex; align-items: center; gap: 14px; flex: 1; justify-content: center; }
-.header-icon { font-size: 28px; animation: bounce 2s ease-in-out infinite; }
-@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
-.header-info { text-align: center; }
-.header-info h1 { margin: 0; font-size: 20px; font-weight: 800; background: linear-gradient(135deg, var(--accent), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-.header-info p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
-.theme-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--glass-bg); color: var(--text-secondary); cursor: pointer; transition: all 0.3s; flex-shrink: 0; }
-.theme-btn:hover { border-color: var(--accent); color: var(--accent); transform: rotate(15deg); }
-
-.tutorial-content { max-width: 800px; margin: 0 auto; padding: 40px 20px 80px; }
-.step-header { text-align: center; margin-bottom: 36px; }
-.step-header h2 { font-size: 28px; font-weight: 800; color: var(--text-primary); margin: 0 0 8px; }
-.step-header p { color: var(--text-secondary); margin: 0; font-size: 15px; }
-
+/* 使用共享样式，仅保留页面特有样式 */
 .step-progress-bar { display: flex; justify-content: center; gap: 4px; margin-bottom: 28px; }
 .step-dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--glass-bg); border: 1px solid var(--border); color: var(--text-muted); font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.3s; }
 .step-dot.done { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
@@ -172,9 +139,6 @@ const activeStep = ref(0)
 .step-card h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; font-size: 20px; color: var(--text-primary); }
 .step-num { font-size: 13px; font-weight: 700; color: var(--accent); background: var(--accent-light); padding: 4px 10px; border-radius: 8px; }
 .step-card p { color: var(--text-secondary); margin: 0 0 16px; line-height: 1.7; }
-
-.code-block { background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; overflow-x: auto; }
-.code-block code { font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 14px; color: var(--code-color); line-height: 1.8; white-space: pre; }
 
 .bonus-card { margin-top: 40px; padding: 24px; border-radius: 16px; border-color: color-mix(in srgb, #f59e0b 30%, transparent); }
 .bonus-header { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; color: var(--text-primary); margin-bottom: 12px; }

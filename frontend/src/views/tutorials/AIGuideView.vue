@@ -553,59 +553,7 @@ async function copyText(text: string) {
 </script>
 
 <style scoped>
-.tutorial-page {
-  position: relative;
-  min-height: 100vh;
-  background: var(--bg-primary);
-  overflow-x: hidden;
-}
-.bg-grid {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
-  background-size: 60px 60px;
-}
-.bg-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.8; animation: orbFloat 20s ease-in-out infinite; }
-.orb-1 { width: 500px; height: 500px; top: -10%; left: -5%; background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%); }
-.orb-2 { width: 400px; height: 400px; bottom: -5%; right: -5%; background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%); animation-delay: -8s; }
-.orb-3 { width: 350px; height: 350px; top: 40%; right: 15%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 6%, transparent) 0%, transparent 70%); animation-delay: -14s; display: block; }
-@keyframes orbFloat {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(30px, -40px) scale(1.05); }
-  50% { transform: translate(-20px, 20px) scale(0.95); }
-  75% { transform: translate(40px, 30px) scale(1.02); }
-}
-
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-}
-
-.tutorial-header {
-  display: flex; align-items: center; gap: 20px; padding: 16px 24px;
-  border-bottom: 1px solid var(--border);
-  position: sticky; top: 0; z-index: 100; border-radius: 0;
-}
-.back-link { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-weight: 600; font-size: 14px; transition: all 0.2s; white-space: nowrap; }
-.back-link:hover { color: var(--accent); transform: translateX(-2px); }
-.header-center { display: flex; align-items: center; gap: 14px; flex: 1; justify-content: center; }
-.header-icon { font-size: 28px; animation: bounce 2s ease-in-out infinite; }
-@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
-.header-info { text-align: center; }
-.header-info h1 { margin: 0; font-size: 20px; font-weight: 800; background: linear-gradient(135deg, var(--accent), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-.header-info p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
-.theme-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--glass-bg); color: var(--text-secondary); cursor: pointer; transition: all 0.3s; flex-shrink: 0; }
-.theme-btn:hover { border-color: var(--accent); color: var(--accent); transform: rotate(15deg); }
-
-.content { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 40px 20px 80px; }
-
-.hero-section { text-align: center; margin-bottom: 40px; }
-.section-label { font-size: 12px; font-weight: 700; letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase; margin: 0 0 12px; }
-.section-title { font-size: clamp(28px, 4vw, 40px); font-weight: 800; color: var(--text-primary); margin: 0 0 12px; }
-.section-desc { color: var(--text-secondary); font-size: 16px; margin: 0; }
-
+/* 使用共享样式，仅保留页面特有样式 */
 .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px; }
 .model-card { position: relative; padding: 24px; border-radius: 16px; cursor: pointer; transition: all 0.3s; overflow: hidden; display: grid; gap: 14px; }
 .model-card-glow { position: absolute; inset: 0; border-radius: 16px; opacity: 0; background: radial-gradient(400px circle at 50% 50%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 60%); transition: opacity 0.3s; pointer-events: none; }

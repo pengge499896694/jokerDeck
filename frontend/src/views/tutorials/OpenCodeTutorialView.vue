@@ -91,6 +91,8 @@
             <div v-if="sec.id === 'init'">
               <p class="body-text">进入项目目录，运行 OpenCode 并初始化：</p>
               <div class="code-block"><code>cd /path/to/your-project<br>opencode<br><br># 在 TUI 中运行<br>/init</code></div>
+              <div class="ui-mockup"><div class="mockup-browser"><div class="mockup-browser-bar"><div class="mockup-dots"><div class="mockup-dot red"></div><div class="mockup-dot yellow"></div><div class="mockup-dot green"></div></div><div class="mockup-url">Terminal — opencode</div></div><div class="mockup-content" style="background:#0d1117;padding:16px;min-height:180px;font-family:'Cascadia Code',monospace;font-size:13px;line-height:1.8"><div style="color:#58a6ff">$ opencode</div><div style="color:#8b949e;margin-top:8px">┌─ OpenCode TUI ──────────────────────┐</div><div style="color:#cdd6f4">│ <span style="color:#7ee787">▸</span> /init                          │</div><div style="color:#8b949e">│                                    │</div><div style="color:#8b949e">│ <span style="color:#f0883e">⚡</span> Analyzing project structure...   │</div><div style="color:#8b949e">│ <span style="color:#3fb950">✓</span> Detected: Vue 3 + TypeScript      │</div><div style="color:#8b949e">│ <span style="color:#3fb950">✓</span> Created AGENTS.md                │</div><div style="color:#8b949e">│                                    │</div><div style="color:#8b949e">│ <span style="color:#a5d6ff">Type a message or /command...</span>     │</div><div style="color:#8b949e">└────────────────────────────────────┘</div></div></div></div>
+              <p class="mockup-caption">OpenCode TUI 界面 — 终端 AI 编程助手</p>
               <p class="section-note">这会生成 <code>AGENTS.md</code> 文件，记录项目结构、技术栈和编码规范。<strong>建议提交到 Git</strong>，以便团队成员共享项目上下文。</p>
             </div>
 
@@ -302,100 +304,5 @@ const faqs = [
 </script>
 
 <style scoped>
-.tutorial-page { position: relative; min-height: 100vh; background: var(--bg-primary); overflow-x: hidden; }
-.bg-grid { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-image: linear-gradient(var(--grid-color) 1px, transparent 1px), linear-gradient(90deg, var(--grid-color) 1px, transparent 1px); background-size: 60px 60px; }
-.bg-orbs { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.8; animation: orbFloat 20s ease-in-out infinite; }
-.orb-1 { width: 500px; height: 500px; top: -10%; left: -5%; background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%); }
-.orb-2 { width: 400px; height: 400px; bottom: -5%; right: -5%; background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%); animation-delay: -8s; }
-.orb-3 { width: 350px; height: 350px; top: 40%; right: 15%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 6%, transparent) 0%, transparent 70%); animation-delay: -14s; display: block; }
-@keyframes orbFloat { 0%,100%{transform:translate(0,0)scale(1)} 25%{transform:translate(30px,-40px)scale(1.05)} 50%{transform:translate(-20px,20px)scale(0.95)} 75%{transform:translate(40px,30px)scale(1.02)} }
-.glass { background: var(--glass-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--glass-border); }
-
-.tutorial-header { display: flex; align-items: center; gap: 20px; padding: 16px 24px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; border-radius: 0; }
-.back-link { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-weight: 600; font-size: 14px; transition: all 0.2s; white-space: nowrap; }
-.back-link:hover { color: var(--accent); transform: translateX(-2px); }
-.header-center { display: flex; align-items: center; gap: 14px; flex: 1; justify-content: center; }
-.header-icon { font-size: 28px; animation: bounce 2s ease-in-out infinite; }
-@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
-.header-info { text-align: center; }
-.header-info h1 { margin: 0; font-size: 20px; font-weight: 800; background: linear-gradient(135deg, var(--accent), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
-.header-info p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
-.theme-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--glass-bg); color: var(--text-secondary); cursor: pointer; transition: all 0.3s; flex-shrink: 0; }
-.theme-btn:hover { border-color: var(--accent); color: var(--accent); transform: rotate(15deg); }
-
-.content { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 40px 20px 80px; }
-.hero-section { text-align: center; margin-bottom: 36px; }
-.section-label { font-size: 12px; font-weight: 700; letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase; margin: 0 0 12px; }
-.section-title { font-size: 28px; font-weight: 800; color: var(--text-primary); margin: 0 0 8px; letter-spacing: -0.5px; }
-.section-desc { color: var(--text-secondary); margin: 0 0 24px; font-size: 15px; }
-
-.quick-stats { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; }
-.quick-stats div { text-align: center; }
-.quick-stats strong { display: block; font-size: 20px; font-weight: 800; color: var(--text-primary); }
-.quick-stats span { font-size: 13px; color: var(--text-muted); }
-
-.sections-list { display: grid; gap: 12px; }
-.section-card { border-radius: 16px; overflow: hidden; }
-.section-card-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; cursor: pointer; transition: background 0.2s; user-select: none; }
-.section-card-header:hover { background: color-mix(in srgb, var(--accent) 4%, transparent); }
-.section-icon { font-size: 20px; flex-shrink: 0; }
-.section-title-wrap { flex: 1; }
-.section-title-text { display: block; font-size: 16px; color: var(--text-primary); }
-.section-subtitle { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-.section-chevron { color: var(--text-muted); transition: transform 0.3s; flex-shrink: 0; }
-.section-chevron.open { transform: rotate(180deg); }
-.section-card-body { padding: 0 20px 24px; }
-
-.body-text { color: var(--text-secondary); line-height: 1.8; font-size: 15px; margin: 0 0 12px; }
-.body-text strong { color: var(--text-primary); }
-.section-note { color: var(--text-muted); font-size: 14px; margin: 12px 0 0; line-height: 1.6; }
-.section-note code, .body-text code { background: color-mix(in srgb, var(--accent) 12%, transparent); padding: 2px 6px; border-radius: 4px; font-size: 13px; color: var(--accent); font-family: 'Cascadia Code','Fira Code',monospace; }
-
-.code-block { background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; overflow-x: auto; margin-bottom: 8px; }
-.code-block code { font-family: 'Cascadia Code','Fira Code','Consolas',monospace; font-size: 14px; color: var(--code-color); line-height: 1.8; white-space: pre; }
-
-.tabs-bar { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
-.tab-btn { padding: 6px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--glass-bg); color: var(--text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
-.tab-btn.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
-.tab-btn:hover:not(.active) { border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
-
-.text-list { padding-left: 20px; line-height: 2.2; color: var(--text-secondary); margin: 0; font-size: 15px; }
-.text-list strong { color: var(--text-primary); }
-
-.compare-table { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin: 12px 0; }
-.compare-row { display: grid; grid-template-columns: 100px 1fr 1fr 1fr; gap: 0; }
-.compare-row span { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); border-right: 1px solid var(--border); }
-.compare-row span:last-child { border-right: 0; }
-.compare-row.header span { font-weight: 700; color: var(--text-primary); background: var(--glass-bg); font-size: 12px; }
-.compare-row:last-child span { border-bottom: 0; }
-
-.sub-section { margin-bottom: 20px; }
-.sub-section h4 { font-size: 15px; font-weight: 700; color: var(--accent); margin: 0 0 6px; }
-.sub-section p { color: var(--text-secondary); font-size: 14px; margin: 0 0 8px; line-height: 1.7; }
-
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-.col h4 { font-size: 15px; font-weight: 700; color: var(--accent); margin: 0 0 4px; }
-.col p { color: var(--text-secondary); font-size: 13px; margin: 0 0 8px; }
-
-.scenario-card { padding: 16px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; background: var(--glass-bg); }
-.scenario-card h4 { font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0 0 4px; }
-.scenario-card p { color: var(--text-secondary); font-size: 14px; margin: 0 0 8px; }
-
-.faq-item { padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; background: var(--glass-bg); }
-.faq-item strong { color: var(--text-primary); font-size: 14px; }
-.faq-item p { color: var(--text-secondary); margin: 6px 0 0; font-size: 14px; line-height: 1.7; }
-
-.page-footer { text-align: center; padding: 32px 0 0; color: var(--text-muted); font-size: 13px; border-top: 1px solid var(--border); margin-top: 32px; }
-.page-footer a { color: var(--accent); }
-
-.source-link { font-size: 13px; color: var(--text-muted); margin-top: 16px; }
-.source-link a { color: var(--accent); }
-
-@media (max-width: 640px) {
-  .compare-row { grid-template-columns: 70px 1fr 1fr 1fr; }
-  .compare-row span { font-size: 11px; padding: 8px 6px; }
-  .two-col { grid-template-columns: 1fr; }
-  .quick-stats { gap: 20px; }
-}
+/* 使用共享样式，仅保留页面特有样式 */
 </style>

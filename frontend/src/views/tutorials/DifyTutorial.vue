@@ -88,7 +88,10 @@
 cd dify/docker
 cp .env.example .env
 docker compose up -d</code></div>
-                <p class="body-text">启动后访问 <code>http://localhost:3000</code>（Dify）+ <code>http://localhost:8001</code>（文档解析中间件），注册第一个管理员账号即可使用。</p>
+                <div class="terminal-preview" style="margin-top:12px"><div class="tp-header">终端 - Docker 部署验证</div><div class="tp-body"><div class="tp-line"><span class="tp-prompt">$</span> docker compose up -d</div><div class="tp-line dim">Creating network "docker_default" with the default driver</div><div class="tp-line dim">Creating dify-redis     ... done</div><div class="tp-line dim">Creating dify-db        ... done</div><div class="tp-line dim">Creating dify-web       ... done</div><div class="tp-line dim">Creating dify-api       ... done</div><div class="tp-line dim">Creating dify-worker    ... done</div><div class="tp-line answer">✓ All containers started successfully</div></div></div>
+                <div class="error-box" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span><strong>常见问题</strong>：如果容器启动失败，检查 Docker 版本是否 >= 20.10，内存是否 >= 4GB。端口 3000/8001 被占用也会导致启动失败。</span></div>
+                <div class="solution-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span><strong>解决方案</strong>：运行 <code>docker compose logs</code> 查看错误日志。端口冲突可在 .env 文件中修改端口映射。确保 Docker Desktop 已启动。</span></div>
+                <p class="body-text" style="margin-top:12px">启动后访问 <code>http://localhost:3000</code>（Dify）+ <code>http://localhost:8001</code>（文档解析中间件），注册第一个管理员账号即可使用。</p>
               </div>
             </div>
 
@@ -102,6 +105,8 @@ docker compose up -d</code></div>
                   <div class="step-item"><strong>Step 3</strong> — 添加上下文/知识库（可选），配置对话开场白</div>
                   <div class="step-item"><strong>Step 4</strong> — 点击「发布」，获得分享链接或 API</div>
                 </div>
+                <div class="ui-mockup"><div class="mockup-app"><div class="mockup-app-toolbar"><div class="mockup-app-btn">←</div><div class="mockup-app-btn">→</div><div class="mockup-app-btn primary">发布</div><div style="flex:1"></div><div class="mockup-app-btn">预览</div></div><div class="mockup-app-content"><div class="mockup-app-card"><div class="mockup-app-card-icon">💬</div><div class="mockup-app-card-title">聊天助手</div><div class="mockup-app-card-desc">DeepSeek-V3</div></div><div class="mockup-app-card"><div class="mockup-app-card-icon">🤖</div><div class="mockup-app-card-title">AI Agent</div><div class="mockup-app-card-desc">工具调用</div></div><div class="mockup-app-card"><div class="mockup-app-card-icon">📚</div><div class="mockup-app-card-title">知识库</div><div class="mockup-app-card-desc">RAG 问答</div></div><div class="mockup-app-card"><div class="mockup-app-card-icon">⚙️</div><div class="mockup-app-card-title">工作流</div><div class="mockup-app-card-desc">流程编排</div></div></div></div></div>
+                <p class="mockup-caption">Dify 应用创建界面 — 选择应用类型</p>
                 <p class="body-text" style="margin-top: 8px;">应用场景：客服机器人、教育助手、写作助手、代码问答</p>
               </div>
 
@@ -212,169 +217,5 @@ const faqs = [
 </script>
 
 <style scoped>
-.tutorial-page {
-  position: relative;
-  min-height: 100vh;
-  background: var(--bg-primary);
-  overflow-x: hidden;
-}
-.bg-grid {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background-image:
-    linear-gradient(var(--grid-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
-  background-size: 60px 60px;
-}
-.bg-orbs {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  overflow: hidden;
-}
-.orb {
-  position: absolute; border-radius: 50%; filter: blur(80px);
-  animation: orbFloat 20s ease-in-out infinite; opacity: .8;
-}
-.orb-1 { width: 500px; height: 500px; top: -10%; left: -5%; background: radial-gradient(circle, var(--orb-1) 0%, transparent 70%); }
-.orb-2 { width: 400px; height: 400px; bottom: -5%; right: -5%; background: radial-gradient(circle, var(--orb-2) 0%, transparent 70%); animation-delay: -8s; }
-.orb-3 { width: 350px; height: 350px; top: 40%; right: 15%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 6%, transparent) 0%, transparent 70%); animation-delay: -14s; display: block; }
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-}
-.glass-subtle {
-  background: color-mix(in srgb, var(--glass-bg) 50%, transparent);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--border);
-}
-.tutorial-header {
-  display: flex; align-items: center; gap: 20px; padding: 16px 24px;
-  border-bottom: 1px solid var(--border); position: sticky; top: 0;
-  z-index: 100; border-radius: 0;
-}
-.back-link {
-  display: flex; align-items: center; gap: 6px; color: var(--text-secondary);
-  font-weight: 600; font-size: 14px; transition: all .2s;
-  white-space: nowrap; text-decoration: none;
-}
-.back-link:hover { color: var(--accent); transform: translateX(-2px); }
-.header-center { display: flex; align-items: center; gap: 14px; flex: 1; justify-content: center; }
-.header-icon { font-size: 28px; }
-.header-info { text-align: center; }
-.header-info h1 {
-  margin: 0; font-size: 20px; font-weight: 800;
-  background: linear-gradient(135deg, var(--accent), #a78bfa);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-.header-info p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
-.theme-btn {
-  display: grid; place-items: center; width: 40px; height: 40px;
-  border-radius: 12px; border: 1px solid var(--border);
-  background: var(--glass-bg); color: var(--text-secondary);
-  cursor: pointer; transition: all .3s; flex-shrink: 0;
-}
-.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
-.content { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 40px 20px 80px; }
-.hero-section { text-align: center; margin-bottom: 36px; }
-.section-label { font-size: 12px; font-weight: 700; letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase; margin: 0 0 12px; }
-.section-title { font-size: 28px; font-weight: 800; color: var(--text-primary); margin: 0 0 8px; letter-spacing: -.5px; }
-.section-desc { color: var(--text-secondary); margin: 0 0 24px; font-size: 15px; }
-.quick-stats { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; }
-.quick-stats div { text-align: center; }
-.quick-stats strong { display: block; font-size: 20px; font-weight: 800; color: var(--text-primary); }
-.quick-stats span { font-size: 13px; color: var(--text-muted); }
-.sections-list { display: grid; gap: 12px; }
-.section-card { border-radius: 16px; overflow: hidden; }
-.section-card-header {
-  display: flex; align-items: center; gap: 12px; padding: 16px 20px;
-  cursor: pointer; transition: background .2s; user-select: none;
-}
-.section-card-header:hover { background: color-mix(in srgb, var(--accent) 4%, transparent); }
-.section-icon { font-size: 20px; flex-shrink: 0; }
-.section-title-wrap { flex: 1; }
-.section-title-text { display: block; font-size: 16px; color: var(--text-primary); }
-.section-subtitle { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-.section-chevron { color: var(--text-muted); transition: transform .3s; flex-shrink: 0; }
-.section-chevron.open { transform: rotate(180deg); }
-.section-card-body { padding: 0 20px 24px; }
-.body-text { color: var(--text-secondary); line-height: 1.8; font-size: 15px; margin: 0 0 12px; }
-.body-text strong { color: var(--text-primary); }
-code {
-  padding: 3px 8px; background: var(--accent-light); color: var(--accent);
-  border-radius: 6px; font-size: 13px; font-family: 'Cascadia Code','Fira Code','Consolas',monospace;
-  font-weight: 600;
-}
-.code-block {
-  background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px;
-  padding: 16px 20px; overflow-x: auto; margin-bottom: 8px;
-}
-.code-block code {
-  font-family: 'Cascadia Code','Fira Code','Consolas',monospace; font-size: 14px;
-  color: var(--code-color); line-height: 1.8; white-space: pre; background: transparent; padding: 0;
-}
-.highlight-box {
-  display: flex; align-items: flex-start; gap: 12px; padding: 16px 20px;
-  border-radius: 12px; font-size: 14px; line-height: 1.6; color: var(--text-primary);
-}
-.highlight-box svg { flex-shrink: 0; margin-top: 2px; }
-.glass-success {
-  background: color-mix(in srgb, #2ecc71 8%, var(--glass-bg));
-  border: 1px solid color-mix(in srgb, #2ecc71 20%, transparent);
-}
-.sub-section { margin-bottom: 20px; }
-.sub-section h4 { font-size: 15px; font-weight: 700; color: var(--accent); margin: 0 0 8px; }
-.sub-section p { color: var(--text-secondary); font-size: 14px; margin: 0 0 8px; line-height: 1.7; }
-.steps-list { display: grid; gap: 8px; }
-.step-item {
-  padding: 10px 14px; background: var(--glass-bg); border: 1px solid var(--border);
-  border-radius: 8px; font-size: 14px; color: var(--text-secondary); line-height: 1.6;
-}
-.step-item strong { color: var(--text-primary); }
-.tool-compare { display: grid; gap: 8px; }
-.tool-item {
-  display: flex; flex-direction: column; gap: 4px; padding: 12px 16px;
-  background: var(--glass-bg); border: 1px solid var(--border); border-radius: 10px;
-}
-.tool-item strong { color: var(--text-primary); font-size: 14px; }
-.tool-item span { color: var(--text-secondary); font-size: 13px; line-height: 1.5; }
-.tip-list { display: grid; gap: 10px; }
-.tip-item {
-  display: flex; gap: 12px; align-items: flex-start;
-  padding: 12px 16px; background: var(--glass-bg); border: 1px solid var(--border); border-radius: 10px;
-}
-.tip-num {
-  width: 28px; height: 28px; border-radius: 8px; background: var(--accent-gradient);
-  color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 700; flex-shrink: 0;
-}
-.tip-item div { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
-.tip-item div strong { color: var(--text-primary); }
-.case-card { padding: 24px; border-radius: 16px; margin-top: 16px; }
-.case-card h4 { font-size: 18px; font-weight: 700; color: var(--text-primary); margin: 0 0 16px; }
-.faq-item {
-  padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px;
-  margin-bottom: 8px; background: var(--glass-bg);
-}
-.faq-item strong { color: var(--text-primary); font-size: 14px; }
-.faq-item p { color: var(--text-secondary); margin: 6px 0 0; font-size: 14px; line-height: 1.7; }
-.page-footer { text-align: center; padding: 32px 0 0; color: var(--text-muted); font-size: 13px; border-top: 1px solid var(--border); margin-top: 32px; }
-.page-footer a { color: var(--accent); }
-.cross-links { margin-top: 10px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; font-size: 13px; }
-.cross-links a { color: var(--accent); text-decoration: none; }
-.cross-links a:hover { text-decoration: underline; }
-
-@keyframes orbFloat {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  25% { transform: translate(30px, -40px) scale(1.1); }
-  50% { transform: translate(-20px, 20px) scale(0.9); }
-  75% { transform: translate(40px, 30px) scale(1.05); }
-}
-
-@media (max-width: 640px) {
-  .tutorial-header { gap: 10px; padding: 12px 16px; }
-  .header-info h1 { font-size: 16px; }
-  .header-info p { font-size: 12px; }
-  .section-title { font-size: 22px; }
-  .quick-stats { gap: 16px; }
-}
+/* 使用共享样式，仅保留页面特有样式 */
 </style>
