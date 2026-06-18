@@ -9,7 +9,7 @@
       </div>
       <nav class="topnav">
         <div class="topnav-left">
-          <button class="sidebar-mobile-toggle" @click="sidebarOpen = !sidebarOpen" title="功能目录">
+          <button class="sidebar-mobile-toggle" :class="{ active: sidebarOpen }" @click="sidebarOpen = !sidebarOpen" title="功能目录">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <span class="logo">
@@ -37,7 +37,7 @@
         </div>
       </nav>
       <!-- Persistent sidebar -->
-      <div v-if="sidebarOpen" class="sidebar-backdrop" @click="sidebarOpen = false" />
+      <div class="sidebar-backdrop" :class="{ open: sidebarOpen }" @click="sidebarOpen = false" />
       <aside class="sidebar" :class="{ open: sidebarOpen }">
         <div class="sidebar-header">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -91,36 +91,46 @@
         <p>全部工具即开即用</p>
       </div>
 
-      <div v-if="filteredTools.length" class="card-grid" ref="cardGrid">
-        <article
-          v-for="(tool, i) in filteredTools"
-          :key="tool.id"
-          :ref="el => { if (el) cardRefs[i] = el as HTMLElement }"
-          class="tool-card"
-          :style="{ '--idx': i, '--accent-c': tool.color || '#3b82f6' }"
-          @mouseenter="onCardEnter($event, i)"
-          @mouseleave="onCardLeave(i)"
-          @mousemove="onCardMove($event, i)"
-          @click="handleToolClick(tool)"
-        >
-          <div class="card-glow" ref="glowRefs" />
-          <div class="card-bg-pattern" />
-          <div class="card-top">
-            <div class="card-icon" :style="{ background: tool.color ? tool.color + '18' : 'var(--accent-light)' }">
-              <svg v-if="tool.name.includes('AI')" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-              <svg v-else-if="tool.name.includes('Docker')" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-8M2 12h2M6 12h2M10 12h2M14 12h2M4 8h2M8 8h2M4 16h2M8 16h2M3 20h18a1 1 0 001-1V5a1 1 0 00-1-1H3a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>
-              <svg v-else-if="tool.name.includes('Codex')" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-              <svg v-else-if="tool.name.includes('OpenCode')" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-              <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
-            </div>
-            <div class="card-plan-badge" :class="planClass(tool.requiredPlan)">{{ tool.requiredPlan }}</div>
+      <div v-if="filteredTools.length" class="tools-groups" ref="cardGrid">
+        <div v-for="group in groupedTools" :key="group.category" class="tool-group">
+          <div class="group-header">
+            <span class="group-dot" :style="{ background: group.color }" />
+            <h3 class="group-title">{{ group.category }}</h3>
+            <span class="group-count">{{ group.tools.length }} 个工具</span>
+            <div class="group-line" :style="{ background: `linear-gradient(90deg, ${group.color}40, transparent)` }" />
           </div>
-          <h3 class="card-title">{{ tool.name }}</h3>
-          <p class="card-desc">{{ tool.description }}</p>
-          <div class="card-footer">
-            <span class="card-cta">进入 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+          <div class="card-grid">
+            <article
+              v-for="tool in group.tools"
+              :key="tool.id"
+              :ref="el => { if (el) cardRefs[tool._idx] = el as HTMLElement }"
+              class="tool-card"
+              :style="{ '--idx': tool._idx, '--accent-c': tool.color || group.color }"
+              @mouseenter="onCardEnter($event, tool._idx)"
+              @mouseleave="onCardLeave(tool._idx)"
+              @mousemove="onCardMove($event, tool._idx)"
+              @click="handleToolClick(tool)"
+            >
+              <div class="card-glow" ref="glowRefs" />
+              <div class="card-bg-pattern" />
+              <div class="card-top">
+                <div class="card-icon" :style="{ background: (tool.color || group.color) + '18' }">
+                  <svg v-if="tool.name.includes('AI')" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                  <svg v-else-if="tool.name.includes('Docker')" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 12h-8M2 12h2M6 12h2M10 12h2M14 12h2M4 8h2M8 8h2M4 16h2M8 16h2M3 20h18a1 1 0 001-1V5a1 1 0 00-1-1H3a1 1 0 00-1 1v14a1 1 0 001 1z"/></svg>
+                  <svg v-else-if="tool.name.includes('Codex')" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                  <svg v-else-if="tool.name.includes('OpenCode')" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                  <svg v-else width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+                </div>
+                <div class="card-plan-badge" :class="planClass(tool.requiredPlan)">{{ tool.requiredPlan }}</div>
+              </div>
+              <h3 class="card-title">{{ tool.name }}</h3>
+              <p class="card-desc">{{ tool.description }}</p>
+              <div class="card-footer">
+                <span class="card-cta">进入 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></span>
+              </div>
+            </article>
           </div>
-        </article>
+        </div>
       </div>
       <div v-else class="empty-filter">
         <p>当前会员等级暂无可用工具，<RouterLink to="/login">升级会员</RouterLink> 解锁更多功能</p>
@@ -189,7 +199,7 @@ const router = useRouter()
 const user = ref<AuthUser | null>(getAuthUser())
 const showAdmin = computed(() => ['超级管理员', '管理员'].includes(user.value?.roleName || ''))
 
-const categories = ref<{ id: number; name: string }[]>([])
+const categories = ref<{ id: number; name: string; icon?: string; sortOrder?: number }[]>([])
 const tools = ref<ToolItem[]>([])
 const sidebarOpen = ref(false)
 const sidebarSearch = ref('')
@@ -201,6 +211,33 @@ const footerRef = ref<HTMLElement>()
 const cardGrid = ref<HTMLElement>()
 
 const filteredTools = computed(() => tools.value)
+
+const groupedTools = computed(() => {
+  const groups: { category: string; icon: string; color: string; tools: (ToolItem & { _idx: number })[] }[] = []
+  let globalIdx = 0
+  for (const cat of categories.value) {
+    const catTools = filteredTools.value.filter(t => t.categoryName === cat.name)
+    if (catTools.length) {
+      const colorMap: Record<string, string> = {
+        'AI 编程': '#8b5cf6',
+        'AI 图像': '#ec4899',
+        'AI 视频': '#f59e0b',
+        'AI 对话': '#3b82f6',
+        'AI 平台': '#10b981',
+        '办公效率': '#06b6d4',
+        'DevOps': '#6366f1',
+        '提示词与模型': '#f97316',
+      }
+      groups.push({
+        category: cat.name,
+        icon: cat.icon || 'Box',
+        color: colorMap[cat.name] || '#3b82f6',
+        tools: catTools.map(t => ({ ...t, _idx: globalIdx++ }))
+      })
+    }
+  }
+  return groups
+})
 
 const filteredSidebarTools = computed(() => {
   if (!sidebarSearch.value.trim()) return tools.value
@@ -449,9 +486,14 @@ onMounted(async () => {
     categories.value = data.categories
     tools.value = data.tools.map(t => {
       const colors: Record<string, string> = {
-        'AI 工具': '#8b5cf6',
-        'DevOps 工具': '#06b6d4',
-        '开发教程': '#10b981',
+        'AI 编程': '#8b5cf6',
+        'AI 图像': '#ec4899',
+        'AI 视频': '#f59e0b',
+        'AI 对话': '#3b82f6',
+        'AI 平台': '#10b981',
+        '办公效率': '#06b6d4',
+        'DevOps': '#6366f1',
+        '提示词与模型': '#f97316',
       }
       return { ...t, color: colors[t.categoryName] || '#3b82f6' }
     })
@@ -470,7 +512,7 @@ onMounted(async () => {
 .particle-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
 /* ===== Hero ===== */
-.hero { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; padding: 0 24px 0 320px; overflow: hidden; }
+.hero { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; padding: 0 24px; overflow: hidden; }
 .hero-bg { position: absolute; inset: 0; pointer-events: none; }
 .hero-grid {
   position: absolute; inset: 0;
@@ -484,20 +526,24 @@ onMounted(async () => {
   background: radial-gradient(ellipse 60% 45% at 50% 40%, color-mix(in srgb, var(--accent) 8%, transparent) 0%, transparent 60%);
 }
 
-.topnav { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px 18px 320px; position: relative; z-index: 2; }
+.topnav { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; position: relative; z-index: 2; }
 .topnav-left { display: flex; align-items: center; gap: 10px; }
 .logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; color: var(--text-primary); }
 
-/* ===== Persistent Sidebar ===== */
+/* ===== Slide-in Sidebar ===== */
 .sidebar {
-  position: fixed; top: 0; left: 0; bottom: 0; width: 300px; z-index: 150;
+  position: fixed; top: 0; left: 0; bottom: 0; width: 280px; z-index: 150;
   background: var(--glass-bg);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-right: 1px solid var(--glass-border);
   display: flex; flex-direction: column;
-  box-shadow: 4px 0 32px rgba(0, 0, 0, 0.08);
+  box-shadow: 4px 0 32px rgba(0, 0, 0, 0.12);
+  transform: translateX(-100%);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
+.sidebar.open { transform: translateX(0); }
 
 .sidebar::before {
   content: '';
@@ -514,7 +560,7 @@ onMounted(async () => {
 }
 
 .sidebar-header {
-  display: flex; align-items: center; gap: 10px; padding: 20px 20px;
+  display: flex; align-items: center; gap: 10px; padding: 16px 18px;
   border-bottom: 1px solid var(--border); color: var(--text-muted);
   position: relative;
 }
@@ -545,14 +591,14 @@ onMounted(async () => {
 
 .sidebar-cat { padding: 4px 0; }
 .sidebar-cat-name {
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
-  color: var(--accent); padding: 12px 20px 6px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+  color: var(--accent); padding: 14px 18px 6px;
   text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .sidebar-item {
   display: flex; align-items: center; justify-content: space-between;
-  padding: 10px 20px; cursor: pointer; transition: all 0.2s;
+  padding: 9px 18px; cursor: pointer; transition: all 0.2s;
   border-left: 2px solid transparent;
   position: relative;
 }
@@ -567,7 +613,7 @@ onMounted(async () => {
 .sidebar-item:hover {
   background: color-mix(in srgb, var(--accent) 6%, transparent);
   border-left-color: var(--accent);
-  padding-left: 24px;
+  padding-left: 22px;
 }
 
 .sidebar-item:hover::before { width: 100%; }
@@ -665,6 +711,15 @@ onMounted(async () => {
 .section-header p { margin: 0; color: var(--text-secondary); font-size: 15px; }
 
 .filter-bar { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-bottom: 32px; }
+
+.tools-groups { display: flex; flex-direction: column; gap: 40px; }
+.tool-group { }
+.group-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.group-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 12px currentColor; }
+.group-title { margin: 0; font-size: 18px; font-weight: 700; color: var(--text-primary); }
+.group-count { font-size: 12px; color: var(--text-muted); background: var(--glass-bg); padding: 2px 8px; border-radius: 6px; border: 1px solid var(--glass-border); }
+.group-line { flex: 1; height: 1px; }
+
 .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 
 .tool-card {
@@ -749,7 +804,7 @@ onMounted(async () => {
 .modal-success { margin: 12px 0 0; font-size: 13px; color: var(--green, #10b981); text-align: center; }
 
 /* ===== Footer ===== */
-.footer { position: relative; z-index: 1; text-align: center; padding: 40px 24px 32px 320px; color: var(--text-muted); font-size: 13px; }
+.footer { position: relative; z-index: 1; text-align: center; padding: 40px 24px 32px; color: var(--text-muted); font-size: 13px; }
 .footer-glow { position: absolute; top: 0; left: 50%; width: 400px; height: 1px; transform: translateX(-50%); background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 70%); }
 
 @media (max-width: 640px) {
@@ -759,25 +814,21 @@ onMounted(async () => {
 }
 
 @media (max-width: 1024px) {
-  .sidebar {
-    transform: translateX(-100%);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .sidebar.open { transform: translateX(0); }
-  .topnav { padding-left: 24px; }
-  .hero { padding-left: 24px; }
-  .tools-section { padding-left: 24px; }
-  .footer { padding-left: 24px; }
-  .sidebar-mobile-toggle { display: grid !important; }
+  .sidebar { width: 260px; }
+  .topnav { padding: 18px 24px; }
+  .hero { padding: 0 24px; }
+  .tools-section { padding: 80px 24px 60px; }
+  .footer { padding: 40px 24px 32px; }
 }
 
 .sidebar-mobile-toggle {
-  display: none;
-  place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  display: grid;
+  place-items: center; width: 36px; height: 36px; border-radius: 10px;
   border: 1px solid var(--border); background: var(--glass-bg); color: var(--text-secondary);
   cursor: pointer; transition: all 0.2s;
 }
-.sidebar-mobile-toggle:hover { border-color: var(--accent); color: var(--accent); }
+.sidebar-mobile-toggle:hover { border-color: var(--accent); color: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 30%, transparent); }
+.sidebar-mobile-toggle.active { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 
 .sidebar-backdrop {
   display: none;
@@ -785,7 +836,5 @@ onMounted(async () => {
   backdrop-filter: blur(4px);
 }
 
-@media (max-width: 1024px) {
-  .sidebar-backdrop.open { display: block; }
-}
+.sidebar-backdrop.open { display: block; }
 </style>

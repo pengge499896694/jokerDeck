@@ -24,6 +24,11 @@ import ComfyuiTutorial from '../views/tutorials/ComfyuiTutorial.vue'
 import DigitalHumanTutorial from '../views/tutorials/DigitalHumanTutorial.vue'
 import SunoAiTutorial from '../views/tutorials/SunoAiTutorial.vue'
 import WpsAiTutorial from '../views/tutorials/WpsAiTutorial.vue'
+import DeepSeekTutorial from '../views/tutorials/DeepSeekTutorial.vue'
+import CopilotTutorial from '../views/tutorials/CopilotTutorial.vue'
+import MidjourneyTutorial from '../views/tutorials/MidjourneyTutorial.vue'
+import ChatgptTutorial from '../views/tutorials/ChatgptTutorial.vue'
+import KelingTutorial from '../views/tutorials/KelingTutorial.vue'
 import { canAccessAdmin, getAuthUser } from '../api/auth'
 
 function planRank(planName: string | null) {
@@ -60,6 +65,11 @@ const router = createRouter({
     { path: '/tool/digital-human', name: 'digital-human', component: DigitalHumanTutorial },
     { path: '/tool/suno-ai', name: 'suno-ai', component: SunoAiTutorial },
     { path: '/tool/wps-ai', name: 'wps-ai', component: WpsAiTutorial },
+    { path: '/tool/deepseek', name: 'deepseek', component: DeepSeekTutorial },
+    { path: '/tool/copilot', name: 'copilot', component: CopilotTutorial },
+    { path: '/tool/midjourney', name: 'midjourney', component: MidjourneyTutorial },
+    { path: '/tool/chatgpt', name: 'chatgpt', component: ChatgptTutorial },
+    { path: '/tool/keling', name: 'keling', component: KelingTutorial },
     {
       path: '/admin',
       component: AdminShell,

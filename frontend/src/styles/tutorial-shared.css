@@ -620,6 +620,37 @@ kbd {
 }
 .compare-row:last-child span { border-bottom: 0; }
 
+/* ========== SUB HEADING (h4) ========== */
+.sub-h4 {
+  font-size: 15px; font-weight: 700; color: var(--text-primary);
+  margin: 14px 0 8px; padding-left: 10px;
+  border-left: 3px solid var(--accent);
+}
+
+/* ========== PRESET TABLE (模型/价格表) ========== */
+.preset-table {
+  border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden; margin: 10px 0;
+}
+.preset-row {
+  display: grid; gap: 0;
+}
+.preset-row.preset-2col { grid-template-columns: 1fr 1fr; }
+.preset-row.preset-3col { grid-template-columns: 1fr 1fr 1fr; }
+.preset-row.preset-4col { grid-template-columns: 1.2fr 0.8fr 0.8fr 1fr; }
+.preset-row span {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  font-size: 13px; color: var(--text-secondary);
+}
+.preset-row span:last-child { border-right: 0; }
+.preset-row.header span {
+  font-weight: 700; color: var(--text-primary);
+  background: var(--glass-bg); font-size: 12px;
+}
+.preset-row:last-child span { border-bottom: 0; }
+
 /* ========== HIGHLIGHT BOX ========== */
 .highlight-box {
   display: flex; align-items: flex-start; gap: 12px;
@@ -1295,6 +1326,83 @@ kbd {
   gap: 12px;
 }
 
+/* App with sidebar layout */
+.mockup-app:has(.mockup-app-sidebar) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr;
+}
+.mockup-app:has(.mockup-app-sidebar) .mockup-app-toolbar { grid-column: 1 / -1; }
+.mockup-app:has(.mockup-app-sidebar) .mockup-app-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  overflow: auto;
+}
+
+.mockup-app-sidebar {
+  background: var(--code-bg);
+  border-right: 1px solid var(--border);
+  padding: 10px 0;
+  min-width: 160px;
+}
+.mockup-app-nav {
+  padding: 8px 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: default;
+  transition: all 0.2s;
+}
+.mockup-app-nav.active {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-left: 2px solid var(--accent);
+}
+
+/* Provider card */
+.mockup-provider-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--glass-bg);
+  border: 1px solid var(--border);
+  transition: all 0.2s;
+}
+.mockup-provider-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mpc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.mpc-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 100px;
+  background: var(--accent-light);
+}
+.mpc-status {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.mpc-status.active { color: #10b981; }
+.mpc-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.mpc-info {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  font-family: 'Cascadia Code', monospace;
+}
+
 .mockup-app-card {
   padding: 16px;
   background: var(--glass-bg);
@@ -1549,6 +1657,33 @@ kbd {
   to { transform: scale(1); opacity: 1; }
 }
 
+/* ========== FEATURE LIST ========== */
+.feature-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.feature-item { font-size: 13px; color: var(--text-secondary); line-height: 1.6; padding-left: 18px; position: relative; }
+.feature-item::before { content: '▸'; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+.feature-item strong { color: var(--text-primary); }
+
+/* ========== MODE GRID (用量池/模式对比) ========== */
+.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mode-card { padding: 14px; border-radius: 12px; background: var(--glass-bg); border: 1px solid var(--border); }
+.mode-card p { margin: 8px 0 0; font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+.mode-badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 100px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+
+/* ========== APP GRID (集成卡片) ========== */
+.app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.app-card { padding: 16px; border-radius: 12px; background: var(--glass-bg); border: 1px solid var(--border); text-align: center; transition: all 0.2s; }
+.app-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.app-icon { font-size: 28px; margin-bottom: 8px; }
+.app-card strong { display: block; font-size: 13px; color: var(--text-primary); }
+.app-card p { margin: 4px 0 0; font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+.app-card p code { font-size: 10px; }
+
+/* ========== TIP BLOCK ========== */
+.tip-block { display: flex; align-items: flex-start; gap: 8px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 6%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border)); }
+.tip-block svg { flex-shrink: 0; margin-top: 2px; color: var(--accent); }
+.tip-block span { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+.tip-block span strong { color: var(--text-primary); }
+
 /* ========== RESPONSIVE ========== */
 @media (max-width: 640px) {
   .tutorial-header { gap: 10px; padding: 12px 16px; }
@@ -1559,6 +1694,7 @@ kbd {
   .compare-row { grid-template-columns: 80px 1fr 1fr; }
   .compare-row span { font-size: 11px; padding: 8px 6px; }
   .two-col { grid-template-columns: 1fr; }
+  .mode-grid { grid-template-columns: 1fr; }
   .flow-diagram { flex-direction: column; }
   .flow-arrow { transform: rotate(90deg); }
 }

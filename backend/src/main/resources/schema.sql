@@ -247,8 +247,18 @@ DEALLOCATE PREPARE stmt;
 -- ==================== Seed Data ====================
 
 -- Clean up any garbled rows from previous encoding issues
-DELETE FROM tools WHERE name NOT IN ('AI 模型工坊','万能提示词库','Docker 实战教程','OpenCode CLI 教程','Codex 学习路径','Docker 镜像加速配置','Claude 安装教程','CC Switch 教程','Codex++ 教程','AI 短剧制作教程','Dify AI 应用搭建','Ollama 本地模型部署','Cursor AI 编辑器','AI 搜索工具','ComfyUI 工作流教程','AI 数字人制作教程','Suno AI 音乐生成','WPS AI 办公教程');
-DELETE FROM tool_categories WHERE name NOT IN ('AI 工具','DevOps 工具','开发教程');
+DELETE FROM tools WHERE name NOT IN ('AI 模型工坊','万能提示词库','Docker 实战教程','OpenCode CLI 教程','Codex 学习路径','Docker 镜像加速配置','Claude 安装教程','CC Switch 教程','Codex++ 教程','AI 短剧制作教程','Dify AI 应用搭建','Ollama 本地模型部署','Cursor AI 编辑器','AI 搜索工具','ComfyUI 工作流教程','AI 数字人制作教程','Suno AI 音乐生成','WPS AI 办公教程','DeepSeek 小白教程','GitHub Copilot 教程','Midjourney 教程','ChatGPT 使用教程','可灵 AI 视频生成');
+DELETE FROM tool_categories WHERE name NOT IN ('AI 编程','AI 图像','AI 视频','AI 对话','AI 平台','办公效率','DevOps','提示词与模型');
+
+-- Update existing tools' category_name to new classification (INSERT IGNORE won't update existing rows)
+UPDATE tools SET category_name = '提示词与模型' WHERE name IN ('AI 模型工坊','万能提示词库','DeepSeek 小白教程');
+UPDATE tools SET category_name = 'AI 编程' WHERE name IN ('OpenCode CLI 教程','Codex 学习路径','Claude 安装教程','CC Switch 教程','Codex++ 教程','Cursor AI 编辑器','GitHub Copilot 教程');
+UPDATE tools SET category_name = 'AI 图像' WHERE name IN ('ComfyUI 工作流教程','Midjourney 教程');
+UPDATE tools SET category_name = 'AI 视频' WHERE name IN ('AI 短剧制作教程','AI 数字人制作教程','Suno AI 音乐生成','可灵 AI 视频生成');
+UPDATE tools SET category_name = 'AI 对话' WHERE name IN ('AI 搜索工具','ChatGPT 使用教程');
+UPDATE tools SET category_name = 'AI 平台' WHERE name IN ('Dify AI 应用搭建','Ollama 本地模型部署');
+UPDATE tools SET category_name = '办公效率' WHERE name IN ('WPS AI 办公教程');
+UPDATE tools SET category_name = 'DevOps' WHERE name IN ('Docker 实战教程','Docker 镜像加速配置');
 
 INSERT IGNORE INTO roles (code, name, description) VALUES ('SUPER_ADMIN', '超级管理员', '拥有全部权限');
 INSERT IGNORE INTO roles (code, name, description) VALUES ('ADMIN', '管理员', '管理用户、会员和兑换码');
@@ -279,28 +289,38 @@ INSERT IGNORE INTO user_levels (name, min_points, benefits) VALUES ('入门 Lv.1
 INSERT IGNORE INTO user_levels (name, min_points, benefits) VALUES ('进阶 Lv.3', 800, '项目案例、提示词模板');
 INSERT IGNORE INTO user_levels (name, min_points, benefits) VALUES ('大师 Lv.5', 3000, '高级工作流、后台运营工具');
 
-INSERT IGNORE INTO tool_categories (name, icon, sort_order) VALUES ('AI 工具', 'Cpu', 1);
-INSERT IGNORE INTO tool_categories (name, icon, sort_order) VALUES ('DevOps 工具', 'Tools', 2);
-INSERT IGNORE INTO tool_categories (name, icon, sort_order) VALUES ('开发教程', 'Reading', 3);
+INSERT IGNORE INTO tool_categories (name, icon, sort_order) VALUES ('AI 编程', 'Code', 1);
+INSERT IGNORE INTO tool_categories (name, icon, sort_order) VALUES ('AI 图像', 'Image', 2);
+INSERT IGNORE INTO tool_categories (name, icon, sort_order) VALUES ('AI 视频', 'Video', 3);
+INSERT IGNORE INTO tool_categories (name, icon, sort_order) VALUES ('AI 对话', 'MessageCircle', 4);
+INSERT IGNORE INTO tool_categories (name, icon, sort_order) VALUES ('AI 平台', 'Layers', 5);
+INSERT IGNORE INTO tool_categories (name, icon, sort_order) VALUES ('办公效率', 'FileText', 6);
+INSERT IGNORE INTO tool_categories (name, icon, sort_order) VALUES ('DevOps', 'Container', 7);
+INSERT IGNORE INTO tool_categories (name, icon, sort_order) VALUES ('提示词与模型', 'Sparkles', 8);
 
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 工具', 'AI 模型工坊', 'Gemini / GPT / Claude / Grok / 豆包 / Kimi 模型对比与提示词生成', 'Cpu', '/tool/ai-guide', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 工具', '万能提示词库', '文本创作、图片生成、视频生成、方案规划 四大类提示词模板', 'Edit', '/tool/ai-guide', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('DevOps 工具', 'Docker 实战教程', '从零开始学习 Docker 容器化部署，涵盖 MySQL、Redis、Nginx、Java', 'Tools', '/tool/docker', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('开发教程', 'OpenCode CLI 教程', '从 Node.js 安装到 AI 编程助手，学会用 OpenCode 高效开发', 'Reading', '/tool/opencode', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('开发教程', 'Codex 学习路径', '提示词、代码理解、项目交付 — 把 AI 编程能力拆成可练习的课程', 'Files', '/tool/codex', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('DevOps 工具', 'Docker 镜像加速配置', '国内 Docker 镜像源配置（daocloud / 163 / 百度）', 'Tools', '/tool/docker', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('开发教程', 'Claude 安装教程', 'Claude Desktop + Claude Code CLI 零基础安装使用教程（Windows/macOS）', 'Cpu', '/tool/claude-setup', '体验会员');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('开发教程', 'CC Switch 教程', '跨平台 API 提供商切换工具，可视化配置 Claude / Codex / Gemini CLI', 'Switch', '/tool/ccswitch', '体验会员');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('开发教程', 'Codex++ 教程', 'Codex 桌面版增强启动器，解锁插件 / 会话管理 / 多供应商', 'Lightning', '/tool/codexpp', '体验会员');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 工具', 'AI 短剧制作教程', '零基础用 AI 创作短剧 — 剧本、角色、视频、配音、剪辑全流程', 'VideoCamera', '/tool/ai-short-drama', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('DevOps 工具', 'Dify AI 应用搭建', '开源 LLM 应用开发平台 — 拖拽搭建聊天机器人、Agent、RAG 工作流', 'Tools', '/tool/dify', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('DevOps 工具', 'Ollama 本地模型部署', '本地运行开源大语言模型 — 支持 DeepSeek / Llama / Qwen 等，零成本、数据私有', 'Tools', '/tool/ollama', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('开发教程', 'Cursor AI 编辑器', 'AI 原生代码编辑器 — 智能补全、对话编程、多模型切换，提升开发效率', 'Reading', '/tool/cursor', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 工具', 'AI 搜索工具', 'AI 搜索引擎汇总 — Perplexity / 天工 / 秘塔 / 360AI 等对比与使用技巧', 'Cpu', '/tool/ai-search', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 工具', 'ComfyUI 工作流教程', '节点式 AI 图像生成工具 — SDXL / Flux / 视频生成，可视化搭建图片工作流', 'Cpu', '/tool/comfyui', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 工具', 'AI 数字人制作教程', 'AI 数字人生成 — 虚拟主播、数字人客服、视频播报，从形象克隆到驱动', 'Cpu', '/tool/digital-human', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 工具', 'Suno AI 音乐生成', 'AI 音乐创作工具 — 文生曲、词曲同步、风格定制，零基础制作专属音乐', 'Cpu', '/tool/suno-ai', '普通用户');
-INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('开发教程', 'WPS AI 办公教程', 'WPS AI 智能办公 — AI 写作、PPT 生成、数据分析、文档处理，提升办公效率', 'Reading', '/tool/wps-ai', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('提示词与模型', 'AI 模型工坊', 'Gemini / GPT / Claude / Grok / 豆包 / Kimi 模型对比与提示词生成', 'Cpu', '/tool/ai-guide', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('提示词与模型', '万能提示词库', '文本创作、图片生成、视频生成、方案规划 四大类提示词模板', 'Edit', '/tool/ai-guide', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('DevOps', 'Docker 实战教程', '从零开始学习 Docker 容器化部署，涵盖 MySQL、Redis、Nginx、Java', 'Tools', '/tool/docker', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 编程', 'OpenCode CLI 教程', '从 Node.js 安装到 AI 编程助手，学会用 OpenCode 高效开发', 'Reading', '/tool/opencode', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 编程', 'Codex 学习路径', '提示词、代码理解、项目交付 — 把 AI 编程能力拆成可练习的课程', 'Files', '/tool/codex', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('DevOps', 'Docker 镜像加速配置', '国内 Docker 镜像源配置（daocloud / 163 / 百度）', 'Tools', '/tool/docker', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 编程', 'Claude 安装教程', 'Claude Desktop + Claude Code CLI 零基础安装使用教程（Windows/macOS）', 'Cpu', '/tool/claude-setup', '体验会员');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 编程', 'CC Switch 教程', '跨平台 API 提供商切换工具，可视化配置 Claude / Codex / Gemini CLI', 'Switch', '/tool/ccswitch', '体验会员');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 编程', 'Codex++ 教程', 'Codex 桌面版增强启动器，解锁插件 / 会话管理 / 多供应商', 'Lightning', '/tool/codexpp', '体验会员');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 视频', 'AI 短剧制作教程', '零基础用 AI 创作短剧 — 剧本、角色、视频、配音、剪辑全流程', 'VideoCamera', '/tool/ai-short-drama', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 平台', 'Dify AI 应用搭建', '开源 LLM 应用开发平台 — 拖拽搭建聊天机器人、Agent、RAG 工作流', 'Tools', '/tool/dify', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 平台', 'Ollama 本地模型部署', '本地运行开源大语言模型 — 支持 DeepSeek / Llama / Qwen 等，零成本、数据私有', 'Tools', '/tool/ollama', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 编程', 'Cursor AI 编辑器', 'AI 原生代码编辑器 — 智能补全、对话编程、多模型切换，提升开发效率', 'Reading', '/tool/cursor', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 对话', 'AI 搜索工具', 'AI 搜索引擎汇总 — Perplexity / 天工 / 秘塔 / 360AI 等对比与使用技巧', 'Cpu', '/tool/ai-search', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 图像', 'ComfyUI 工作流教程', '节点式 AI 图像生成工具 — SDXL / Flux / 视频生成，可视化搭建图片工作流', 'Cpu', '/tool/comfyui', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 视频', 'AI 数字人制作教程', 'AI 数字人生成 — 虚拟主播、数字人客服、视频播报，从形象克隆到驱动', 'Cpu', '/tool/digital-human', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 视频', 'Suno AI 音乐生成', 'AI 音乐创作工具 — 文生曲、词曲同步、风格定制，零基础制作专属音乐', 'Cpu', '/tool/suno-ai', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('办公效率', 'WPS AI 办公教程', 'WPS AI 智能办公 — AI 写作、PPT 生成、数据分析、文档处理，提升办公效率', 'Reading', '/tool/wps-ai', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('提示词与模型', 'DeepSeek 小白教程', '国产最强 AI 模型 — 极低价格、原生思考模式、兼容 Claude Code / Copilot / OpenCode', 'Cpu', '/tool/deepseek', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 编程', 'GitHub Copilot 教程', '最主流 AI 编程助手，支持 IDE 集成与 CLI，免费版每月 2000 次补全', 'Git', '/tool/copilot', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 图像', 'Midjourney 教程', 'AI 绘画标杆，支持文生图、图生图与风格迁移，V7 模型已发布', 'Image', '/tool/midjourney', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 对话', 'ChatGPT 使用教程', 'GPT-5 模型使用指南，含 Plus/Pro 会员功能与 Agent 模式', 'MessageCircle', '/tool/chatgpt', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 视频', '可灵 AI 视频生成', '快手 AI 视频工具，3.0 模型支持最长 3 分钟视频、1080p/4K、智能分镜', 'Video', '/tool/keling', '普通用户');
 
 INSERT INTO users (username, password, nickname, email, registered_ip, role_name, member_plan, member_expires_at, level_name, status) VALUES ('admin', 'admin123', '超级管理员', '', '', '超级管理员', '永久会员', '2099-12-31', '大师 Lv.5', '启用') ON DUPLICATE KEY UPDATE password=VALUES(password), nickname=VALUES(nickname), email=VALUES(email), registered_ip=VALUES(registered_ip), role_name=VALUES(role_name), member_plan=VALUES(member_plan), member_expires_at=VALUES(member_expires_at), level_name=VALUES(level_name), status=VALUES(status);
 INSERT INTO users (username, password, nickname, email, registered_ip, role_name, member_plan, member_expires_at, level_name, status) VALUES ('manager01', 'manager123', '课程管理员', '', '', '管理员', '年度会员', '2026-12-31', '进阶 Lv.3', '启用') ON DUPLICATE KEY UPDATE password=VALUES(password), nickname=VALUES(nickname), email=VALUES(email), registered_ip=VALUES(registered_ip), role_name=VALUES(role_name), member_plan=VALUES(member_plan), member_expires_at=VALUES(member_expires_at), level_name=VALUES(level_name), status=VALUES(status);
