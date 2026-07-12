@@ -8,6 +8,9 @@ public record AnnouncementRow(
     String status,
     String expiresAt,
     String createdBy,
+    int pushCount,
+    String lastPushAt,
+    int lastPushRecipients,
     String createdAt,
     String updatedAt
 ) {

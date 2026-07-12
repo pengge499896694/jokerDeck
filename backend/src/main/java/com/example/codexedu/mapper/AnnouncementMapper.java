@@ -7,7 +7,9 @@ import java.util.List;
 
 @Mapper
 public interface AnnouncementMapper {
-    String COLS = "id, title, category, content, status, DATE_FORMAT(expires_at, '%Y-%m-%d %H:%i') AS expires_at, created_by, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') AS created_at, DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i') AS updated_at";
+    String COLS = "id, title, category, content, status, DATE_FORMAT(expires_at, '%Y-%m-%d %H:%i') AS expires_at, created_by, "
+        + "push_count, DATE_FORMAT(last_push_at, '%Y-%m-%d %H:%i') AS last_push_at, last_push_recipients, "
+        + "DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') AS created_at, DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i') AS updated_at";
 
     @Select("SELECT " + COLS + " FROM announcements ORDER BY id DESC")
     List<AnnouncementRow> findAll();
@@ -34,6 +36,10 @@ public interface AnnouncementMapper {
 
     @Update("UPDATE announcements SET status='已失效' WHERE status='有效' AND expires_at IS NOT NULL AND expires_at < NOW()")
     int expireOverdue();
+
+    // 记录一次推送：累加次数、更新最近推送时间与人数
+    @Update("UPDATE announcements SET push_count = push_count + 1, last_push_at = NOW(), last_push_recipients = #{recipients} WHERE id = #{id}")
+    int recordPush(@Param("id") long id, @Param("recipients") int recipients);
 
     @Delete("DELETE FROM announcements WHERE id = #{id}")
     int delete(long id);

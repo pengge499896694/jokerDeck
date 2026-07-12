@@ -74,16 +74,38 @@ function onFile(e: Event) {
   ;(e.target as HTMLInputElement).value = ''
 }
 
+function escapeHtml(s: string) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+// 把纯文本里的网址转成可点击超链接，其余文本原样保留
+function linkify(text: string) {
+  return escapeHtml(text)
+    .replace(/(https?:\/\/[^\s<]+)/g, (m) => `<a href="${m}" target="_blank" rel="noopener noreferrer">${m}</a>`)
+    .replace(/\r?\n/g, '<br>')
+}
+
 function onPaste(e: ClipboardEvent) {
-  const items = e.clipboardData?.items
-  if (!items) return
-  for (const it of items) {
+  const data = e.clipboardData
+  if (!data) return
+  // 1) 优先处理粘贴图片
+  for (const it of data.items) {
     if (it.type.startsWith('image/')) {
       e.preventDefault()
       const file = it.getAsFile()
       if (file) insertImageFile(file)
       return
     }
+  }
+  // 2) 纯文本（无 HTML）且含网址时，转成超链接插入；
+  //    从网页复制带 HTML 的内容走默认粘贴，本身已自带链接
+  const html = data.getData('text/html')
+  const text = data.getData('text/plain')
+  if (!html && text && /https?:\/\/[^\s<]+/.test(text)) {
+    e.preventDefault()
+    editable.value?.focus()
+    document.execCommand('insertHTML', false, linkify(text))
+    emitChange()
   }
 }
 

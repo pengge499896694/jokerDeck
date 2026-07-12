@@ -24,6 +24,17 @@
                 <template #default="{ row }">{{ row.expiresAt || '长期有效' }}</template>
               </el-table-column>
               <el-table-column prop="createdAt" label="发布时间" width="150" />
+              <el-table-column label="推送记录" width="180">
+                <template #default="{ row }">
+                  <template v-if="row.pushCount > 0">
+                    <div class="push-log">
+                      <el-tag size="small" type="warning" effect="plain">已推送 {{ row.pushCount }} 次</el-tag>
+                      <span class="push-log-meta">最近 {{ row.lastPushAt }} · {{ row.lastPushRecipients }} 人</span>
+                    </div>
+                  </template>
+                  <span v-else class="muted">未推送</span>
+                </template>
+              </el-table-column>
               <el-table-column label="操作" width="280" fixed="right">
                 <template #default="{ row }">
                   <el-button size="small" text type="primary" @click="openEdit(row)">编辑</el-button>
@@ -395,6 +406,7 @@ async function confirmPush() {
     const count = res.data?.data?.recipients ?? 0
     ElMessage.success(count > 0 ? `已推送给 ${count} 位订阅者` : '推送完成（当前无可推送邮箱或邮件服务未开启）')
     pushVisible.value = false
+    await loadAnnouncements()
   } catch (e: any) {
     ElMessage.error(e?.response?.data?.message || '推送失败')
   } finally {
@@ -515,4 +527,6 @@ onMounted(() => {
 .editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
 .push-picker { max-height: 300px; overflow-y: auto; border: 1px solid #ebeef5; border-radius: 8px; padding: 10px 14px; }
 .push-item { display: flex; width: 100%; margin: 0 0 6px; }
+.push-log { display: flex; flex-direction: column; gap: 3px; }
+.push-log-meta { font-size: 12px; color: #909399; }
 </style>

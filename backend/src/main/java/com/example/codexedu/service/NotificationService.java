@@ -197,11 +197,11 @@ public class NotificationService {
         emptyToNull(req.expiresAt()), req.createdBy() == null ? "" : req.createdBy());
     long id = announcementMapper.lastInsertId();
     AnnouncementRow row = announcementMapper.findById(id);
-    // 新建且有效时，向订阅者广播
+    // 新建且有效时，向订阅者广播一次并记录推送
     if ("有效".equals(status)) {
-      broadcast(row);
+      broadcast(id, row, null);
     }
-    return row;
+    return announcementMapper.findById(id);
   }
 
   @Transactional
@@ -227,15 +227,16 @@ public class NotificationService {
   public int pushAnnouncement(long id, List<String> targets) {
     AnnouncementRow row = announcementMapper.findById(id);
     if (row == null) throw new IllegalArgumentException("公告不存在");
-    return broadcast(row, targets);
+    return broadcast(id, row, targets);
   }
 
-  private int broadcast(AnnouncementRow row) {
-    return broadcast(row, null);
-  }
-
-  private int broadcast(AnnouncementRow row, List<String> targets) {
-    List<String> emails = subscriberMapper.findActiveEmails();
+  // 计算收件人（去重）并群发一次，每人只收到一封；随后记录推送次数/时间/人数。
+  private int broadcast(long id, AnnouncementRow row, List<String> targets) {
+    // 用 LinkedHashSet 去重，防止同一邮箱重复收到
+    java.util.Set<String> emails = new java.util.LinkedHashSet<>();
+    for (String e : subscriberMapper.findActiveEmails()) {
+      if (e != null && !e.isBlank()) emails.add(e.trim().toLowerCase());
+    }
     if (targets != null && !targets.isEmpty()) {
       java.util.Set<String> picked = new java.util.HashSet<>();
       for (String t : targets) {
@@ -248,8 +249,11 @@ public class NotificationService {
     }
     String subject = "【JokerDeck】" + row.category() + "：" + row.title();
     String html = buildAnnouncementHtml(row);
-    emailService.broadcastHtml(emails, subject, html);
-    return emails.size();
+    List<String> recipients = new java.util.ArrayList<>(emails);
+    emailService.broadcastHtml(recipients, subject, html);
+    // 记录本次推送（收件人已去重，人数准确）
+    announcementMapper.recordPush(id, recipients.size());
+    return recipients.size();
   }
 
   private static String emptyToNull(String s) {

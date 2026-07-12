@@ -192,6 +192,9 @@ CREATE TABLE IF NOT EXISTS announcements (
   status VARCHAR(16) NOT NULL DEFAULT '有效',
   expires_at DATETIME NULL,
   created_by VARCHAR(64) NOT NULL DEFAULT '',
+  push_count INT NOT NULL DEFAULT 0,
+  last_push_at DATETIME NULL,
+  last_push_recipients INT NOT NULL DEFAULT 0,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
@@ -234,6 +237,35 @@ SET @stmt = NULL;
 SELECT IF(
   EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='announcements' AND COLUMN_NAME='content' AND DATA_TYPE<>'longtext'),
   'ALTER TABLE announcements MODIFY content LONGTEXT NOT NULL',
+  'SELECT 1'
+) INTO @stmt;
+PREPARE stmt FROM @stmt;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+-- Migration: announcements 增加推送记录字段（推送次数 / 最近推送时间 / 最近推送人数）
+SET @stmt = NULL;
+SELECT IF(
+  NOT EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='announcements' AND COLUMN_NAME='push_count'),
+  'ALTER TABLE announcements ADD COLUMN push_count INT NOT NULL DEFAULT 0 AFTER created_by',
+  'SELECT 1'
+) INTO @stmt;
+PREPARE stmt FROM @stmt;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+SET @stmt = NULL;
+SELECT IF(
+  NOT EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='announcements' AND COLUMN_NAME='last_push_at'),
+  'ALTER TABLE announcements ADD COLUMN last_push_at DATETIME NULL AFTER push_count',
+  'SELECT 1'
+) INTO @stmt;
+PREPARE stmt FROM @stmt;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+SET @stmt = NULL;
+SELECT IF(
+  NOT EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='announcements' AND COLUMN_NAME='last_push_recipients'),
+  'ALTER TABLE announcements ADD COLUMN last_push_recipients INT NOT NULL DEFAULT 0 AFTER last_push_at',
   'SELECT 1'
 ) INTO @stmt;
 PREPARE stmt FROM @stmt;

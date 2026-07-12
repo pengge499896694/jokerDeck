@@ -111,6 +111,9 @@ export type AnnouncementRow = {
   status: string
   expiresAt: string | null
   createdBy: string
+  pushCount: number
+  lastPushAt: string | null
+  lastPushRecipients: number
   createdAt: string
   updatedAt: string
 }
