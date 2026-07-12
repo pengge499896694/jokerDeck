@@ -5,6 +5,9 @@ import com.example.codexedu.mapper.MailSettingMapper;
 import jakarta.mail.internet.MimeMessage;
 import java.util.List;
 import java.util.Properties;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -16,6 +19,7 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class EmailService {
+  private static final Logger log = LoggerFactory.getLogger(EmailService.class);
   private final MailSettingMapper mailSettingMapper;
 
   public EmailService(MailSettingMapper mailSettingMapper) {
@@ -67,7 +71,13 @@ public class EmailService {
     message.setTo(to);
     message.setSubject(subject);
     message.setText(body);
-    sender.send(message);
+    try {
+      sender.send(message);
+      log.info("邮件已发送: to={}, subject={}", to, subject);
+    } catch (Exception e) {
+      log.error("邮件发送失败: to={}, host={}, port={}, 原因={}", to, s.host(), s.port(), rootMessage(e), e);
+      throw new IllegalStateException("邮件发送失败：" + rootMessage(e), e);
+    }
   }
 
   /** 发送测试邮件；失败时抛出异常，供后台展示错误原因。 */
@@ -85,7 +95,10 @@ public class EmailService {
     message.setText("这是一封测试邮件，收到即表示 SMTP 配置成功。");
     try {
       sender.send(message);
+      log.info("测试邮件已提交给 SMTP: to={}, host={}, port={}, from={}", to, s.host(), s.port(), s.username());
     } catch (Exception e) {
+      log.error("测试邮件发送失败: to={}, host={}, port={}, ssl={}, 原因={}",
+          to, s.host(), s.port(), s.sslEnable(), rootMessage(e), e);
       throw new IllegalArgumentException("发送失败：" + rootMessage(e));
     }
   }
@@ -125,6 +138,8 @@ public class EmailService {
     }
   }
 
+  /** 异步群发，避免阻塞发布/推送接口（SMTP 慢时不影响响应）。 */
+  @Async
   public void broadcastHtml(List<String> recipients, String subject, String html) {
     if (!isEnabled()) {
       return;

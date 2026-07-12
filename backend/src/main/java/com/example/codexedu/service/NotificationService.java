@@ -63,18 +63,17 @@ public class NotificationService {
     if ("已拉黑".equals(existing)) {
       throw new IllegalArgumentException("该邮箱已被管理员限制，无法订阅");
     }
+    if (!emailService.isEnabled()) {
+      throw new IllegalArgumentException("邮件服务尚未开启，暂时无法发送验证码，请稍后再试或联系管理员");
+    }
     if (emailCodeMapper.countRecent(normalized) > 0) {
       throw new IllegalArgumentException("验证码发送过于频繁，请 60 秒后再试");
     }
     String code = generateCode(normalized);
+    // 先发信，成功后再入库，避免发送失败却锁死 60 秒重试
+    emailService.send(normalized, "【JokerDeck】订阅验证码",
+        "您的订阅验证码是：" + code + "，10 分钟内有效。若非本人操作请忽略。");
     emailCodeMapper.insert(normalized, code);
-    if (emailService.isEnabled()) {
-      emailService.send(normalized, "【JokerDeck】订阅验证码",
-          "您的订阅验证码是：" + code + "，10 分钟内有效。若非本人操作请忽略。");
-    } else {
-      // 未配置邮件服务时，把验证码写进日志，方便自测
-      System.out.println("[验证码-未配置邮件] " + normalized + " => " + code);
-    }
   }
 
   private String generateCode(String seed) {
@@ -98,9 +97,14 @@ public class NotificationService {
     }
     emailCodeMapper.markUsed(normalized, code);
     subscriberMapper.upsertSubscribed(normalized);
+    // 确认邮件只是通知，发送失败不应回滚订阅
     if (emailService.isEnabled()) {
-      emailService.send(normalized, "【JokerDeck】订阅成功",
-          "您已成功订阅羊毛福利与配置更新推送，后续有新动态会第一时间通知您。");
+      try {
+        emailService.send(normalized, "【JokerDeck】订阅成功",
+            "您已成功订阅羊毛福利与配置更新推送，后续有新动态会第一时间通知您。");
+      } catch (Exception ignored) {
+        // 已订阅成功，确认邮件失败可忽略
+      }
     }
   }
 
