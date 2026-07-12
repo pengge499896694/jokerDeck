@@ -28,7 +28,9 @@
             </template>
           </el-table-column>
           <el-table-column prop="memberPlan" label="会员" min-width="130" />
-          <el-table-column prop="memberExpiresAt" label="到期时间" min-width="130" />
+          <el-table-column label="到期时间" min-width="130">
+            <template #default="{ row }">{{ displayExpiry(row) }}</template>
+          </el-table-column>
           <el-table-column prop="levelName" label="等级" min-width="130" />
           <el-table-column prop="status" label="状态" min-width="100">
             <template #default="{ row }">
@@ -107,15 +109,25 @@
           <el-input :model-value="extendTarget?.memberPlan" disabled />
         </el-form-item>
         <el-form-item label="到期时间">
-          <el-input :model-value="extendTarget?.memberExpiresAt || '-'" disabled />
+          <el-input :model-value="extendTarget ? displayExpiry(extendTarget) : '-'" disabled />
         </el-form-item>
         <el-form-item label="目标会员">
           <el-select v-model="extendForm.planName" style="width: 100%">
             <el-option v-for="plan in extendPlanOptions" :key="plan" :label="plan" :value="plan" />
           </el-select>
         </el-form-item>
-        <el-form-item label="延长天数">
-          <el-input-number v-model="extendForm.days" :min="1" :max="3650" style="width: 100%" />
+        <el-form-item v-if="extendForm.planName === '永久会员'" label="时长">
+          <el-alert type="success" :closable="false" show-icon title="永久会员到期时间为「无限」，无需设置时长" />
+        </el-form-item>
+        <el-form-item v-else label="延长时长">
+          <div class="extend-duration">
+            <el-input-number v-model="extendForm.amount" :min="1" :max="999" controls-position="right" style="width: 140px" />
+            <el-select v-model="extendForm.unit" style="width: 110px">
+              <el-option label="天" value="day" />
+              <el-option label="月" value="month" />
+              <el-option label="年" value="year" />
+            </el-select>
+          </div>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -127,7 +139,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Edit, Key, Plus, Search, Timer } from '@element-plus/icons-vue'
 import { adminApi, type UserRow } from '../../api/admin'
@@ -260,23 +272,49 @@ async function submitAuthorize() {
 
 const extendPlanOptions = ['体验会员', '月度会员', '年度会员', '永久会员']
 
+// 永久会员或哨兵日期显示为「无限」
+function displayExpiry(row: UserRow) {
+  if (row.memberPlan === '永久会员' || row.memberExpiresAt === '9999-12-31' || row.memberExpiresAt === '无限') return '无限'
+  return row.memberExpiresAt || '-'
+}
+
 const extendDialogVisible = ref(false)
 const extendTarget = ref<UserRow | null>(null)
 const savingExtend = ref(false)
-const extendForm = ref({ days: 30, planName: '月度会员' })
+const extendForm = ref({ amount: 1, unit: 'month', planName: '月度会员' })
+
+// 各会员默认延长时长
+const planDefaults: Record<string, { amount: number; unit: string }> = {
+  体验会员: { amount: 7, unit: 'day' },
+  月度会员: { amount: 1, unit: 'month' },
+  年度会员: { amount: 1, unit: 'year' },
+}
 
 function openExtendDialog(row: UserRow) {
   extendTarget.value = row
-  extendForm.value = { days: 30, planName: '月度会员' }
+  const preset = planDefaults[row.memberPlan] || { amount: 1, unit: 'month' }
+  extendForm.value = { ...preset, planName: extendPlanOptions.includes(row.memberPlan) ? row.memberPlan : '月度会员' }
   extendDialogVisible.value = true
 }
+
+// 切换目标会员时套用该会员的默认时长
+watch(() => extendForm.value.planName, (plan) => {
+  const preset = planDefaults[plan]
+  if (preset) { extendForm.value.amount = preset.amount; extendForm.value.unit = preset.unit }
+})
+
+const unitLabel: Record<string, string> = { day: '天', month: '个月', year: '年' }
 
 async function submitExtend() {
   if (!extendTarget.value) return
   savingExtend.value = true
   try {
     await adminApi.extendMember(extendTarget.value.id, extendForm.value)
-    ElMessage.success(`会员已延长 ${extendForm.value.days} 天`)
+    if (extendForm.value.planName === '永久会员') {
+      ElMessage.success('已设为永久会员（无限）')
+    } else {
+      ElMessage.success(`已延长 ${extendForm.value.amount} ${unitLabel[extendForm.value.unit] || '天'}`)
+    }
     extendDialogVisible.value = false
     await loadUsers()
   } catch {
@@ -290,6 +328,7 @@ onMounted(loadUsers)
 </script>
 
 <style scoped>
+.extend-duration { display: flex; gap: 10px; width: 100%; }
 .user-tools {
   display: flex;
   gap: 10px;

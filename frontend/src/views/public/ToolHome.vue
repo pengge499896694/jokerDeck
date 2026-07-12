@@ -28,7 +28,8 @@
           <div v-if="user" class="user-badge">
             <span class="badge-name">{{ user.nickname }}</span>
             <span class="badge-plan">{{ user.memberPlan }}</span>
-            <span v-if="expiryDays !== null" :class="['badge-expiry', { expired: expiryDays <= 0 }]">
+            <span v-if="isUnlimited" class="badge-expiry">无限</span>
+            <span v-else-if="expiryDays !== null" :class="['badge-expiry', { expired: expiryDays <= 0 }]">
               {{ expiryDays > 0 ? `剩余 ${expiryDays} 天` : '已过期' }}
             </span>
           </div>
@@ -609,10 +610,16 @@ async function submitSubscribe() {
   }
 }
 
+const isUnlimited = computed(() => {
+  const exp = user.value?.memberExpiresAt
+  return exp === '无限' || exp === '9999-12-31' || user.value?.memberPlan === '永久会员'
+})
 const expiryDays = computed(() => {
-  if (!user.value?.memberExpiresAt || user.value.memberExpiresAt === '-') return null
-  const diff = new Date(user.value.memberExpiresAt).getTime() - Date.now()
-  return Math.ceil(diff / 86400000)
+  const exp = user.value?.memberExpiresAt
+  if (!exp || exp === '-' || isUnlimited.value) return null
+  const t = new Date(exp).getTime()
+  if (isNaN(t)) return null
+  return Math.ceil((t - Date.now()) / 86400000)
 })
 
 const stats = computed(() => [

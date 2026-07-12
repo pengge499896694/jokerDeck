@@ -11,6 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AdminDataService {
+  // 永久会员到期日哨兵：存这个日期表示「无限」，前台按此显示无限
+  public static final String UNLIMITED_DATE = "9999-12-31";
+
   @Autowired private UserMapper userMapper;
   @Autowired private RoleMapper roleMapper;
   @Autowired private PermissionMapper permissionMapper;
@@ -115,7 +118,9 @@ public class AdminDataService {
   public UserRow updateUser(long id, UpdateUserRequest request) {
     UserRow user = userMapper.findById(id);
     if (user == null) throw new IllegalArgumentException("用户不存在");
-    UserRow updated = new UserRow(user.id(), user.username(), request.nickname(), request.roleName(), request.memberPlan(), user.memberExpiresAt(), request.levelName(), request.status(), user.email(), user.registeredIp());
+    // 改为永久会员时，到期时间置为哨兵日期（前台显示「无限」）
+    String expiry = "永久会员".equals(request.memberPlan()) ? UNLIMITED_DATE : user.memberExpiresAt();
+    UserRow updated = new UserRow(user.id(), user.username(), request.nickname(), request.roleName(), request.memberPlan(), expiry, request.levelName(), request.status(), user.email(), user.registeredIp());
     userMapper.update(updated);
     return updated;
   }
@@ -283,30 +288,42 @@ public class AdminDataService {
     UserRow user = userMapper.findById(id);
     if (user == null) throw new IllegalArgumentException("用户不存在");
 
+    // 永久会员：到期时间用哨兵日期 9999-12-31 表示无限，不做日期累加（前台显示为「无限」）
+    if ("永久会员".equals(request.planName())) {
+      UserRow perpetual = new UserRow(user.id(), user.username(), user.nickname(), user.roleName(),
+          "永久会员", UNLIMITED_DATE, user.levelName(), user.status(), user.email(), user.registeredIp());
+      userMapper.update(perpetual);
+      return perpetual;
+    }
+
     LocalDate today = LocalDate.now();
     String currentExpiry = user.memberExpiresAt();
-    LocalDate newExpiry;
-
-    if (currentExpiry == null || currentExpiry.equals("-") || currentExpiry.isEmpty()) {
-      newExpiry = today.plusDays(request.days());
-    } else {
-      LocalDate parsedExpiry;
+    // 从「较晚者」起算：未过期从原到期日续，已过期/无有效日期从今天起
+    LocalDate base = today;
+    if (currentExpiry != null && !currentExpiry.equals("-") && !currentExpiry.isEmpty() && !currentExpiry.equals("无限")) {
       try {
-        parsedExpiry = LocalDate.parse(currentExpiry);
-      } catch (Exception e) {
-        parsedExpiry = today;
-      }
-      if (parsedExpiry.isBefore(today)) {
-        newExpiry = today.plusDays(request.days());
-      } else {
-        newExpiry = parsedExpiry.plusDays(request.days());
+        LocalDate parsed = LocalDate.parse(currentExpiry);
+        if (parsed.isAfter(today)) base = parsed;
+      } catch (Exception ignored) {
+        // 解析失败按今天起算
       }
     }
+    LocalDate newExpiry = addByUnit(base, request.amount(), request.unit());
 
     UserRow updated = new UserRow(user.id(), user.username(), user.nickname(), user.roleName(),
         request.planName(), newExpiry.toString(), user.levelName(), user.status(), user.email(), user.registeredIp());
     userMapper.update(updated);
     return updated;
+  }
+
+  // 按单位（day/month/year）累加，缺省按天
+  private static LocalDate addByUnit(LocalDate base, int amount, String unit) {
+    String u = unit == null ? "day" : unit.trim().toLowerCase();
+    return switch (u) {
+      case "year", "years", "年" -> base.plusYears(amount);
+      case "month", "months", "月" -> base.plusMonths(amount);
+      default -> base.plusDays(amount);
+    };
   }
 
   private AuthUser toAuthUser(UserRow user) {

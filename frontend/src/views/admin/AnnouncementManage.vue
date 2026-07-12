@@ -42,10 +42,10 @@
       <el-tab-pane v-if="activeTab === 'editor'" :label="editing ? '编辑公告' : '发布公告'" name="editor">
         <section class="data-panel">
           <el-form label-position="top" class="panel-body editor-panel">
+            <el-form-item label="标题">
+              <el-input v-model="form.title" size="large" placeholder="如：某某镜像站羊毛福利上线" />
+            </el-form-item>
             <div class="editor-grid">
-              <el-form-item label="标题" class="editor-full">
-                <el-input v-model="form.title" size="large" placeholder="如：某某镜像站羊毛福利上线" />
-              </el-form-item>
               <el-form-item label="分类">
                 <el-select v-model="form.category" style="width: 100%">
                   <el-option v-for="c in categoryOptions" :key="c" :label="c" :value="c" />
@@ -57,7 +57,7 @@
                   <el-option label="已失效" value="已失效" />
                 </el-select>
               </el-form-item>
-              <el-form-item label="自动失效时间（可选，到点自动置为失效）" class="editor-full">
+              <el-form-item label="自动失效时间（可选，到点自动置为失效）">
                 <el-date-picker
                   v-model="form.expiresAt"
                   type="datetime"
@@ -507,11 +507,11 @@ onMounted(() => {
 .recv-yes { color: #67c23a; font-weight: 600; }
 .recv-no { color: #909399; }
 .sub-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.editor-panel { padding: 8px 4px; max-width: 1000px; }
-.editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
-.editor-grid .editor-full { grid-column: 1 / -1; }
+.editor-panel { padding: 8px 4px; width: 100%; }
+.editor-grid { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px 20px; }
 .editor-grid :deep(.el-form-item) { margin-bottom: 14px; }
 .editor-body-item { margin-bottom: 14px; }
+.editor-body-item :deep(.el-form-item__content) { display: block; }
 .editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
 .push-picker { max-height: 300px; overflow-y: auto; border: 1px solid #ebeef5; border-radius: 8px; padding: 10px 14px; }
 .push-item { display: flex; width: 100%; margin: 0 0 6px; }
