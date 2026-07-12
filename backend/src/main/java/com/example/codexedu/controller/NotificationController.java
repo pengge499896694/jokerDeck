@@ -25,6 +25,11 @@ public class NotificationController {
     return ApiResponse.ok(notificationService.publicAnnouncements());
   }
 
+  @GetMapping("/status")
+  public ApiResponse<Map<String, String>> status(@RequestParam String email) {
+    return ApiResponse.ok(Map.of("status", notificationService.subscriptionStatus(email)));
+  }
+
   @PostMapping("/send-code")
   public ApiResponse<Void> sendCode(@Valid @RequestBody SendCodeRequest request) {
     notificationService.sendCode(request.email());

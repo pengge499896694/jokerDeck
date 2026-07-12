@@ -22,7 +22,6 @@
             <svg v-if="themeIcon==='sun'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
             <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
-          <button class="nav-btn subscribe-btn" @click="openSubscribe">🔔 订阅推送</button>
           <RouterLink v-if="!user" to="/login" class="nav-link">登录</RouterLink>
           <RouterLink v-if="!user" to="/admin/login" class="nav-link">后台登录</RouterLink>
           <RouterLink v-if="showAdmin" to="/admin" class="nav-link">管理</RouterLink>
@@ -308,23 +307,45 @@
         <div class="modal-icon">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         </div>
-        <h3 class="modal-title">订阅推送</h3>
-        <p class="modal-desc">订阅后，羊毛福利与配置文档更新会第一时间推送到你的邮箱。支持 126 / 163 / QQ / Gmail 等邮箱。</p>
-        <div class="modal-form">
-          <div class="code-row">
-            <input v-model="subscribeForm.email" class="modal-input" placeholder="邮箱地址" autocomplete="off" :disabled="codeSent" />
-            <button class="code-btn" :disabled="codeCountdown > 0 || sendingCode" @click="sendCode">
-              {{ codeCountdown > 0 ? `${codeCountdown}s` : (sendingCode ? '发送中' : '获取验证码') }}
+        <h3 class="modal-title">{{ alreadySubscribed ? '你已订阅' : '订阅推送' }}</h3>
+        <p class="modal-desc">
+          {{ alreadySubscribed
+            ? '该邮箱已在订阅列表中，无需重复订阅。如不想再收到推送，可点下方退订。'
+            : '订阅后，羊毛福利与配置文档更新会第一时间推送到你的邮箱。支持 126 / 163 / QQ / Gmail 等邮箱。' }}
+        </p>
+
+        <!-- 已订阅：显示退订 -->
+        <template v-if="alreadySubscribed">
+          <div class="modal-form">
+            <input v-model="subscribeForm.email" class="modal-input" disabled />
+          </div>
+          <div class="modal-actions">
+            <button class="btn-secondary" @click="subscribeVisible = false">关闭</button>
+            <button class="btn-danger" :disabled="unsubscribing" @click="doUnsubscribe">
+              {{ unsubscribing ? '退订中...' : '退订推送' }}
             </button>
           </div>
-          <input v-model="subscribeForm.code" class="modal-input" placeholder="邮箱验证码" autocomplete="off" @keyup.enter="submitSubscribe" />
-        </div>
-        <div class="modal-actions">
-          <button class="btn-secondary" @click="subscribeVisible = false">取消</button>
-          <button class="btn-primary" :disabled="subscribeLoading" @click="submitSubscribe">
-            {{ subscribeLoading ? '订阅中...' : '确认订阅' }}
-          </button>
-        </div>
+        </template>
+
+        <!-- 未订阅：正常订阅流程 -->
+        <template v-else>
+          <div class="modal-form">
+            <div class="code-row">
+              <input v-model="subscribeForm.email" class="modal-input" placeholder="邮箱地址" autocomplete="off" :disabled="codeSent" />
+              <button class="code-btn" :disabled="codeCountdown > 0 || sendingCode" @click="sendCode">
+                {{ codeCountdown > 0 ? `${codeCountdown}s` : (sendingCode ? '检查中' : '获取验证码') }}
+              </button>
+            </div>
+            <input v-model="subscribeForm.code" class="modal-input" placeholder="邮箱验证码" autocomplete="off" @keyup.enter="submitSubscribe" />
+          </div>
+          <div class="modal-actions">
+            <button class="btn-secondary" @click="subscribeVisible = false">取消</button>
+            <button class="btn-primary" :disabled="subscribeLoading" @click="submitSubscribe">
+              {{ subscribeLoading ? '订阅中...' : '确认订阅' }}
+            </button>
+          </div>
+        </template>
+
         <p v-if="subscribeError" class="modal-error">{{ subscribeError }}</p>
         <p v-if="subscribeOk" class="modal-success">{{ subscribeOk }}</p>
       </div>
@@ -486,6 +507,8 @@ const subscribeForm = ref({ email: '', code: '' })
 const sendingCode = ref(false)
 const codeSent = ref(false)
 const codeCountdown = ref(0)
+const alreadySubscribed = ref(false)
+const unsubscribing = ref(false)
 let countdownTimer: number | undefined
 
 function openAnnouncement(a: AnnouncementRow) {
@@ -505,11 +528,13 @@ function openSubscribe() {
   subscribeOk.value = ''
   subscribeForm.value = { email: '', code: '' }
   codeSent.value = false
+  alreadySubscribed.value = false
   subscribeVisible.value = true
 }
 
 async function sendCode() {
   subscribeError.value = ''
+  subscribeOk.value = ''
   const email = subscribeForm.value.email.trim()
   if (!email) {
     subscribeError.value = '请先填写邮箱地址'
@@ -517,6 +542,19 @@ async function sendCode() {
   }
   sendingCode.value = true
   try {
+    // 发码前先校验订阅状态
+    const res = await publicApi.subscriptionStatus(email)
+    const status = res.data?.data?.status
+    if (status === '已订阅') {
+      alreadySubscribed.value = true
+      sendingCode.value = false
+      return
+    }
+    if (status === '已拉黑') {
+      subscribeError.value = '该邮箱已被管理员限制，无法订阅'
+      sendingCode.value = false
+      return
+    }
     await publicApi.sendCode(email)
     codeSent.value = true
     subscribeOk.value = '验证码已发送，请查收邮箱（10 分钟内有效）'
@@ -532,6 +570,21 @@ async function sendCode() {
     subscribeError.value = e?.response?.data?.message || '验证码发送失败'
   } finally {
     sendingCode.value = false
+  }
+}
+
+async function doUnsubscribe() {
+  subscribeError.value = ''
+  subscribeOk.value = ''
+  unsubscribing.value = true
+  try {
+    await publicApi.unsubscribe(subscribeForm.value.email.trim())
+    subscribeOk.value = '已退订，你将不再收到推送。'
+    setTimeout(() => { subscribeVisible.value = false }, 1600)
+  } catch (e: any) {
+    subscribeError.value = e?.response?.data?.message || '退订失败'
+  } finally {
+    unsubscribing.value = false
   }
 }
 
@@ -1322,6 +1375,13 @@ onMounted(async () => {
   cursor: pointer; transition: all 0.2s;
 }
 .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger {
+  padding: 10px 20px; border-radius: 10px; border: 1px solid #ef4444;
+  background: rgba(239,68,68,0.1); color: #ef4444; font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-danger:hover:not(:disabled) { background: #ef4444; color: #fff; }
+.btn-danger:disabled { opacity: 0.6; cursor: not-allowed; }
 .modal-error { margin: 12px 0 0; font-size: 13px; color: #ef4444; text-align: center; }
 .modal-success { margin: 12px 0 0; font-size: 13px; color: var(--green, #10b981); text-align: center; }
 

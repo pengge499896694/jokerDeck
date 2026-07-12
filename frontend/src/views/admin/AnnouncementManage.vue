@@ -41,7 +41,7 @@
 
       <el-tab-pane v-if="activeTab === 'editor'" :label="editing ? '编辑公告' : '发布公告'" name="editor">
         <section class="data-panel">
-          <div class="panel-body editor-panel">
+          <el-form label-position="top" class="panel-body editor-panel">
             <div class="editor-grid">
               <el-form-item label="标题" class="editor-full">
                 <el-input v-model="form.title" size="large" placeholder="如：某某镜像站羊毛福利上线" />
@@ -67,17 +67,17 @@
                   style="width: 100%"
                 />
               </el-form-item>
-              <el-form-item label="正文（支持富文本、图片）" class="editor-full">
-                <RichEditor v-model="form.content" placeholder="填写公告正文，可加粗、插图、贴链接…" />
-              </el-form-item>
             </div>
+            <el-form-item label="正文（支持富文本、图片）" class="editor-body-item">
+              <RichEditor v-model="form.content" placeholder="填写公告正文，可加粗、插图、贴链接…" />
+            </el-form-item>
             <div class="editor-actions">
               <el-button @click="cancelEdit">取消</el-button>
               <el-button type="primary" :loading="saving" @click="submit">
                 {{ editing ? '保存' : '发布并推送' }}
               </el-button>
             </div>
-          </div>
+          </el-form>
         </section>
       </el-tab-pane>
 
@@ -507,11 +507,12 @@ onMounted(() => {
 .recv-yes { color: #67c23a; font-weight: 600; }
 .recv-no { color: #909399; }
 .sub-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.editor-panel { padding: 8px 4px; }
-.editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; max-width: 900px; }
+.editor-panel { padding: 8px 4px; max-width: 1000px; }
+.editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; }
 .editor-grid .editor-full { grid-column: 1 / -1; }
 .editor-grid :deep(.el-form-item) { margin-bottom: 14px; }
-.editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; max-width: 900px; }
+.editor-body-item { margin-bottom: 14px; }
+.editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
 .push-picker { max-height: 300px; overflow-y: auto; border: 1px solid #ebeef5; border-radius: 8px; padding: 10px 14px; }
 .push-item { display: flex; width: 100%; margin: 0 0 6px; }
 </style>

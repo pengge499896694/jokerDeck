@@ -131,6 +131,7 @@ export const publicApi = {
   navigation: () => requestOrMock(http.get('/public/navigation'), fallbackNav),
   redeem: (payload: RedeemRequest) => http.post('/membership/redeem', payload),
   announcements: () => requestOrMock(http.get('/public/notify/announcements'), [] as AnnouncementRow[]),
+  subscriptionStatus: (email: string) => http.get('/public/notify/status', { params: { email } }),
   sendCode: (email: string) => http.post('/public/notify/send-code', { email }),
   subscribe: (email: string, code: string) => http.post('/public/notify/subscribe', { email, code }),
   unsubscribe: (email: string) => http.post('/public/notify/unsubscribe', { email })

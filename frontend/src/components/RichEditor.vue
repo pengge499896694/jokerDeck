@@ -113,7 +113,7 @@ function insertImageFile(file: File) {
 }
 .re-toolbar button:hover { background: #fff; border-color: #dcdfe6; color: var(--el-color-primary, #409eff); }
 .re-sep { width: 1px; background: #dcdfe6; margin: 2px 4px; }
-.re-body { min-height: 260px; max-height: 460px; overflow-y: auto; padding: 16px; font-size: 14px; line-height: 1.8; color: #1f2937; outline: none; }
+.re-body { min-height: 440px; max-height: 70vh; overflow-y: auto; padding: 24px 28px; font-size: 15px; line-height: 1.9; color: #1f2937; outline: none; }
 .re-body:empty::before { content: attr(data-placeholder); color: #9ca3af; }
 .re-body :deep(img) { max-width: 100%; border-radius: 8px; }
 .re-body :deep(blockquote) { margin: 8px 0; padding: 8px 14px; border-left: 3px solid var(--el-color-primary, #409eff); background: #f3f4f6; color: #4b5563; }

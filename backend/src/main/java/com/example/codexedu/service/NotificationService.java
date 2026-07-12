@@ -42,11 +42,27 @@ public class NotificationService {
 
   // ===================== 前台：验证码 + 订阅 =====================
 
+  /** 查询邮箱订阅状态：已订阅 / 已退订 / 已拉黑 / 未订阅（供前台订阅前校验）。 */
+  public String subscriptionStatus(String email) {
+    if (!isValidEmail(email)) {
+      throw new IllegalArgumentException("请填写合法的邮箱地址（支持 126/163/qq/gmail 等）");
+    }
+    String status = subscriberMapper.findStatusByEmail(email.trim().toLowerCase());
+    return status == null ? "未订阅" : status;
+  }
+
   public void sendCode(String email) {
     if (!isValidEmail(email)) {
       throw new IllegalArgumentException("请填写合法的邮箱地址（支持 126/163/qq/gmail 等）");
     }
     String normalized = email.trim().toLowerCase();
+    String existing = subscriberMapper.findStatusByEmail(normalized);
+    if ("已订阅".equals(existing)) {
+      throw new IllegalArgumentException("该邮箱已订阅，无需重复订阅");
+    }
+    if ("已拉黑".equals(existing)) {
+      throw new IllegalArgumentException("该邮箱已被管理员限制，无法订阅");
+    }
     if (emailCodeMapper.countRecent(normalized) > 0) {
       throw new IllegalArgumentException("验证码发送过于频繁，请 60 秒后再试");
     }
