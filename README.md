@@ -163,3 +163,91 @@ docker compose down
 # 清理旧镜像
 docker image prune -f
 ```
+
+---
+
+## AI 编程助手安装教程
+
+### Claude Code CLI
+
+#### 1️⃣ 安装 Node.js（已安装可跳过）
+
+确保 Node.js 版本 ≥ 18.0
+
+```bash
+# Ubuntu / Debian
+curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo bash -
+sudo apt-get install -y nodejs
+node --version
+
+# macOS
+brew install node
+node --version
+```
+
+#### 2️⃣ 安装 Claude Code
+
+```bash
+npm install -g @anthropic-ai/claude-code
+claude --version
+```
+
+#### 3️⃣ 开始使用
+
+获取 Auth Token（以 `sk-` 开头），然后在项目目录运行：
+
+```bash
+cd your-project-folder
+export ANTHROPIC_AUTH_TOKEN=sk-...
+export ANTHROPIC_BASE_URL=https://anyrouter.top
+claude
+```
+
+#### 4️⃣ 配置环境变量（推荐）
+
+```bash
+echo -e '\n export ANTHROPIC_AUTH_TOKEN=sk-...' >> ~/.bash_profile
+echo -e '\n export ANTHROPIC_BASE_URL=https://anyrouter.top' >> ~/.bash_profile
+echo -e '\n export ANTHROPIC_AUTH_TOKEN=sk-...' >> ~/.bashrc
+echo -e '\n export ANTHROPIC_BASE_URL=https://anyrouter.top' >> ~/.bashrc
+echo -e '\n export ANTHROPIC_AUTH_TOKEN=sk-...' >> ~/.zshrc
+echo -e '\n export ANTHROPIC_BASE_URL=https://anyrouter.top' >> ~/.zshrc
+```
+
+重启终端后直接使用 `claude` 即可。
+
+### OpenAI Codex CLI
+
+#### 1️⃣ 安装 Node.js（同上）
+
+#### 2️⃣ 安装 Codex
+
+```bash
+npm i -g @openai/codex
+codex --version
+```
+
+#### 3️⃣ 配置并开始使用
+
+创建 `~/.codex/config.toml`：
+
+```toml
+model = "gpt-5-codex"
+model_provider = "anyrouter"
+preferred_auth_method = "apikey"
+
+[model_providers.anyrouter]
+name = "Any Router"
+base_url = "https://anyrouter.top/v1"
+wire_api = "responses"
+```
+
+创建 `~/.codex/auth.json`：
+
+```json
+{
+  "OPENAI_API_KEY":"这里换成你申请的 KEY"
+}
+```
+
+在项目目录下运行 `codex` 即可。

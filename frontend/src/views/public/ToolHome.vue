@@ -22,6 +22,7 @@
             <svg v-if="themeIcon==='sun'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
             <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
+          <button class="nav-btn subscribe-btn" @click="openSubscribe">🔔 订阅推送</button>
           <RouterLink v-if="!user" to="/login" class="nav-link">登录</RouterLink>
           <RouterLink v-if="!user" to="/admin/login" class="nav-link">后台登录</RouterLink>
           <RouterLink v-if="showAdmin" to="/admin" class="nav-link">管理</RouterLink>
@@ -62,18 +63,18 @@
       </aside>
 
       <div class="hero-content">
-        <div class="hero-badge">by jokerPeng</div>
+        <div class="hero-badge"><span class="badge-dot" /> AI 工具箱 · by jokerPeng</div>
         <h1 class="hero-title">
           <span class="title-line"><span class="gradient-text">Joker</span>Deck</span>
-          <span class="title-line type-line"><span class="type-cursor">_</span></span>
+          <span class="title-line sub-line">你的一站式 <span class="gradient-text">AI 工具</span> 与教程平台</span>
         </h1>
         <p class="hero-desc">{{ typedText }}<span class="cursor-blink">|</span></p>
         <div class="hero-actions">
           <button class="btn-primary" @click="scrollToTools">
-            浏览工具 →
+            浏览全部工具 →
             <span class="btn-glow" />
           </button>
-          <button class="btn-ghost" @click="scrollToFooter">了解更多</button>
+          <button class="btn-ghost" @click="openSubscribe">🔔 订阅羊毛福利</button>
         </div>
         <div class="hero-stats">
           <div v-for="s in stats" :key="s.label" class="stat-item">
@@ -82,7 +83,112 @@
           </div>
         </div>
       </div>
+
+      <!-- 产品预览框 -->
+      <div class="hero-preview">
+        <div class="preview-window">
+          <div class="preview-bar">
+            <span class="dot r" /><span class="dot y" /><span class="dot g" />
+            <span class="preview-url">jokerdeck.app</span>
+          </div>
+          <div class="preview-body">
+            <div v-for="(t, i) in previewTools" :key="i" class="preview-chip" :style="{ '--c': t.color }">
+              <span class="preview-chip-dot" :style="{ background: t.color }" />
+              {{ t.name }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logo 滚动带 -->
+      <div class="marquee">
+        <div class="marquee-track">
+          <span v-for="(name, i) in marqueeNames" :key="i" class="marquee-item">{{ name }}</span>
+          <span v-for="(name, i) in marqueeNames" :key="'b' + i" class="marquee-item">{{ name }}</span>
+        </div>
+      </div>
+
+      <button class="scroll-cue" @click="announcements.length ? scrollToAnnounce() : scrollToTools()">
+        <span class="scroll-cue-arrow">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </span>
+      </button>
     </header>
+
+    <!-- 核心亮点 Bento -->
+    <section ref="highlightsSection" class="bento-section reveal">
+      <div class="section-header">
+        <span class="section-tag">/why</span>
+        <h2>为什么选 JokerDeck</h2>
+        <p>把散落各处的 AI 工具、教程和福利，收进一个干净好用的入口</p>
+      </div>
+      <div class="bento-grid">
+        <article
+          v-for="(h, i) in highlights"
+          :key="i"
+          class="bento-card"
+          :class="h.span"
+          :style="{ '--c': h.color }"
+        >
+          <div class="bento-glow" />
+          <div class="bento-icon" v-html="h.icon" />
+          <h3 class="bento-title">{{ h.title }}</h3>
+          <p class="bento-desc">{{ h.desc }}</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 分类展示 -->
+    <section class="cats-section reveal">
+      <div class="section-header">
+        <span class="section-tag">/categories</span>
+        <h2>按分类快速直达</h2>
+        <p>{{ categories.length }} 大分类，覆盖编程、图像、视频、对话、办公全场景</p>
+      </div>
+      <div class="cats-grid">
+        <button
+          v-for="group in groupedTools"
+          :key="group.category"
+          class="cat-card"
+          :style="{ '--c': group.color }"
+          @click="scrollToGroup(group.category)"
+        >
+          <span class="cat-dot" :style="{ background: group.color }" />
+          <span class="cat-name">{{ group.category }}</span>
+          <span class="cat-count">{{ group.tools.length }} 个工具</span>
+        </button>
+      </div>
+    </section>
+
+    <section v-if="announcements.length" ref="announceSection" class="announce-section">
+      <div class="section-header">
+        <span class="section-tag">/board</span>
+        <h2>羊毛福利 · 公告</h2>
+        <p>实时更新哪些福利有效、哪些已失效，点右上角可订阅邮件推送</p>
+      </div>
+      <div class="announce-grid">
+        <article
+          v-for="a in announcements"
+          :key="a.id"
+          class="announce-card"
+          :class="{ expired: a.status !== '有效' }"
+          @click="openAnnouncement(a)"
+        >
+          <div class="announce-top">
+            <span class="announce-cat">{{ a.category }}</span>
+            <span class="announce-status" :class="a.status === '有效' ? 'ok' : 'gone'">
+              {{ a.status === '有效' ? '● 有效' : '● 已失效' }}
+            </span>
+          </div>
+          <h3 class="announce-title">{{ a.title }}</h3>
+          <p class="announce-body">{{ plainText(a.content) }}</p>
+          <div class="announce-foot">
+            <span>{{ a.createdAt }}</span>
+            <span v-if="a.expiresAt">失效：{{ a.expiresAt }}</span>
+          </div>
+        </article>
+      </div>
+    </section>
 
     <section ref="toolsSection" class="tools-section">
       <div class="section-header">
@@ -92,7 +198,7 @@
       </div>
 
       <div v-if="filteredTools.length" class="tools-groups" ref="cardGrid">
-        <div v-for="group in groupedTools" :key="group.category" class="tool-group">
+        <div v-for="group in groupedTools" :key="group.category" class="tool-group" :data-cat="group.category">
           <div class="group-header">
             <span class="group-dot" :style="{ background: group.color }" />
             <h3 class="group-title">{{ group.category }}</h3>
@@ -176,9 +282,119 @@
       </div>
     </div>
 
+    <!-- Announcement Detail Dialog -->
+    <div v-if="activeAnnouncement" class="modal-overlay" @click.self="activeAnnouncement = null">
+      <div class="modal-box announce-modal">
+        <button class="modal-close" @click="activeAnnouncement = null">&times;</button>
+        <div class="announce-top">
+          <span class="announce-cat">{{ activeAnnouncement.category }}</span>
+          <span class="announce-status" :class="activeAnnouncement.status === '有效' ? 'ok' : 'gone'">
+            {{ activeAnnouncement.status === '有效' ? '● 有效' : '● 已失效' }}
+          </span>
+        </div>
+        <h3 class="modal-title" style="text-align:left">{{ activeAnnouncement.title }}</h3>
+        <div class="announce-detail-body" v-html="activeAnnouncement.content" />
+        <div class="announce-foot">
+          <span>发布：{{ activeAnnouncement.createdAt }}</span>
+          <span v-if="activeAnnouncement.expiresAt">失效：{{ activeAnnouncement.expiresAt }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subscribe Dialog -->
+    <div v-if="subscribeVisible" class="modal-overlay" @click.self="subscribeVisible = false">
+      <div class="modal-box">
+        <button class="modal-close" @click="subscribeVisible = false">&times;</button>
+        <div class="modal-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <h3 class="modal-title">订阅推送</h3>
+        <p class="modal-desc">订阅后，羊毛福利与配置文档更新会第一时间推送到你的邮箱。支持 126 / 163 / QQ / Gmail 等邮箱。</p>
+        <div class="modal-form">
+          <div class="code-row">
+            <input v-model="subscribeForm.email" class="modal-input" placeholder="邮箱地址" autocomplete="off" :disabled="codeSent" />
+            <button class="code-btn" :disabled="codeCountdown > 0 || sendingCode" @click="sendCode">
+              {{ codeCountdown > 0 ? `${codeCountdown}s` : (sendingCode ? '发送中' : '获取验证码') }}
+            </button>
+          </div>
+          <input v-model="subscribeForm.code" class="modal-input" placeholder="邮箱验证码" autocomplete="off" @keyup.enter="submitSubscribe" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn-secondary" @click="subscribeVisible = false">取消</button>
+          <button class="btn-primary" :disabled="subscribeLoading" @click="submitSubscribe">
+            {{ subscribeLoading ? '订阅中...' : '确认订阅' }}
+          </button>
+        </div>
+        <p v-if="subscribeError" class="modal-error">{{ subscribeError }}</p>
+        <p v-if="subscribeOk" class="modal-success">{{ subscribeOk }}</p>
+      </div>
+    </div>
+
+    <!-- 3 步开始 -->
+    <section class="steps-section reveal">
+      <div class="section-header">
+        <span class="section-tag">/start</span>
+        <h2>三步开始使用</h2>
+        <p>零门槛上手，看完教程即可实战</p>
+      </div>
+      <div class="steps-grid">
+        <div v-for="(s, i) in steps" :key="i" class="step-card">
+          <div class="step-num">{{ i + 1 }}</div>
+          <div class="step-icon" v-html="s.icon" />
+          <h3 class="step-title">{{ s.title }}</h3>
+          <p class="step-desc">{{ s.desc }}</p>
+          <div v-if="i < steps.length - 1" class="step-connector" />
+        </div>
+      </div>
+    </section>
+
+    <!-- 订阅号召大区块 -->
+    <section class="cta-section reveal">
+      <div class="cta-inner">
+        <div class="cta-bg-glow" />
+        <div class="cta-text">
+          <h2>订阅推送，第一时间收到羊毛福利</h2>
+          <p>新的免费额度、镜像站、配置文档一有更新就发到你邮箱。支持 126 / 163 / QQ / Gmail。</p>
+        </div>
+        <div class="cta-form">
+          <input v-model="ctaEmail" class="cta-input" placeholder="输入邮箱地址" @keyup.enter="ctaSubscribe" />
+          <button class="btn-primary cta-btn" @click="ctaSubscribe">
+            订阅 →<span class="btn-glow" />
+          </button>
+        </div>
+      </div>
+    </section>
+
     <footer ref="footerRef" class="footer">
       <div class="footer-glow" />
-      <p>JokerDeck · by jokerPeng</p>
+      <div class="footer-cols">
+        <div class="footer-brand">
+          <span class="logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 7 22 17 12 22 2 17 2 7 12 2"/><line x1="12" y1="22" x2="12" y2="12"/><line x1="22" y1="7" x2="12" y2="12"/><line x1="2" y1="7" x2="12" y2="12"/></svg>
+            JokerDeck
+          </span>
+          <p class="footer-slogan">一站式 AI 工具与教程平台，全部免费开放。</p>
+        </div>
+        <div class="footer-col">
+          <h4>工具分类</h4>
+          <a v-for="group in groupedTools.slice(0, 5)" :key="group.category" @click="scrollToGroup(group.category)">{{ group.category }}</a>
+        </div>
+        <div class="footer-col">
+          <h4>快速链接</h4>
+          <a @click="scrollToTools">全部工具</a>
+          <a v-if="announcements.length" @click="scrollToAnnounce">羊毛福利</a>
+          <a @click="openSubscribe">订阅推送</a>
+          <RouterLink to="/login">登录 / 注册</RouterLink>
+        </div>
+        <div class="footer-col">
+          <h4>关于</h4>
+          <a @click="scrollToTop">回到顶部</a>
+          <span class="footer-static">by jokerPeng</span>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© {{ new Date().getFullYear() }} JokerDeck · 全部工具免费开放</span>
+      </div>
     </footer>
   </main>
 </template>
@@ -187,7 +403,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getAuthUser, clearAuthUser, type AuthUser } from '../../api/auth'
-import { publicApi, type ToolItem } from '../../api/public'
+import { publicApi, type ToolItem, type AnnouncementRow } from '../../api/public'
 import { useTheme } from '../../composables/useTheme'
 
 const theme = useTheme()
@@ -207,6 +423,7 @@ const cardRefs = ref<HTMLElement[]>([])
 const glowRefs = ref<HTMLElement[]>([])
 const canvasRef = ref<HTMLCanvasElement>()
 const toolsSection = ref<HTMLElement>()
+const announceSection = ref<HTMLElement>()
 const footerRef = ref<HTMLElement>()
 const cardGrid = ref<HTMLElement>()
 
@@ -258,17 +475,166 @@ const redeemError = ref('')
 const redeemOk = ref('')
 const redeemForm = ref({ username: '', code: '' })
 
+// ----- Announcements & Subscribe -----
+const announcements = ref<AnnouncementRow[]>([])
+const activeAnnouncement = ref<AnnouncementRow | null>(null)
+const subscribeVisible = ref(false)
+const subscribeLoading = ref(false)
+const subscribeError = ref('')
+const subscribeOk = ref('')
+const subscribeForm = ref({ email: '', code: '' })
+const sendingCode = ref(false)
+const codeSent = ref(false)
+const codeCountdown = ref(0)
+let countdownTimer: number | undefined
+
+function openAnnouncement(a: AnnouncementRow) {
+  activeAnnouncement.value = a
+}
+
+// 卡片预览：把富文本 HTML 转成纯文本摘要
+function plainText(html: string) {
+  if (!html) return ''
+  const tmp = document.createElement('div')
+  tmp.innerHTML = html
+  return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim()
+}
+
+function openSubscribe() {
+  subscribeError.value = ''
+  subscribeOk.value = ''
+  subscribeForm.value = { email: '', code: '' }
+  codeSent.value = false
+  subscribeVisible.value = true
+}
+
+async function sendCode() {
+  subscribeError.value = ''
+  const email = subscribeForm.value.email.trim()
+  if (!email) {
+    subscribeError.value = '请先填写邮箱地址'
+    return
+  }
+  sendingCode.value = true
+  try {
+    await publicApi.sendCode(email)
+    codeSent.value = true
+    subscribeOk.value = '验证码已发送，请查收邮箱（10 分钟内有效）'
+    codeCountdown.value = 60
+    countdownTimer = window.setInterval(() => {
+      codeCountdown.value--
+      if (codeCountdown.value <= 0 && countdownTimer) {
+        clearInterval(countdownTimer)
+        countdownTimer = undefined
+      }
+    }, 1000)
+  } catch (e: any) {
+    subscribeError.value = e?.response?.data?.message || '验证码发送失败'
+  } finally {
+    sendingCode.value = false
+  }
+}
+
+async function submitSubscribe() {
+  subscribeError.value = ''
+  subscribeOk.value = ''
+  const email = subscribeForm.value.email.trim()
+  const code = subscribeForm.value.code.trim()
+  if (!email || !code) {
+    subscribeError.value = '请填写邮箱和验证码'
+    return
+  }
+  subscribeLoading.value = true
+  try {
+    await publicApi.subscribe(email, code)
+    subscribeOk.value = '订阅成功！有新动态会推送到你的邮箱。'
+    setTimeout(() => { subscribeVisible.value = false }, 1800)
+  } catch (e: any) {
+    subscribeError.value = e?.response?.data?.message || '订阅失败'
+  } finally {
+    subscribeLoading.value = false
+  }
+}
+
 const expiryDays = computed(() => {
   if (!user.value?.memberExpiresAt || user.value.memberExpiresAt === '-') return null
   const diff = new Date(user.value.memberExpiresAt).getTime() - Date.now()
   return Math.ceil(diff / 86400000)
 })
 
-const stats = [
-  { label: '工具数量', value: '18+' },
-  { label: '全部免费', value: '15' },
-  { label: '全平台', value: '✓' },
+const stats = computed(() => [
+  { label: '精选工具', value: `${tools.value.length || 24}+` },
+  { label: '工具分类', value: `${categories.value.length || 8}` },
+  { label: '全部免费', value: '✓' },
+])
+
+// Hero 产品预览框里的工具 chips
+const previewTools = computed(() =>
+  tools.value.slice(0, 8).map(t => ({ name: t.name, color: t.color || '#3b82f6' }))
+)
+
+// 滚动带工具名
+const marqueeNames = computed(() => {
+  const names = tools.value.map(t => t.name)
+  return names.length ? names : ['AI 模型工坊', 'Cursor', 'ComfyUI', 'Docker', 'Suno AI', 'Dify', 'Ollama']
+})
+
+// 核心亮点 Bento
+const highlights = [
+  {
+    title: '全部免费开放', desc: '精选 AI 工具与完整教程，无需付费即可查看使用，降低你的上手门槛。',
+    color: '#10b981', span: 'span-2',
+    icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 12v10H4V12"/><rect x="2" y="7" width="20" height="5"/><path d="M12 22V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>'
+  },
+  {
+    title: '实时羊毛福利', desc: '免费额度、镜像站实时更新，哪个能用哪个失效一目了然。',
+    color: '#f59e0b', span: '',
+    icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>'
+  },
+  {
+    title: '订阅邮件推送', desc: '订阅后新动态第一时间到邮箱，不错过任何福利。',
+    color: '#3b82f6', span: '',
+    icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'
+  },
+  {
+    title: '教程齐全', desc: '从安装到实战的图文教程，Claude、Codex、Docker、ComfyUI 全覆盖。',
+    color: '#8b5cf6', span: 'span-2',
+    icon: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>'
+  },
 ]
+
+// 三步开始
+const steps = [
+  {
+    title: '挑选工具', desc: '在分类里找到需要的 AI 工具，或用侧边栏搜索。',
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>'
+  },
+  {
+    title: '看教程上手', desc: '打开配套图文教程，跟着一步步操作即可。',
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>'
+  },
+  {
+    title: '订阅追更新', desc: '订阅推送，工具失效或有新福利第一时间知道。',
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>'
+  },
+]
+
+const highlightsSection = ref<HTMLElement>()
+const ctaEmail = ref('')
+
+function ctaSubscribe() {
+  openSubscribe()
+  if (ctaEmail.value.trim()) subscribeForm.value.email = ctaEmail.value.trim()
+}
+
+function scrollToGroup(category: string) {
+  const el = document.querySelector(`[data-cat="${CSS.escape(category)}"]`)
+  el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+function scrollToTop() {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 
 // ----- Typing effect -----
 const typedText = ref('')
@@ -399,6 +765,10 @@ function scrollToTools() {
   toolsSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+function scrollToAnnounce() {
+  announceSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
 function scrollToFooter() {
   footerRef.value?.scrollIntoView({ behavior: 'smooth' })
 }
@@ -499,9 +869,31 @@ onMounted(async () => {
     })
   } catch { /* fallback handled in api layer */ }
 
+  try {
+    announcements.value = await publicApi.announcements()
+  } catch { /* fallback handled in api layer */ }
+
   const cleanup = initParticles()
   startTyping()
-  onUnmounted(() => cleanup?.())
+
+  // 滚动渐入
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view')
+        observer.unobserve(entry.target)
+      }
+    }
+  }, { threshold: 0.12 })
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el))
+  })
+
+  onUnmounted(() => {
+    cleanup?.()
+    observer.disconnect()
+    if (countdownTimer) clearInterval(countdownTimer)
+  })
 })
 </script>
 
@@ -512,7 +904,7 @@ onMounted(async () => {
 .particle-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 
 /* ===== Hero ===== */
-.hero { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; padding: 0 24px; overflow: hidden; }
+.hero { position: relative; z-index: 1; min-height: 88vh; display: flex; flex-direction: column; padding: 0 24px 40px; overflow: hidden; }
 .hero-bg { position: absolute; inset: 0; pointer-events: none; }
 .hero-grid {
   position: absolute; inset: 0;
@@ -703,6 +1095,136 @@ onMounted(async () => {
 .stat-num { font-size: 28px; font-weight: 800; color: var(--text-primary); }
 .stat-label { font-size: 13px; color: var(--text-muted); }
 
+/* ===== Scroll cue ===== */
+.scroll-cue {
+  position: relative; z-index: 1; align-self: center; margin-top: 8px;
+  display: inline-flex; flex-direction: column; align-items: center; gap: 6px;
+  background: none; border: 0; cursor: pointer; color: var(--text-muted);
+  transition: color 0.2s; padding: 8px 16px;
+}
+.scroll-cue:hover { color: var(--accent); }
+.scroll-cue-text { font-size: 13px; font-weight: 600; letter-spacing: 0.5px; }
+.scroll-cue-arrow {
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--border); animation: bounceDown 1.8s ease-in-out infinite;
+}
+.scroll-cue:hover .scroll-cue-arrow { border-color: var(--accent); }
+@keyframes bounceDown {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+.scroll-cue { flex-direction: row; margin-top: 4px; }
+
+/* ===== Hero badge dot + subtitle ===== */
+.badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: blink 1.6s ease-in-out infinite; }
+.hero-badge { display: inline-flex; align-items: center; gap: 8px; }
+.sub-line { font-size: clamp(18px, 3.4vw, 30px); font-weight: 700; color: var(--text-secondary); letter-spacing: -0.5px; }
+
+/* ===== Hero preview window ===== */
+.hero-preview { position: relative; z-index: 1; max-width: 760px; margin: 8px auto 0; width: 100%; perspective: 1200px; }
+.preview-window {
+  border-radius: 14px; overflow: hidden; border: 1px solid var(--glass-border);
+  background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 30px 80px rgba(0,0,0,0.18); transform: rotateX(6deg); transform-origin: center top;
+}
+.preview-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--glass-border); background: color-mix(in srgb, var(--text-primary) 4%, transparent); }
+.preview-bar .dot { width: 10px; height: 10px; border-radius: 50%; }
+.preview-bar .dot.r { background: #ff5f57; }
+.preview-bar .dot.y { background: #febc2e; }
+.preview-bar .dot.g { background: #28c840; }
+.preview-url { margin-left: 12px; font-size: 12px; color: var(--text-muted); }
+.preview-body { display: flex; flex-wrap: wrap; gap: 10px; padding: 22px; }
+.preview-chip {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 100px;
+  font-size: 13px; font-weight: 600; color: var(--text-primary);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+  background: color-mix(in srgb, var(--c) 8%, transparent);
+}
+.preview-chip-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+/* ===== Marquee ===== */
+.marquee { position: relative; z-index: 1; margin-top: 28px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.marquee-track { display: flex; gap: 40px; width: max-content; animation: marqueeScroll 40s linear infinite; }
+.marquee-item { font-size: 14px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+@keyframes marqueeScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* ===== Reveal on scroll ===== */
+.reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+
+/* ===== Bento highlights ===== */
+.bento-section { position: relative; z-index: 1; padding: 80px 24px 20px; max-width: 1100px; margin: 0 auto; }
+.bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.bento-card {
+  position: relative; grid-column: span 1; border-radius: 18px; padding: 28px;
+  background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border); overflow: hidden; transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.bento-card.span-2 { grid-column: span 2; }
+.bento-card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--c) 40%, transparent); box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+.bento-glow { position: absolute; top: -40%; right: -20%; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%); pointer-events: none; }
+.bento-icon { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; margin-bottom: 16px; color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); position: relative; z-index: 1; }
+.bento-title { margin: 0 0 8px; font-size: 18px; font-weight: 700; color: var(--text-primary); position: relative; z-index: 1; }
+.bento-desc { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-secondary); position: relative; z-index: 1; }
+
+/* ===== Categories ===== */
+.cats-section { position: relative; z-index: 1; padding: 60px 24px 20px; max-width: 1100px; margin: 0 auto; }
+.cats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.cat-card {
+  display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left;
+  padding: 18px 20px; border-radius: 14px; cursor: pointer;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+.cat-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 45%, transparent); box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+.cat-dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 10px currentColor; }
+.cat-name { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+.cat-count { font-size: 12px; color: var(--text-muted); }
+
+/* ===== Steps ===== */
+.steps-section { position: relative; z-index: 1; padding: 60px 24px 20px; max-width: 1000px; margin: 0 auto; }
+.steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.step-card {
+  position: relative; text-align: center; padding: 32px 24px; border-radius: 16px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border);
+}
+.step-num { position: absolute; top: 14px; right: 18px; font-size: 40px; font-weight: 800; color: color-mix(in srgb, var(--accent) 14%, transparent); line-height: 1; }
+.step-icon { display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; margin-bottom: 14px; color: var(--accent); background: var(--accent-light); }
+.step-title { margin: 0 0 8px; font-size: 17px; font-weight: 700; color: var(--text-primary); }
+.step-desc { margin: 0; font-size: 13px; line-height: 1.65; color: var(--text-secondary); }
+.step-connector { position: absolute; top: 60px; right: -12px; width: 24px; height: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 40%, transparent), transparent); }
+
+/* ===== CTA ===== */
+.cta-section { position: relative; z-index: 1; padding: 70px 24px 20px; max-width: 1100px; margin: 0 auto; }
+.cta-inner {
+  position: relative; overflow: hidden; border-radius: 24px; padding: 48px 40px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--glass-bg)), var(--glass-bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap;
+}
+.cta-bg-glow { position: absolute; top: -60%; left: 20%; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 25%, transparent), transparent 70%); pointer-events: none; }
+.cta-text { position: relative; z-index: 1; flex: 1; min-width: 280px; }
+.cta-text h2 { margin: 0 0 10px; font-size: 26px; font-weight: 800; color: var(--text-primary); }
+.cta-text p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-secondary); }
+.cta-form { position: relative; z-index: 1; display: flex; gap: 10px; flex-wrap: wrap; }
+.cta-input {
+  padding: 12px 18px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--bg-primary); color: var(--text-primary); font-size: 14px; outline: none; min-width: 220px;
+  transition: border-color 0.2s;
+}
+.cta-input:focus { border-color: var(--accent); }
+.cta-btn { white-space: nowrap; }
+
+/* ===== Footer columns ===== */
+.footer-cols { position: relative; z-index: 1; display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; max-width: 1100px; margin: 0 auto; text-align: left; padding-bottom: 32px; }
+.footer-brand .logo { color: var(--text-primary); }
+.footer-slogan { margin: 12px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); max-width: 280px; }
+.footer-col h4 { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--text-primary); }
+.footer-col a, .footer-static { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 10px; cursor: pointer; text-decoration: none; transition: color 0.2s; }
+.footer-col a:hover { color: var(--accent); }
+.footer-static { cursor: default; }
+.footer-bottom { position: relative; z-index: 1; border-top: 1px solid var(--border); padding-top: 20px; font-size: 12px; color: var(--text-muted); max-width: 1100px; margin: 0 auto; }
+
 /* ===== Tools Section ===== */
 .tools-section { position: relative; z-index: 1; padding: 80px 24px 60px; max-width: 1100px; margin: 0 auto; }
 .section-header { text-align: center; margin-bottom: 32px; }
@@ -803,14 +1325,70 @@ onMounted(async () => {
 .modal-error { margin: 12px 0 0; font-size: 13px; color: #ef4444; text-align: center; }
 .modal-success { margin: 12px 0 0; font-size: 13px; color: var(--green, #10b981); text-align: center; }
 
+/* ===== Announcements ===== */
+.announce-section { position: relative; z-index: 1; padding: 60px 24px 0; max-width: 1100px; margin: 0 auto; }
+.announce-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.announce-card {
+  position: relative; border-radius: 16px; padding: 20px;
+  background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  cursor: pointer; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.announce-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: 0 16px 40px rgba(0,0,0,0.08); }
+.announce-card.expired { opacity: 0.62; }
+.announce-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.announce-cat { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 100px; background: var(--accent-light); color: var(--accent); }
+.announce-status { font-size: 12px; font-weight: 700; }
+.announce-status.ok { color: var(--green, #10b981); }
+.announce-status.gone { color: var(--text-muted); }
+.announce-title { margin: 0 0 8px; font-size: 16px; font-weight: 700; color: var(--text-primary); }
+.announce-body { margin: 0 0 14px; font-size: 13px; line-height: 1.6; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
+.announce-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-muted); }
+.announce-modal { max-width: 560px; }
+.announce-detail-body { margin: 12px 0 16px; font-size: 14px; line-height: 1.8; color: var(--text-secondary); max-height: 55vh; overflow-y: auto; word-break: break-word; }
+.announce-detail-body :deep(img) { max-width: 100%; border-radius: 8px; margin: 8px 0; }
+.announce-detail-body :deep(h3) { font-size: 16px; color: var(--text-primary); margin: 14px 0 8px; }
+.announce-detail-body :deep(a) { color: var(--accent); text-decoration: underline; }
+.announce-detail-body :deep(blockquote) { margin: 10px 0; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--bg-secondary); border-radius: 4px; }
+.announce-detail-body :deep(ul), .announce-detail-body :deep(ol) { padding-left: 22px; margin: 8px 0; }
+.announce-detail-body :deep(p) { margin: 6px 0; }
+
+/* ===== Subscribe ===== */
+.subscribe-btn { border-color: var(--accent); }
+.code-row { display: flex; gap: 8px; }
+.code-row .modal-input { flex: 1; }
+.code-btn {
+  flex-shrink: 0; padding: 0 14px; border-radius: 10px; border: 1px solid var(--accent);
+  background: var(--accent-light); color: var(--accent); font-size: 13px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; transition: all 0.2s;
+}
+.code-btn:hover:not(:disabled) { background: var(--accent); color: #fff; }
+.code-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
 /* ===== Footer ===== */
-.footer { position: relative; z-index: 1; text-align: center; padding: 40px 24px 32px; color: var(--text-muted); font-size: 13px; }
-.footer-glow { position: absolute; top: 0; left: 50%; width: 400px; height: 1px; transform: translateX(-50%); background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 70%); }
+.footer { position: relative; z-index: 1; padding: 56px 24px 32px; color: var(--text-muted); font-size: 13px; margin-top: 40px; border-top: 1px solid var(--border); }
+.footer-glow { position: absolute; top: 0; left: 50%; width: 500px; height: 1px; transform: translateX(-50%); background: radial-gradient(ellipse, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 70%); }
+
+@media (max-width: 860px) {
+  .bento-grid { grid-template-columns: repeat(2, 1fr); }
+  .bento-card.span-2 { grid-column: span 2; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .step-connector { display: none; }
+  .footer-cols { grid-template-columns: 1fr 1fr; gap: 24px; }
+}
 
 @media (max-width: 640px) {
   .hero-stats { gap: 24px; }
   .card-grid { grid-template-columns: 1fr; }
   .hero-content { padding: 20px 0; }
+  .bento-grid { grid-template-columns: 1fr; }
+  .bento-card.span-2 { grid-column: span 1; }
+  .cta-inner { padding: 32px 24px; }
+  .cta-text h2 { font-size: 22px; }
+  .cta-form { width: 100%; }
+  .cta-input { flex: 1; min-width: 0; }
+  .footer-cols { grid-template-columns: 1fr; }
+  .preview-window { transform: none; }
 }
 
 @media (max-width: 1024px) {

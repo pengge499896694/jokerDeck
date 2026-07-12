@@ -280,7 +280,59 @@ claude</code></div>
               </div>
             </div>
 
-            <!-- 6. 配置工具 -->
+            <!-- 6. 中转配置 -->
+            <div v-if="sec.id === 'relay'">
+              <div class="relay-guide">
+                <div class="guide-step">
+                  <div class="guide-num">1</div>
+                  <div class="guide-content">
+                    <h3>安装 Node.js</h3>
+                    <p>确保 Node.js 版本 ≥ 18.0。推荐使用 nvm 或直接下载官方安装包。</p>
+                    <div class="code-block glass-code"><code>node --version</code></div>
+                    <p class="help-text">如果未安装，请访问 <a href="https://nodejs.org" target="_blank" style="color:var(--accent)">nodejs.org</a> 下载安装</p>
+                  </div>
+                </div>
+                <div class="guide-step">
+                  <div class="guide-num">2</div>
+                  <div class="guide-content">
+                    <h3>安装 Claude Code</h3>
+                    <div class="code-block glass-code"><code>npm install -g @anthropic-ai/claude-code
+claude --version</code></div>
+                  </div>
+                </div>
+                <div class="guide-step">
+                  <div class="guide-num">3</div>
+                  <div class="guide-content">
+                    <h3>获取 Auth Token</h3>
+                    <p>在 API 令牌页面点击「添加令牌」获得（以 <code>sk-</code> 开头）。名称随意，额度建议设为无限额度。</p>
+                  </div>
+                </div>
+                <div class="guide-step">
+                  <div class="guide-num">4</div>
+                  <div class="guide-content">
+                    <h3>设置环境变量并启动</h3>
+                    <div class="code-block glass-code"><code>cd your-project-folder
+export ANTHROPIC_AUTH_TOKEN=sk-...
+export ANTHROPIC_BASE_URL=https://anyrouter.top
+claude</code></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="login-section">
+                <h3>📝 永久保存配置</h3>
+                <p>将环境变量写入 Shell 配置文件，避免每次重复输入：</p>
+                <div class="code-block glass-code"><code>echo -e '\n export ANTHROPIC_AUTH_TOKEN=sk-...' >> ~/.bash_profile
+echo -e '\n export ANTHROPIC_BASE_URL=https://anyrouter.top' >> ~/.bash_profile
+echo -e '\n export ANTHROPIC_AUTH_TOKEN=sk-...' >> ~/.bashrc
+echo -e '\n export ANTHROPIC_BASE_URL=https://anyrouter.top' >> ~/.bashrc
+echo -e '\n export ANTHROPIC_AUTH_TOKEN=sk-...' >> ~/.zshrc
+echo -e '\n export ANTHROPIC_BASE_URL=https://anyrouter.top' >> ~/.zshrc</code></div>
+                <p class="help-text">重启终端后，直接 <code>claude</code> 即可使用</p>
+              </div>
+            </div>
+
+            <!-- 7. 配置工具 -->
             <div v-if="sec.id === 'tools'">
               <div class="tool-grid">
                 <div class="tool-card glass-subtle">
@@ -376,6 +428,7 @@ const sections = [
   { id: 'cli-install', icon: '⚡', title: '安装 Claude Code CLI', subtitle: '命令行版，强烈推荐 npm 方式' },
   { id: 'usage', icon: '💡', title: 'Claude Code CLI 基础使用', subtitle: '学会基本命令和交互方式' },
   { id: 'faq', icon: '❓', title: '常见问题', subtitle: '小白必看的疑难解答' },
+  { id: 'relay', icon: '🌐', title: '中转 API 配置（anyrouter）', subtitle: '通过 anyrouter.top 中转服务连接 Claude Code' },
   { id: 'tools', icon: '🔧', title: '配置管理工具', subtitle: 'CC Switch 和 Codex++ 的安装与使用' },
 ]
 
@@ -483,6 +536,8 @@ kbd { padding: 4px 8px; background: var(--glass-bg); border: 1px solid var(--bor
 .tool-link-card strong { color: var(--text-primary); font-size: 14px; }
 .tool-link-card p { color: var(--text-secondary); font-size: 13px; margin: 2px 0 0; }
 .tool-link-arrow { color: var(--accent); font-weight: 700; margin-left: auto; }
+
+.relay-guide { display: flex; flex-direction: column; gap: 28px; }
 
 .tool-grid { display: grid; gap: 24px; }
 .tool-card { padding: 24px; border-radius: 16px; }

@@ -108,13 +108,30 @@ const fallbackNav: NavHomeData = {
     { id: 20, categoryName: 'AI 编程', name: 'GitHub Copilot 教程', description: '最主流 AI 编程助手，支持 IDE 集成与 CLI，免费版每月 2000 次补全', icon: 'Git', route: '/tool/copilot', requiredPlan: '普通用户' },
     { id: 21, categoryName: 'AI 图像', name: 'Midjourney 教程', description: 'AI 绘画标杆，支持文生图、图生图与风格迁移，V7 模型已发布', icon: 'Image', route: '/tool/midjourney', requiredPlan: '普通用户' },
     { id: 22, categoryName: 'AI 对话', name: 'ChatGPT 使用教程', description: 'GPT-5 模型使用指南，含 Plus/Pro 会员功能与 Agent 模式', icon: 'MessageCircle', route: '/tool/chatgpt', requiredPlan: '普通用户' },
-    { id: 23, categoryName: 'AI 视频', name: '可灵 AI 视频生成', description: '快手 AI 视频工具，3.0 模型支持最长 3 分钟视频、1080p/4K、智能分镜', icon: 'Video', route: '/tool/keling', requiredPlan: '普通用户' }
+    { id: 23, categoryName: 'AI 视频', name: '可灵 AI 视频生成', description: '快手 AI 视频工具，3.0 模型支持最长 3 分钟视频、1080p/4K、智能分镜', icon: 'Video', route: '/tool/keling', requiredPlan: '普通用户' },
+    { id: 24, categoryName: 'AI 编程', name: 'Vibe Coding 氛围编程', description: '2025 柯林斯年度词汇 — 用自然语言编程的完整指南，含工作流与最佳实践', icon: 'Code', route: '/tool/vibe-coding', requiredPlan: '普通用户' }
   ],
   benefits: ['多品类工具分类导航', '会员等级成长体系', '兑换码开通与分配', '后台运营数据看板']
+}
+
+export type AnnouncementRow = {
+  id: number
+  title: string
+  category: string
+  content: string
+  status: string
+  expiresAt: string | null
+  createdBy: string
+  createdAt: string
+  updatedAt: string
 }
 
 export const publicApi = {
   home: () => requestOrMock(http.get('/public/home'), fallbackHome),
   navigation: () => requestOrMock(http.get('/public/navigation'), fallbackNav),
-  redeem: (payload: RedeemRequest) => http.post('/membership/redeem', payload)
+  redeem: (payload: RedeemRequest) => http.post('/membership/redeem', payload),
+  announcements: () => requestOrMock(http.get('/public/notify/announcements'), [] as AnnouncementRow[]),
+  sendCode: (email: string) => http.post('/public/notify/send-code', { email }),
+  subscribe: (email: string, code: string) => http.post('/public/notify/subscribe', { email, code }),
+  unsubscribe: (email: string) => http.post('/public/notify/unsubscribe', { email })
 }

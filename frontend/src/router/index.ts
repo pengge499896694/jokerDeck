@@ -6,6 +6,7 @@ import UserManage from '../views/admin/UserManage.vue'
 import RolePermissionManage from '../views/admin/RolePermissionManage.vue'
 import MemberManage from '../views/admin/MemberManage.vue'
 import IpManage from '../views/admin/IpManage.vue'
+import AnnouncementManage from '../views/admin/AnnouncementManage.vue'
 import LoginView from '../views/public/LoginView.vue'
 import AdminLoginView from '../views/admin/AdminLoginView.vue'
 import AIGuideView from '../views/tutorials/AIGuideView.vue'
@@ -29,6 +30,7 @@ import CopilotTutorial from '../views/tutorials/CopilotTutorial.vue'
 import MidjourneyTutorial from '../views/tutorials/MidjourneyTutorial.vue'
 import ChatgptTutorial from '../views/tutorials/ChatgptTutorial.vue'
 import KelingTutorial from '../views/tutorials/KelingTutorial.vue'
+import VibeCodingTutorial from '../views/tutorials/VibeCodingTutorial.vue'
 import { canAccessAdmin, getAuthUser } from '../api/auth'
 
 function planRank(planName: string | null) {
@@ -70,6 +72,7 @@ const router = createRouter({
     { path: '/tool/midjourney', name: 'midjourney', component: MidjourneyTutorial },
     { path: '/tool/chatgpt', name: 'chatgpt', component: ChatgptTutorial },
     { path: '/tool/keling', name: 'keling', component: KelingTutorial },
+    { path: '/tool/vibe-coding', name: 'vibe-coding', component: VibeCodingTutorial },
     {
       path: '/admin',
       component: AdminShell,
@@ -79,7 +82,8 @@ const router = createRouter({
         { path: 'users', name: 'admin-users', component: UserManage },
         { path: 'rbac', name: 'admin-rbac', component: RolePermissionManage },
         { path: 'members', name: 'admin-members', component: MemberManage },
-        { path: 'ip', name: 'admin-ip', component: IpManage }
+        { path: 'ip', name: 'admin-ip', component: IpManage },
+        { path: 'announcements', name: 'admin-announcements', component: AnnouncementManage }
       ]
     }
   ],

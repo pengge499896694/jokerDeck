@@ -184,6 +184,62 @@ CREATE TABLE IF NOT EXISTS ip_whitelist (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS announcements (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  title VARCHAR(200) NOT NULL,
+  category VARCHAR(32) NOT NULL DEFAULT '公告',
+  content LONGTEXT NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT '有效',
+  expires_at DATETIME NULL,
+  created_by VARCHAR(64) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS subscribers (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  status VARCHAR(16) NOT NULL DEFAULT '已订阅',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS email_verify_codes (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  email VARCHAR(255) NOT NULL,
+  code VARCHAR(16) NOT NULL,
+  used TINYINT NOT NULL DEFAULT 0,
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_verify_email (email)
+);
+
+-- 邮件 SMTP 配置（单行，id=1，在后台「邮件设置」页面维护）
+CREATE TABLE IF NOT EXISTS mail_settings (
+  id BIGINT PRIMARY KEY,
+  enabled TINYINT NOT NULL DEFAULT 0,
+  host VARCHAR(128) NOT NULL DEFAULT 'smtp.qq.com',
+  port INT NOT NULL DEFAULT 465,
+  username VARCHAR(255) NOT NULL DEFAULT '',
+  password VARCHAR(255) NOT NULL DEFAULT '',
+  ssl_enable TINYINT NOT NULL DEFAULT 1,
+  from_name VARCHAR(64) NOT NULL DEFAULT 'JokerDeck',
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+INSERT INTO mail_settings (id, enabled, host, port, username, password, ssl_enable, from_name)
+SELECT 1, 0, 'smtp.qq.com', 465, '', '', 1, 'JokerDeck'
+WHERE NOT EXISTS (SELECT 1 FROM mail_settings WHERE id = 1);
+
+-- Migration: 已存在的 announcements.content 升级为 LONGTEXT，支持富文本+内嵌图片
+SET @stmt = NULL;
+SELECT IF(
+  EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='announcements' AND COLUMN_NAME='content' AND DATA_TYPE<>'longtext'),
+  'ALTER TABLE announcements MODIFY content LONGTEXT NOT NULL',
+  'SELECT 1'
+) INTO @stmt;
+PREPARE stmt FROM @stmt;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
 -- Migration: deduplicate tools and add UNIQUE index if missing
 SET @stmt = NULL;
 SELECT IF(
@@ -247,12 +303,12 @@ DEALLOCATE PREPARE stmt;
 -- ==================== Seed Data ====================
 
 -- Clean up any garbled rows from previous encoding issues
-DELETE FROM tools WHERE name NOT IN ('AI 模型工坊','万能提示词库','Docker 实战教程','OpenCode CLI 教程','Codex 学习路径','Docker 镜像加速配置','Claude 安装教程','CC Switch 教程','Codex++ 教程','AI 短剧制作教程','Dify AI 应用搭建','Ollama 本地模型部署','Cursor AI 编辑器','AI 搜索工具','ComfyUI 工作流教程','AI 数字人制作教程','Suno AI 音乐生成','WPS AI 办公教程','DeepSeek 小白教程','GitHub Copilot 教程','Midjourney 教程','ChatGPT 使用教程','可灵 AI 视频生成');
+DELETE FROM tools WHERE name NOT IN ('AI 模型工坊','万能提示词库','Docker 实战教程','OpenCode CLI 教程','Codex 学习路径','Docker 镜像加速配置','Claude 安装教程','CC Switch 教程','Codex++ 教程','AI 短剧制作教程','Dify AI 应用搭建','Ollama 本地模型部署','Cursor AI 编辑器','AI 搜索工具','ComfyUI 工作流教程','AI 数字人制作教程','Suno AI 音乐生成','WPS AI 办公教程','DeepSeek 小白教程','GitHub Copilot 教程','Midjourney 教程','ChatGPT 使用教程','可灵 AI 视频生成','Vibe Coding 氛围编程');
 DELETE FROM tool_categories WHERE name NOT IN ('AI 编程','AI 图像','AI 视频','AI 对话','AI 平台','办公效率','DevOps','提示词与模型');
 
 -- Update existing tools' category_name to new classification (INSERT IGNORE won't update existing rows)
 UPDATE tools SET category_name = '提示词与模型' WHERE name IN ('AI 模型工坊','万能提示词库','DeepSeek 小白教程');
-UPDATE tools SET category_name = 'AI 编程' WHERE name IN ('OpenCode CLI 教程','Codex 学习路径','Claude 安装教程','CC Switch 教程','Codex++ 教程','Cursor AI 编辑器','GitHub Copilot 教程');
+UPDATE tools SET category_name = 'AI 编程' WHERE name IN ('OpenCode CLI 教程','Codex 学习路径','Claude 安装教程','CC Switch 教程','Codex++ 教程','Cursor AI 编辑器','GitHub Copilot 教程','Vibe Coding 氛围编程');
 UPDATE tools SET category_name = 'AI 图像' WHERE name IN ('ComfyUI 工作流教程','Midjourney 教程');
 UPDATE tools SET category_name = 'AI 视频' WHERE name IN ('AI 短剧制作教程','AI 数字人制作教程','Suno AI 音乐生成','可灵 AI 视频生成');
 UPDATE tools SET category_name = 'AI 对话' WHERE name IN ('AI 搜索工具','ChatGPT 使用教程');
@@ -321,6 +377,7 @@ INSERT IGNORE INTO tools (category_name, name, description, icon, route, require
 INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 图像', 'Midjourney 教程', 'AI 绘画标杆，支持文生图、图生图与风格迁移，V7 模型已发布', 'Image', '/tool/midjourney', '普通用户');
 INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 对话', 'ChatGPT 使用教程', 'GPT-5 模型使用指南，含 Plus/Pro 会员功能与 Agent 模式', 'MessageCircle', '/tool/chatgpt', '普通用户');
 INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 视频', '可灵 AI 视频生成', '快手 AI 视频工具，3.0 模型支持最长 3 分钟视频、1080p/4K、智能分镜', 'Video', '/tool/keling', '普通用户');
+INSERT IGNORE INTO tools (category_name, name, description, icon, route, required_plan) VALUES ('AI 编程', 'Vibe Coding 氛围编程', '2025 柯林斯年度词汇 — 用自然语言编程的完整指南，含工作流与最佳实践', 'Code', '/tool/vibe-coding', '普通用户');
 
 INSERT INTO users (username, password, nickname, email, registered_ip, role_name, member_plan, member_expires_at, level_name, status) VALUES ('admin', 'admin123', '超级管理员', '', '', '超级管理员', '永久会员', '2099-12-31', '大师 Lv.5', '启用') ON DUPLICATE KEY UPDATE password=VALUES(password), nickname=VALUES(nickname), email=VALUES(email), registered_ip=VALUES(registered_ip), role_name=VALUES(role_name), member_plan=VALUES(member_plan), member_expires_at=VALUES(member_expires_at), level_name=VALUES(level_name), status=VALUES(status);
 INSERT INTO users (username, password, nickname, email, registered_ip, role_name, member_plan, member_expires_at, level_name, status) VALUES ('manager01', 'manager123', '课程管理员', '', '', '管理员', '年度会员', '2026-12-31', '进阶 Lv.3', '启用') ON DUPLICATE KEY UPDATE password=VALUES(password), nickname=VALUES(nickname), email=VALUES(email), registered_ip=VALUES(registered_ip), role_name=VALUES(role_name), member_plan=VALUES(member_plan), member_expires_at=VALUES(member_expires_at), level_name=VALUES(level_name), status=VALUES(status);

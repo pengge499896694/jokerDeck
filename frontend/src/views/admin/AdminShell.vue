@@ -30,6 +30,10 @@
           <el-icon><Monitor /></el-icon>
           <span>IP 管理</span>
         </el-menu-item>
+        <el-menu-item index="/admin/announcements">
+          <el-icon><Bell /></el-icon>
+          <span>公告推送</span>
+        </el-menu-item>
       </el-menu>
     </el-aside>
 

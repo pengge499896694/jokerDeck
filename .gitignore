@@ -19,4 +19,9 @@ backend/.mvn/
 .DS_Store
 Thumbs.db
 
+# 部署产物与日志
+jokerdeck-deploy.tar.gz
+debug.log
+*.log
+
 C:/Users/jia/AppData/Local/Temp/opencode/

@@ -144,6 +144,17 @@ const sections = [
     ]
   },
   {
+    id: 'relay', icon: '🌐', title: '中转 API 配置（anyrouter）', subtitle: '通过 anyrouter.top 中转服务连接 Codex',
+    lessons: [
+      { title: '安装 Node.js', content: '确保 Node.js 版本 ≥ 18.0。如果未安装，访问 nodejs.org 下载安装，或使用 nvm 管理版本。', code: 'node --version', tip: '推荐使用 nvm 管理 Node.js 版本：nvm install 20 && nvm use 20' },
+      { title: '安装 Codex CLI', content: '使用 npm 全局安装 OpenAI Codex CLI。', code: 'npm i -g @openai/codex\ncodex --version' },
+      { title: '获取 Auth Token', content: '在 API 令牌页面点击「添加令牌」获得（以 sk- 开头）。名称随意，额度建议设为无限额度，其他保持默认设置即可。' },
+      { title: '创建 config.toml', content: '创建 ~/.codex/config.toml 文件，配置 anyrouter.top 作为模型供应商。', code: 'model = "gpt-5-codex"\nmodel_provider = "anyrouter"\npreferred_auth_method = "apikey"\n\n[model_providers.anyrouter]\nname = "Any Router"\nbase_url = "https://anyrouter.top/v1"\nwire_api = "responses"', tip: '~/.codex 目录路径也可用 CODEX_HOME 环境变量指定' },
+      { title: '创建 auth.json', content: '创建 ~/.codex/auth.json 文件，填入你申请的 API Key。', code: '{\n  "OPENAI_API_KEY":"这里换成你申请的 KEY"\n}' },
+      { title: '启动 Codex', content: '进入项目目录，运行 codex 命令即可开始使用。', code: 'cd your-project-folder\ncodex' },
+    ]
+  },
+  {
     id: 'm2', icon: '📥', title: '环境搭建与配置', subtitle: '快速安装 Codex 并完成配置',
     lessons: [
       { title: '系统要求', content: '支持 macOS 12+、Linux（Ubuntu 20.04+/Debian 10+）、Windows 11（推荐 WSL2）。需要 Node.js 20+ 和至少 4GB 可用内存。', tip: 'Node.js 推荐使用 nvm 管理版本：nvm install 20 && nvm use 20' },

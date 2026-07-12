@@ -103,7 +103,59 @@ export type IpWhitelistRow = {
   createdAt: string
 }
 
+export type AnnouncementRow = {
+  id: number
+  title: string
+  category: string
+  content: string
+  status: string
+  expiresAt: string | null
+  createdBy: string
+  createdAt: string
+  updatedAt: string
+}
+
+export type SaveAnnouncementRequest = {
+  title: string
+  category: string
+  content: string
+  status: string
+  expiresAt: string | null
+  createdBy: string
+}
+
+export type SubscriberRow = {
+  id: number
+  email: string
+  status: string
+  createdAt: string
+}
+
+export type MailSettingRow = {
+  id: number
+  enabled: boolean
+  host: string
+  port: number
+  username: string
+  password: string
+  sslEnable: boolean
+  fromName: string
+  updatedAt: string
+}
+
+export type SaveMailSettingRequest = {
+  enabled: boolean
+  host: string
+  port: number
+  username: string
+  password: string
+  sslEnable: boolean
+  fromName: string
+}
+
 const ipWhitelistRows: IpWhitelistRow[] = []
+const announcementRows: AnnouncementRow[] = []
+const subscriberRows: SubscriberRow[] = []
 
 const users: UserRow[] = [
   { id: 1, username: 'admin', nickname: '超级管理员', roleName: '超级管理员', memberPlan: '永久会员', memberExpiresAt: '2099-12-31', levelName: '大师 Lv.5', status: '启用' },
@@ -180,5 +232,18 @@ export const adminApi = {
   addWhitelistIp: (payload: { ip: string; note: string; createdBy: string }) => http.post('/admin/ip/whitelist', payload),
   removeWhitelistIp: (id: number) => http.delete(`/admin/ip/whitelist/${id}`),
   registeredIps: () => http.get('/admin/ip/registered'),
-  clearUserIp: (username: string) => http.post('/admin/ip/clear-user-ip', { username })
+  clearUserIp: (username: string) => http.post('/admin/ip/clear-user-ip', { username }),
+  announcements: () => requestOrMock(http.get('/admin/notify/announcements'), announcementRows),
+  createAnnouncement: (payload: SaveAnnouncementRequest) => http.post('/admin/notify/announcements', payload),
+  updateAnnouncement: (id: number, payload: SaveAnnouncementRequest) => http.put(`/admin/notify/announcements/${id}`, payload),
+  updateAnnouncementStatus: (id: number, status: string) => http.patch(`/admin/notify/announcements/${id}/status`, { status }),
+  pushAnnouncement: (id: number, emails?: string[]) => http.post(`/admin/notify/announcements/${id}/push`, emails && emails.length ? { emails } : {}),
+  deleteAnnouncement: (id: number) => http.delete(`/admin/notify/announcements/${id}`),
+  subscribers: () => requestOrMock(http.get('/admin/notify/subscribers'), subscriberRows),
+  addSubscriber: (email: string) => http.post('/admin/notify/subscribers', { email }),
+  updateSubscriberStatus: (id: number, status: string) => http.patch(`/admin/notify/subscribers/${id}/status`, { status }),
+  deleteSubscriber: (id: number) => http.delete(`/admin/notify/subscribers/${id}`),
+  mailSettings: () => http.get('/admin/notify/mail-settings'),
+  saveMailSettings: (payload: SaveMailSettingRequest) => http.put('/admin/notify/mail-settings', payload),
+  testMail: (email: string) => http.post('/admin/notify/mail-settings/test', { email })
 }

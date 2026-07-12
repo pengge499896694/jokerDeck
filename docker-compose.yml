@@ -3,11 +3,13 @@ services:
     image: mysql:8.0
     container_name: jokerdeck-mysql
     restart: unless-stopped
+    command: --default-time-zone=+08:00
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-root}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-codexedu}
       MYSQL_CHARACTER_SET_SERVER: utf8mb4
       MYSQL_COLLATION_SERVER: utf8mb4_unicode_ci
+      TZ: Asia/Shanghai
     ports:
       - "${MYSQL_PORT:-3306}:3306"
     volumes:
@@ -31,6 +33,7 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-codexedu}
       MYSQL_USERNAME: root
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-root}
+      TZ: Asia/Shanghai
     ports:
       - "${BACKEND_PORT:-8080}:8080"
 
