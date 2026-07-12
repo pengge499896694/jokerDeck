@@ -11,7 +11,12 @@ public interface AnnouncementMapper {
         + "push_count, DATE_FORMAT(last_push_at, '%Y-%m-%d %H:%i') AS last_push_at, last_push_recipients, "
         + "DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') AS created_at, DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i') AS updated_at";
 
-    @Select("SELECT " + COLS + " FROM announcements ORDER BY id DESC")
+    // 列表用：不含 content 大字段（正文可能内嵌 base64 图片达数 MB，列表不需要），避免列表查询慢
+    String LIST_COLS = "id, title, category, '' AS content, status, DATE_FORMAT(expires_at, '%Y-%m-%d %H:%i') AS expires_at, created_by, "
+        + "push_count, DATE_FORMAT(last_push_at, '%Y-%m-%d %H:%i') AS last_push_at, last_push_recipients, "
+        + "DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') AS created_at, DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i') AS updated_at";
+
+    @Select("SELECT " + LIST_COLS + " FROM announcements ORDER BY id DESC")
     List<AnnouncementRow> findAll();
 
     @Select("SELECT " + COLS + " FROM announcements WHERE status = '有效' ORDER BY id DESC")

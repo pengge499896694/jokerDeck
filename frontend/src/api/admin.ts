@@ -237,6 +237,7 @@ export const adminApi = {
   registeredIps: () => http.get('/admin/ip/registered'),
   clearUserIp: (username: string) => http.post('/admin/ip/clear-user-ip', { username }),
   announcements: () => requestOrMock(http.get('/admin/notify/announcements'), announcementRows),
+  getAnnouncement: (id: number) => http.get(`/admin/notify/announcements/${id}`),
   createAnnouncement: (payload: SaveAnnouncementRequest) => http.post('/admin/notify/announcements', payload),
   updateAnnouncement: (id: number, payload: SaveAnnouncementRequest) => http.put(`/admin/notify/announcements/${id}`, payload),
   updateAnnouncementStatus: (id: number, status: string) => http.patch(`/admin/notify/announcements/${id}/status`, { status }),

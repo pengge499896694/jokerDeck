@@ -190,6 +190,13 @@ public class NotificationService {
     return announcementMapper.findAll();
   }
 
+  /** 按 id 取单条公告（含完整正文，供编辑时加载）。 */
+  public AnnouncementRow announcement(long id) {
+    AnnouncementRow row = announcementMapper.findById(id);
+    if (row == null) throw new IllegalArgumentException("公告不存在");
+    return row;
+  }
+
   @Transactional
   public AnnouncementRow createAnnouncement(SaveAnnouncementRequest req) {
     String status = (req.status() == null || req.status().isEmpty()) ? "有效" : req.status();

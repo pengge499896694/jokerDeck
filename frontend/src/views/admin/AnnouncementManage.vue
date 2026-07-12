@@ -65,6 +65,7 @@
               <el-form-item label="状态">
                 <el-select v-model="form.status" style="width: 100%">
                   <el-option label="有效" value="有效" />
+                  <el-option label="草稿" value="草稿" />
                   <el-option label="已失效" value="已失效" />
                 </el-select>
               </el-form-item>
@@ -84,6 +85,7 @@
             </el-form-item>
             <div class="editor-actions">
               <el-button @click="cancelEdit">取消</el-button>
+              <el-button :loading="draftSaving" @click="saveDraft">暂存草稿</el-button>
               <el-button type="primary" :loading="saving" @click="submit">
                 {{ editing ? '保存' : '发布并推送' }}
               </el-button>
@@ -242,6 +244,7 @@ const loadingSubs = ref(false)
 
 const editing = ref(false)
 const saving = ref(false)
+const draftSaving = ref(false)
 const editId = ref<number | null>(null)
 const form = ref<SaveAnnouncementRequest>({
   title: '', category: '羊毛福利', content: '', status: '有效', expiresAt: null, createdBy: ''
@@ -265,7 +268,9 @@ const testingMail = ref(false)
 const testEmail = ref('')
 
 function statusType(status: string) {
-  return status === '有效' ? 'success' : 'info'
+  if (status === '有效') return 'success'
+  if (status === '草稿') return 'warning'
+  return 'info'
 }
 
 function subStatusType(status: string) {
@@ -343,13 +348,19 @@ function openCreate() {
   activeTab.value = 'editor'
 }
 
-function openEdit(row: AnnouncementRow) {
+async function openEdit(row: AnnouncementRow) {
   editing.value = true
   editId.value = row.id
+  // 列表不再返回正文大字段，编辑时按 id 拉取完整内容
+  let content = row.content || ''
+  try {
+    const res = await adminApi.getAnnouncement(row.id)
+    if (res.data?.data?.content != null) content = res.data.data.content
+  } catch { /* 拉取失败则用列表里的空正文，仍可编辑其他字段 */ }
   form.value = {
     title: row.title,
     category: row.category,
-    content: row.content,
+    content,
     status: row.status,
     expiresAt: row.expiresAt,
     createdBy: row.createdBy || getAuthUser()?.username || 'admin'
@@ -367,19 +378,25 @@ function stripHtml(html: string) {
   return (tmp.textContent || tmp.innerText || '').trim()
 }
 
-async function submit() {
+// mode='publish' 发布(有效，新建时推送)；mode='draft' 暂存(草稿，不推送、前台不显示)
+async function save(mode: 'publish' | 'draft') {
   if (!form.value.title.trim() || !stripHtml(form.value.content)) {
     ElMessage.warning('请填写标题和正文')
     return
   }
-  saving.value = true
+  const isDraft = mode === 'draft'
+  // 暂存固定存草稿；发布时若当前是草稿则转为有效，否则沿用表单状态
+  const status = isDraft ? '草稿' : (form.value.status === '草稿' ? '有效' : form.value.status)
+  const payload = { ...form.value, status }
+  if (isDraft) { draftSaving.value = true } else { saving.value = true }
   try {
     if (editing.value && editId.value != null) {
-      await adminApi.updateAnnouncement(editId.value, form.value)
-      ElMessage.success('已保存')
+      await adminApi.updateAnnouncement(editId.value, payload)
+      ElMessage.success(isDraft ? '已暂存为草稿' : '已保存')
     } else {
-      await adminApi.createAnnouncement(form.value)
-      ElMessage.success('已发布，有效公告将推送给订阅者')
+      await adminApi.createAnnouncement(payload)
+      ElMessage.success(isDraft ? '已暂存为草稿，可稍后编辑发布'
+        : (status === '有效' ? '已发布，将推送给订阅者' : '已保存'))
     }
     activeTab.value = 'announcements'
     await loadAnnouncements()
@@ -387,8 +404,12 @@ async function submit() {
     ElMessage.error(e?.response?.data?.message || '操作失败')
   } finally {
     saving.value = false
+    draftSaving.value = false
   }
 }
+
+function submit() { save('publish') }
+function saveDraft() { save('draft') }
 
 function openPush(row: AnnouncementRow) {
   pushRow.value = row

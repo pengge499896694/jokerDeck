@@ -29,6 +29,11 @@ public class AdminNotificationController {
     return ApiResponse.ok(notificationService.announcements());
   }
 
+  @GetMapping("/announcements/{id}")
+  public ApiResponse<AnnouncementRow> announcement(@PathVariable long id) {
+    return ApiResponse.ok(notificationService.announcement(id));
+  }
+
   @PostMapping("/announcements")
   public ApiResponse<AnnouncementRow> create(@Valid @RequestBody SaveAnnouncementRequest request) {
     return ApiResponse.ok(notificationService.createAnnouncement(request));
