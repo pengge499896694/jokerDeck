@@ -13,12 +13,12 @@
           <div class="section-card-header" @click="toggleSection(sec.id)"><span class="section-icon">{{ sec.icon }}</span><div class="section-title-wrap"><strong class="section-title-text">{{ sec.title }}</strong><span class="section-subtitle">{{ sec.subtitle }}</span></div><svg class="section-chevron" :class="{open:openSections.includes(sec.id)}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div>
           <div class="section-card-body" v-show="openSections.includes(sec.id)">
             <div v-if="sec.id==='intro'">
-              <p class="body-text"><strong>Suno AI</strong> 是 2026 年最流行的 AI 音乐生成工具，输入文字描述即可生成完整歌曲（含人声、伴奏、歌词）。<strong>Udio</strong> 是另一个高质量选择，两者都有<strong>免费额度</strong>。</p>
-              <div class="compare-table"><div class="compare-row header"><span>对比</span><span>Suno AI</span><span>Udio</span></div><div class="compare-row"><span>免费额度</span><span>每天 10 次</span><span>每天 10 次</span></div><div class="compare-row"><span>中文支持</span><span>优秀</span><span>良好</span></div><div class="compare-row"><span>风格丰富度</span><span>极丰富</span><span>丰富</span></div><div class="compare-row"><span>音频质量</span><span>优秀</span><span>出色</span></div><div class="compare-row"><span>适合场景</span><span>短视频/BGM</span><span>高质量制作</span></div></div>
+              <p class="body-text"><strong>Suno AI</strong> 是 2026 年最流行的 AI 音乐生成工具，输入文字描述即可生成完整歌曲（含人声、伴奏、歌词），当前主力模型为 <strong>v5</strong>。<strong>Udio</strong> 是另一个高质量选择，两者都有<strong>免费额度</strong>。</p>
+              <div class="compare-table"><div class="compare-row header"><span>对比</span><span>Suno AI</span><span>Udio</span></div><div class="compare-row"><span>免费额度</span><span>每天约 50 点数（≈10 首）</span><span>按月发放点数</span></div><div class="compare-row"><span>中文支持</span><span>优秀</span><span>良好</span></div><div class="compare-row"><span>风格丰富度</span><span>极丰富</span><span>丰富</span></div><div class="compare-row"><span>音频质量</span><span>优秀</span><span>出色</span></div><div class="compare-row"><span>适合场景</span><span>短视频/BGM</span><span>高质量制作</span></div></div>
               <p class="body-text" style="margin-top:8px"><strong>推荐</strong>：新手首选 Suno，中文支持好，免费额度足够。追求音质选 Udio。</p>
             </div>
             <div v-if="sec.id==='start'">
-              <div class="sub-section"><h4>📝 第一步：注册</h4><p>访问 <a href="https://suno.com" target="_blank" style="color:var(--accent)">suno.com</a>，用 Google/Apple/Discord 账号登录，注册即送免费额度。</p></div>
+              <div class="sub-section"><h4>📝 第一步：注册</h4><p>访问 <a href="https://suno.com" target="_blank" style="color:var(--accent)">suno.com</a>，用 Google/Apple/Discord 账号登录，注册即送免费额度。Suno 需自备合规网络环境访问，注册建议用邮箱/海外账号（国内手机号可能无法直接注册）。</p></div>
               <div class="sub-section"><h4>🎤 第二步：写歌词</h4><p>你可以让 AI 自动生成歌词，也可以自己写。推荐先用 AI（如 DeepSeek）生成歌词模板：</p>
               <div class="code-block"><code>你是一个专业作词人。请为以下主题创作歌词：
 
@@ -34,9 +34,9 @@
 "古风，笛子，古筝，悠扬，中国风"
 "Lo-fi hip hop，下雨声采样，爵士钢琴，慵懒"
 "电子舞曲，合成器，重低音，适合夜店"</code></div></div>
-              <div class="sub-section"><h4>✅ 第四步：生成与下载</h4><p>点击 Create，选择「Custom Mode」，粘贴歌词 + 风格描述 → 点击 Generate。等待 30-60 秒即可生成。不满意可以再次生成或修改提示词。</p>
+              <div class="sub-section"><h4>✅ 第四步：生成与下载</h4><p>点击 Create，选择「Custom Mode」，粘贴歌词 + 风格描述 → 点击 Generate。等待 30-60 秒即可生成。不满意可以再次生成或修改提示词。Custom Mode 可自定义歌词/风格/结构（进阶）；默认的简单模式只需输入一句描述（新手推荐先用简单模式）。</p>
               <div class="terminal-preview" style="margin-top:12px"><div class="tp-header">Suno AI 操作界面模拟</div><div class="tp-body"><div class="tp-line"><span class="tp-prompt">1.</span> 打开 suno.com → 登录</div><div class="tp-line"><span class="tp-prompt">2.</span> 点击「Create」按钮</div><div class="tp-line"><span class="tp-prompt">3.</span> 开启「Custom Mode」开关</div><div class="tp-line dim" style="margin-top:4px">Lyrics: [粘贴你的歌词]</div><div class="tp-line dim">Style: 流行摇滚，欢快，电吉他</div><div class="tp-line dim">Title: 夏日回忆</div><div class="tp-line"><span class="tp-prompt">4.</span> 点击「Generate」</div><div class="tp-line dim" style="margin-top:4px">⏳ 生成中... (30-60秒)</div><div class="tp-line answer">✓ 生成完成！2 个版本可供下载</div></div></div>
-              <div class="error-box" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span><strong>常见问题</strong>：如果生成失败或一直等待，可能是免费额度用完或网络问题。Suno 每天免费额度约 10 次。</span></div>
+              <div class="error-box" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span><strong>常见问题</strong>：如果生成失败或一直等待，可能是免费额度用完或网络问题。Suno 每天免费额度约 50 点数（约可生成 5 次 × 2 版本 = 10 首）。</span></div>
               <div class="solution-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span><strong>解决方案</strong>：等待次日额度重置，或使用 Udio 作为备选。确保网络连接稳定，刷新页面重试。</span></div>
               <div class="highlight-box glass-success" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span><strong>技巧</strong>：Suno 的「Persona」功能可以固定音乐风格，生成的多首歌风格统一，适合做专辑或系列配乐。</span></div></div>
             </div>
@@ -90,7 +90,7 @@ const sections = [
   { id: 'faq', icon: '❓', title: '常见问题', subtitle: '版权、免费额度、音质等问题' },
 ]
 const faqs = [
-  { q: '❓ Suno 免费能用多少次？', a: '免费用户每天约 10 次生成，每次生成 2 个版本。Pro 版 $10/月 500 次。免费额度足够日常创作和测试。' },
+  { q: '❓ Suno 免费能用多少次？', a: '免费用户每天约 50 点数（credits），每次生成消耗 10 点数并产出 2 个版本，约可生成 5 次 = 10 首。Pro 版 $10/月，约 2500 点数/月（可生成数百首）。免费额度足够日常创作和测试。' },
   { q: '❓ 生成的音乐能商用吗？', a: 'Suno Pro 版生成的内容可商用（付费会员）。免费版生成的内容需署名或不可商用，具体看平台政策。建议商用购买 Pro。' },
   { q: '❓ 支持中文歌词吗？', a: 'Suno 对中文歌词支持很好，中英文混合也 OK。Udio 的中文歌词效果略逊一筹。中文创作首选 Suno。' },
   { q: '❓ 可以生成纯音乐（没人声）吗？', a: '可以。在风格描述中加入 "instrumental, no vocals"，或者在歌词中不写歌词部分即可生成纯音乐。' },

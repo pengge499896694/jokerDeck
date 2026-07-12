@@ -112,10 +112,9 @@
                       <div class="platform-item"><span class="platform-tag">Windows</span><span>下载 .exe，双击安装</span></div>
                     </div>
                     <details class="alt-install-details">
-                      <summary>其他安装方式（GitHub Release / 包管理器）</summary>
+                      <summary>其他安装方式（包管理器）</summary>
                       <div class="alt-install-content">
-                        <p><strong>GitHub Releases</strong>：访问 <a href="https://github.com/anthropics/claude-desktop-releases" target="_blank">claude-desktop-releases</a>，下载对应系统的安装包。</p>
-                        <p><strong>Homebrew (macOS)</strong>：<code>brew install --cask claude</code></p>
+                        <p><strong>Homebrew (macOS)</strong>：<code>brew install --cask claude</code>（社区维护，可能失效，建议优先用官方下载页）</p>
                         <p><strong>Winget (Windows)</strong>：<code>winget install Anthropic.Claude</code></p>
                       </div>
                     </details>
@@ -223,6 +222,7 @@ claude --version</code></div>
                   <div class="code-block glass-code"><code>cd C:\Users\你的名字\Documents\my-project
 claude</code></div>
                   <p class="usage-tip">Claude 会读取当前目录下的代码</p>
+                  <p class="usage-tip">如果还没有项目，可以先 <code>mkdir</code> 一个空文件夹试手</p>
                 </div>
                 <div class="usage-item glass-subtle">
                   <div class="usage-icon">💬</div>
@@ -304,16 +304,29 @@ claude --version</code></div>
                   <div class="guide-num">3</div>
                   <div class="guide-content">
                     <h3>获取 Auth Token</h3>
-                    <p>在 API 令牌页面点击「添加令牌」获得（以 <code>sk-</code> 开头）。名称随意，额度建议设为无限额度。</p>
+                    <p>登录 <a href="https://anyrouter.top" target="_blank" style="color:var(--accent)">anyrouter.top</a> → 左侧「API 令牌」→「添加令牌」，即可获得（以 <code>sk-</code> 开头）。名称随意，额度建议设为无限额度。</p>
                   </div>
                 </div>
                 <div class="guide-step">
                   <div class="guide-num">4</div>
                   <div class="guide-content">
                     <h3>设置环境变量并启动</h3>
-                    <div class="code-block glass-code"><code>cd your-project-folder
+                    <div class="code-block glass-code"><code><span class="comment"># macOS / Linux</span>
+cd your-project-folder
 export ANTHROPIC_AUTH_TOKEN=sk-...
 export ANTHROPIC_BASE_URL=https://anyrouter.top
+claude
+
+<span class="comment"># Windows CMD</span>
+cd your-project-folder
+set ANTHROPIC_AUTH_TOKEN=sk-...
+set ANTHROPIC_BASE_URL=https://anyrouter.top
+claude
+
+<span class="comment"># Windows PowerShell</span>
+cd your-project-folder
+$env:ANTHROPIC_AUTH_TOKEN="sk-..."
+$env:ANTHROPIC_BASE_URL="https://anyrouter.top"
 claude</code></div>
                   </div>
                 </div>
@@ -322,12 +335,17 @@ claude</code></div>
               <div class="login-section">
                 <h3>📝 永久保存配置</h3>
                 <p>将环境变量写入 Shell 配置文件，避免每次重复输入：</p>
-                <div class="code-block glass-code"><code>echo -e '\n export ANTHROPIC_AUTH_TOKEN=sk-...' >> ~/.bash_profile
+                <div class="code-block glass-code"><code><span class="comment"># macOS / Linux：写入 Shell 配置文件</span>
+echo -e '\n export ANTHROPIC_AUTH_TOKEN=sk-...' >> ~/.bash_profile
 echo -e '\n export ANTHROPIC_BASE_URL=https://anyrouter.top' >> ~/.bash_profile
 echo -e '\n export ANTHROPIC_AUTH_TOKEN=sk-...' >> ~/.bashrc
 echo -e '\n export ANTHROPIC_BASE_URL=https://anyrouter.top' >> ~/.bashrc
 echo -e '\n export ANTHROPIC_AUTH_TOKEN=sk-...' >> ~/.zshrc
-echo -e '\n export ANTHROPIC_BASE_URL=https://anyrouter.top' >> ~/.zshrc</code></div>
+echo -e '\n export ANTHROPIC_BASE_URL=https://anyrouter.top' >> ~/.zshrc
+
+<span class="comment"># Windows：用 setx 永久保存（重开终端后生效）</span>
+setx ANTHROPIC_AUTH_TOKEN "sk-..."
+setx ANTHROPIC_BASE_URL "https://anyrouter.top"</code></div>
                 <p class="help-text">重启终端后，直接 <code>claude</code> 即可使用</p>
               </div>
             </div>
@@ -342,19 +360,17 @@ echo -e '\n export ANTHROPIC_BASE_URL=https://anyrouter.top' >> ~/.zshrc</code><
                   </div>
                   <p class="tool-desc">跨平台桌面工具，可视化管理和切换 Claude Code、Codex、Gemini CLI 等工具的 API 提供商。</p>
                   <div class="tool-features">
-                    <div class="tool-feature">✅ 50+ 预设供应商（Anthropic、DeepSeek、GLM、Kimi 等）</div>
+                    <div class="tool-feature">✅ 内置多家常用供应商预设（Anthropic、DeepSeek、GLM、Kimi 等）</div>
                     <div class="tool-feature">✅ Claude Code 热切换，无需重启终端</div>
                     <div class="tool-feature">✅ 统一管理 MCP 服务器和 Skills</div>
                     <div class="tool-feature">✅ 系统托盘快速切换、多设备云同步</div>
                   </div>
                   <div class="tool-install">
                     <strong>安装方式：</strong>
-                    <div class="code-block glass-code"><code># macOS (Homebrew)
-brew install cc-switch
+                    <div class="code-block glass-code"><code># 推荐：各平台前往 GitHub Releases 下载安装包
+https://github.com/farion1231/cc-switch
 
-# Windows / Linux
-前往 GitHub Releases 下载安装包
-https://github.com/farion1231/cc-switch</code></div>
+# macOS 若想用 Homebrew，具体名称 / tap 以官方仓库说明为准</code></div>
                   </div>
                   <RouterLink to="/tool/ccswitch" class="tool-link-btn">查看 CC Switch 详细教程 →</RouterLink>
                 </div>

@@ -126,7 +126,7 @@
                   <div class="tool-item"><strong>即梦 (Jimeng) / 豆包</strong><span>字节跳动出品，免费额度充足，中文提示词友好，支持 Seedream 4.5 模型，文生图质量高</span></div>
                   <div class="tool-item"><strong>通义万相 (Wanxiang)</strong><span>阿里出品，免费额度，支持角色一致性和图生图</span></div>
                   <div class="tool-item"><strong>LibLibAI</strong><span>国内 Stable Diffusion 在线平台，免费额度，支持 LoRA 模型</span></div>
-                  <div class="tool-item"><strong>Nano Banana</strong><span>专为解决角色一致性问题，免费额度，先生成角色参考图，后续画面保持统一形象</span></div>
+                  <div class="tool-item"><strong>Nano Banana（Google Gemini 图像）</strong><span>Google Gemini 的图像生成功能（俗称 Nano Banana），擅长保持角色一致性：先生成角色参考图，后续画面沿用同一形象</span></div>
                 </div>
               </div>
 
@@ -210,7 +210,7 @@
                 <div class="tool-compare">
                   <div class="tool-item"><strong>CogVideoX</strong><span>智谱开源，文生视频/图生视频，5B 参数，免费本地运行</span></div>
                   <div class="tool-item"><strong>AnimateDiff</strong><span>Stable Diffusion 插件，将静态图动画化，免费本地</span></div>
-                  <div class="tool-item"><strong>ComfyUI-Novel-Director</strong><span>专为 AI 短剧设计的 ComfyUI 节点包，自动完成分镜→角色→配音→合并全流程</span></div>
+                  <div class="tool-item"><strong>ComfyUI + AnimateDiff</strong><span>节点式开源工作流，配合 IPAdapter 锁定角色、ControlNet 控制动作，本地生成角色一致的短片段</span></div>
                 </div>
               </div>
             </div>
@@ -355,18 +355,18 @@
                 </div>
                 <div class="case-cost">
                   <strong>预估成本：¥0（全部使用免费额度）</strong>
-                  <span>如果有 100+ 视频批量生产需求，建议充 302.AI 或火山引擎 API，单部成本约 ¥5-15</span>
+                  <span>如果有 100+ 视频批量生产需求，建议用 API 平台（如 302.AI、火山引擎 —— 按量付费调用各家模型，适合批量，需一定技术基础），单部成本约 ¥5-15</span>
                 </div>
               </div>
 
               <div class="sub-section" style="margin-top:20px">
                 <h4>🚀 一站式平台（适合不想折腾的进阶用户）</h4>
                 <div class="tool-compare">
-                  <div class="tool-item"><strong>Dramai</strong><span>浏览器内开源，纯前端，文本→分镜→图片→视频→剪映草稿，免费自部署，docs.302.ai 对接</span></div>
-                  <div class="tool-item"><strong>LocalMiniDrama</strong><span>本地开源，故事→角色→场景→分镜→视频→合成，数据不出本机，免费</span></div>
-                  <div class="tool-item"><strong>AIDrama Studio</strong><span>开源自部署，文本→分镜→视频→配音全自动，20+模型，MIT 协议免费</span></div>
-                  <div class="tool-item"><strong>Jellyfish (水母)</strong><span>一站式 AI 短剧生产工具，分镜编辑器 + 资产管理系统 + 视频后期剪辑，开源</span></div>
-                  <div class="tool-item"><strong>OpenDirector</strong><span>Docker 自部署，9 个 AI agent 协作，一句话生成完整视频，开源</span></div>
+                  <div class="tool-item"><strong>MoneyPrinterTurbo</strong><span>热门开源，输入主题/关键词一键成片：AI 文案 + 素材匹配 + 配音 + 字幕，带 Web 界面</span></div>
+                  <div class="tool-item"><strong>ShortGPT</strong><span>自动化短视频创作框架，脚本 → 配音 → 字幕 → 视频，开源自部署</span></div>
+                  <div class="tool-item"><strong>Open-Sora</strong><span>开源文生视频大模型（HPC-AI Tech），可本地部署生成镜头素材</span></div>
+                  <div class="tool-item"><strong>ComfyUI + AnimateDiff 工作流</strong><span>社区现成的"分镜 → 图 → 视频"节点工作流，拖入图片即可加载，角色一致性强</span></div>
+                  <div class="tool-item"><strong>MoviePy / FFmpeg</strong><span>Python 脚本化视频合成，批量拼接、加字幕、转场，适合自动化流水线，开源</span></div>
                 </div>
               </div>
             </div>
@@ -433,10 +433,10 @@ const faqs = [
   { q: '❓ 做一部 AI 短剧到底要花多少钱？', a: '如果全部用免费额度（DeepSeek + 即梦 + 剪映），首部可以做到 0 元。若用综合 API 平台如 302.AI，单部 30-60 秒短剧成本约 ¥5-15（主要花在视频生成）。' },
   { q: '❓ 我没有 NVIDIA 显卡，能做吗？', a: '完全可以。大部分在线工具（即梦、Kling、PixVerse、剪映）都不需要独立显卡，浏览器即可使用。本地方案如 Stable Diffusion 需要显卡，不是必须。' },
   { q: '❓ AI 短剧的角色总是"脸崩"怎么办？', a: '使用支持角色参考功能的工具（Nano Banana、即梦角色参考），固定 seed 值，每张图提示词带上角色外貌描述。也可用 ComfyUI + IP-Adapter 实现精准控制。' },
-  { q: '❓ 视频生成太慢怎么办？', a: '在线工具通常需等待 1-5 分钟一个片段。可以：① 多工具并行生成 ② 用 Seedance 2.0 Fast 模式 ③ 用即梦 Wan2.2 Flash 模型（速度最快） ④ 批量队列处理。' },
+  { q: '❓ 视频生成太慢怎么办？', a: '在线工具通常需等待 1-5 分钟一个片段。可以：① 多工具并行生成 ② 用 Seedance 2.0 Fast 模式 ③ 用通义万相 Wan2.2 Flash 模型（阿里，速度快） ④ 批量队列处理。' },
   { q: '❓ 生成的视频不够清晰？', a: '确保首帧图高清（建议 1080p 以上），选择「增强画质」选项，导出选择 1080p。文字描述中加入 cinematic, 8K, high quality 等关键词。' },
   { q: '❓ 可以商用吗？会侵权吗？', a: 'AI 生成内容的版权归属因平台而异。建议：① 使用开源模型（如 Stable Diffusion、CogVideoX）完全自部署 ② 阅读各平台用户协议 ③ 不要使用真实人物形象或受版权保护的 IP。' },
-  { q: '❓ 有哪些开源项目可以直接用？', a: '推荐 Dramai（浏览器内，纯前端）、LocalMiniDrama（本地桌面端）、AIDrama Studio（自部署全自动）、ComfyUI-Novel-Director（ComfyUI 节点）、OpenDirector（Docker 自部署）、Jellyfish（一站式平台）。均免费开源。' },
+  { q: '❓ 有哪些开源项目可以直接用？', a: '推荐 MoneyPrinterTurbo（一句话生成短视频，带 Web 界面）、ShortGPT（自动化短视频框架）、Open-Sora（开源文生视频模型）、CogVideoX（智谱开源视频）、以及 ComfyUI + AnimateDiff 工作流。均免费开源，可在 GitHub 搜索到。' },
   { q: '❓ 英文提示词写好还是中文？', a: '剧本和分镜用中文。视频生成的动作提示词建议用英文（大部分视频模型对英文理解更好）。推荐工作流：中文剧本 → 英文动作提示词。' },
   { q: '❓ 一部 60 秒的短剧需要多少个分镜？', a: '通常 8-15 个分镜，每个 4-6 秒。关键是要把"镜头语言"写清楚：景别（近景/中景/全景）、运镜方式（推/拉/摇/移）、角色动作。' },
   { q: '❓ 怎么让视频里的角色对口型？', a: '用 Wav2Lip 或 MuseTalk（开源本地），或者使用剪映的「智能对口型」功能。在线工具有 HeyGen、Synthesia（有免费试用）。推荐先配音再对口型。' },

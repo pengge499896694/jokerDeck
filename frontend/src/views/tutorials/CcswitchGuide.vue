@@ -66,7 +66,7 @@
               <p class="body-text">
                 <strong>CC Switch</strong> 是一款跨平台桌面应用，专为使用 AI 编程工具的开发者设计。它帮助你统一管理
                 <strong>Claude Code</strong>、<strong>Claude Desktop</strong>、<strong>Codex</strong>、<strong>Gemini CLI</strong>、
-                <strong>OpenCode</strong>、<strong>OpenClaw</strong> 和 <strong>Hermes</strong> 等受管应用的配置。
+                <strong>OpenCode</strong> 等受管应用的配置。
               </p>
 
               <h4 class="sub-h4">解决什么问题</h4>
@@ -192,8 +192,6 @@
                 <div class="app-card"><span class="app-icon">📝</span><strong>Codex</strong><p>OpenAI 的代码生成工具</p></div>
                 <div class="app-card"><span class="app-icon">✨</span><strong>Gemini CLI</strong><p>Google 的 AI 命令行工具</p></div>
                 <div class="app-card"><span class="app-icon">🔓</span><strong>OpenCode</strong><p>开源 AI 编程终端工具</p></div>
-                <div class="app-card"><span class="app-icon">🦀</span><strong>OpenClaw</strong><p>开源 AI 编程助手（多供应商网关）</p></div>
-                <div class="app-card"><span class="app-icon">⚡</span><strong>Hermes</strong><p>Hermes Agent，支持供应商、MCP、Skills 和 Memory 管理</p></div>
               </div>
 
               <h4 class="sub-h4" style="margin-top: 20px;">支持的平台</h4>
@@ -216,8 +214,9 @@
             <div v-if="sec.id === 'install'">
               <div class="sub-section">
                 <h4>🍎 macOS</h4>
+                <p class="body-text">推荐前往 <a href="https://github.com/farion1231/cc-switch/releases" target="_blank" style="color: var(--accent)">GitHub Releases</a> 下载 .dmg 安装包。macOS 版本已通过 Apple 代码签名和公证，可直接下载安装。</p>
                 <div class="code-block"><code>brew install --cask cc-switch</code></div>
-                <p class="body-text">macOS 版本已通过 Apple 代码签名和公证，可直接下载安装。也可从 <a href="https://github.com/farion1231/cc-switch/releases" target="_blank" style="color: var(--accent)">GitHub Releases</a> 下载 .dmg 安装包。</p>
+                <p class="body-text" style="margin-top: 8px; font-size: 13px; color: var(--text-muted);">CC Switch 主要通过 GitHub Releases 分发；Homebrew cask 名称请以官方 README 为准，或直接从 Releases 下载。</p>
               </div>
               <div class="sub-section">
                 <h4>🪟 Windows</h4>
@@ -229,6 +228,7 @@
               </div>
               <div class="sub-section">
                 <h4>🐧 Linux</h4>
+                <p class="body-text">前往 <a href="https://github.com/farion1231/cc-switch/releases" target="_blank" style="color: var(--accent)">GitHub Releases</a> 下载 .AppImage 文件，在文件所在目录打开终端执行以下命令：</p>
                 <div class="code-block"><code>chmod +x CC-Switch-*.AppImage
 ./CC-Switch-*.AppImage
 
@@ -461,7 +461,7 @@
                 <div class="step-item"><strong>Step 1</strong> — 启动 CC Switch，应用出现在系统托盘中。首次启动会弹出配置向导。</div>
                 <div class="step-item"><strong>Step 2</strong> — 选择目标 CLI 工具（Claude Code / Codex / Gemini 等），点击 <strong>+</strong> 添加供应商，选择预设并填入 API Key。</div>
                 <div class="step-item"><strong>Step 3</strong> — 在供应商卡片上点击「启用」，切换为当前使用的供应商。</div>
-                <div class="step-item"><strong>Step 4</strong> — 打开终端使用 claude、codex 等命令。<strong>切换供应商后需重启终端会话</strong>即可生效（Gemini 可即时生效）。</div>
+                <div class="step-item"><strong>Step 4</strong> — 打开终端使用 claude、codex 等命令。<strong>切换供应商后需重启终端会话</strong>（即完全关闭终端窗口再重新打开，而不是新开一个 tab）即可生效（Gemini 可即时生效）。</div>
                 <div class="step-item"><strong>Step 5（可选）</strong> — 开启代理服务，启用故障转移和用量统计。</div>
               </div>
 
@@ -563,7 +563,7 @@ function toggleSection(id: string) {
 const sections = [
   { id: 'intro', icon: '🔄', title: 'CC Switch 是什么', subtitle: '软件介绍 · 解决的痛点 · 核心价值' },
   { id: 'features', icon: '⚡', title: '核心功能', subtitle: '供应商管理 · 扩展功能 · 代理高可用' },
-  { id: 'apps', icon: '📱', title: '支持的应用与平台', subtitle: '7 大应用 · 3 大平台 · 技术架构' },
+  { id: 'apps', icon: '📱', title: '支持的应用与平台', subtitle: '5 大应用 · 3 大平台 · 技术架构' },
   { id: 'install', icon: '📥', title: '安装方式', subtitle: 'macOS / Windows / Linux' },
   { id: 'providers', icon: '🔌', title: '供应商管理', subtitle: '预设模板 · Claude Desktop · 用量查询' },
   { id: 'proxy', icon: '🛡️', title: '代理与高可用', subtitle: '故障转移 · 熔断器 · API 格式转换' },

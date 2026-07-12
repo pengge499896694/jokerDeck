@@ -15,8 +15,8 @@
 
             <!-- 1. intro -->
             <div v-if="sec.id==='intro'">
-              <p class="body-text"><strong>ChatGPT</strong> 是 OpenAI 推出的 AI 对话助手，也是全球最知名的 AI 产品。2026 年 4 月 23 日，最新旗舰模型 <strong>GPT-5.5</strong> 正式上线，成为 Plus 及以上套餐的默认模型。ChatGPT 已从单纯对话进化为集成了 Agent、Sora 视频、Deep Research、Codex 的完整 AI 平台。</p>
-              <div class="compare-table"><div class="compare-row header"><span>对比</span><span>Claude</span><span>ChatGPT</span></div><div class="compare-row"><span>默认模型</span><span>Claude 4.6 Sonnet</span><span>GPT-5.5</span></div><div class="compare-row"><span>视频生成</span><span>无</span><span>Sora</span></div><div class="compare-row"><span>Agent 模式</span><span>✓</span><span>✓</span></div><div class="compare-row"><span>Deep Research</span><span>✓</span><span>✓（10次/月）</span></div><div class="compare-row"><span>图片生成</span><span>无原生</span><span>Images 2.0</span></div><div class="compare-row"><span>免费版</span><span>有限</span><span>有（含广告）</span></div></div>
+              <p class="body-text"><strong>ChatGPT</strong> 是 OpenAI 推出的 AI 对话助手，也是全球最知名的 AI 产品。2026 年 4 月 23 日，最新旗舰模型 <strong>GPT-5.5</strong> 正式上线，成为 Plus 及以上套餐的默认模型。ChatGPT 已从单纯对话进化为集成了 Agent、Sora 视频、Deep Research、Codex（OpenAI 的 AI 编程工具）的完整 AI 平台。</p>
+              <div class="compare-table"><div class="compare-row header"><span>对比</span><span>Claude</span><span>ChatGPT</span></div><div class="compare-row"><span>默认模型</span><span>Claude 4.6 Sonnet</span><span>GPT-5.5</span></div><div class="compare-row"><span>视频生成</span><span>无</span><span>Sora</span></div><div class="compare-row"><span>Agent 模式</span><span>✓</span><span>✓</span></div><div class="compare-row"><span>Deep Research</span><span>✓</span><span>✓（10次/月）</span></div><div class="compare-row"><span>图片生成</span><span>无原生</span><span>Images 2.0</span></div><div class="compare-row"><span>免费版</span><span>有限</span><span>有（部分地区测试广告）</span></div></div>
               <div class="tip-block" style="margin-top:12px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 <span><strong>核心优势</strong>：GPT-5.5 旗舰模型 · Sora 视频生成 · Agent 自主任务 · Deep Research 深度研究 · Images 2.0 图片生成</span>
@@ -45,13 +45,13 @@
                 <div class="feature-item"><strong>Agent 模式</strong> — 自主完成多步骤任务</div>
                 <div class="feature-item"><strong>Deep Research</strong> — 10 次/月深度研究</div>
                 <div class="feature-item"><strong>Images 2.0 Thinking</strong> — 带推理的图片生成</div>
-                <div class="feature-item"><strong>Custom GPTs</strong> — 创建自定义 GPT</div>
+                <div class="feature-item"><strong>Custom GPTs</strong> — 用户自定义的专用 GPT 助手</div>
                 <div class="feature-item"><strong>Voice Mode</strong> — 高级语音对话</div>
               </div>
 
               <div class="tip-block" style="margin-top:12px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span><strong>推荐</strong>：Plus（$20/月）是 sweet spot，包含 GPT-5.5 + Sora + Agent + Deep Research。Pro $100 适合重度用户（5x 用量）。Pro $200 适合需要 o1 Pro 和 1M 上下文的用户。</span>
+                <span><strong>推荐</strong>：Plus（$20/月）是 sweet spot，包含 GPT-5.5 + Sora + Agent + Deep Research。Pro $100 适合重度用户（5x 用量）。Pro $200 适合需要 GPT-5.5 Pro 和 1M 上下文的用户。</span>
               </div>
             </div>
 
@@ -71,7 +71,7 @@
               <div class="feature-list">
                 <div class="feature-item"><strong>推理思考</strong> — Thinking 模式，先推理再回答</div>
                 <div class="feature-item"><strong>多模态</strong> — 文本、图片、音频、视频统一理解</div>
-                <div class="feature-item"><strong>工具调用</strong> — 原生支持函数调用和 MCP</div>
+                <div class="feature-item"><strong>工具调用</strong> — 原生支持函数调用和 MCP（让 AI 调用外部工具/数据源的开放协议）</div>
                 <div class="feature-item"><strong>长上下文</strong> — Plus 128K，Pro $200 支持 1M token</div>
                 <div class="feature-item"><strong>代码生成</strong> — Codex 集成，端到端编程</div>
               </div>
@@ -131,8 +131,10 @@
                 <div class="step-item"><strong>Step 1</strong> — 访问 <a href="https://chatgpt.com" target="_blank" style="color:var(--accent)">chatgpt.com</a>，注册账号（Google/Apple/邮箱）</div>
                 <div class="step-item"><strong>Step 2</strong> — 免费版直接开始对话（GPT-5.3 Instant，10 条/5 小时）</div>
                 <div class="step-item"><strong>Step 3</strong> — 升级 Plus（$20/月）解锁 GPT-5.5、Sora、Agent</div>
-                <div class="step-item"><strong>Step 4</strong> — 在对话框输入问题，或选择 Agent / Deep Research 模式</div>
+                <div class="step-item"><strong>Step 4</strong> — 在对话框输入问题，或选择 Agent / Deep Research 模式（点击输入框上方/旁边的模式或工具选择器切换）</div>
               </div>
+
+              <div class="error-box" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span><strong>国内访问</strong>：中国大陆无法直接访问 chatgpt.com，需自备合规的网络环境；注册通常需要海外手机号/邮箱，国内手机号无法直接注册。</span></div>
 
               <div class="ui-mockup" style="margin-top:16px;">
                 <div class="mockup-chat">
@@ -168,6 +170,7 @@
                 <div class="preset-row preset-2col"><span>Sora</span><span>视频生成（Plus 720p）</span></div>
                 <div class="preset-row preset-2col"><span>Codex</span><span>AI 编程 Agent</span></div>
               </div>
+              <div class="tip-block" style="margin-top:12px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><strong>怎么切换</strong>：以上模式都在对话框的模式/工具选择器中选择——点击输入框上方或旁边的选择器即可切换。</span></div>
             </div>
 
             <!-- 6. faq -->
@@ -204,8 +207,8 @@ const sections = [
   { id: 'faq', icon: '❓', title: '常见问题', subtitle: '价格 · 模型 · 免费 · 功能' },
 ]
 const faqs = [
-  { q: '❓ ChatGPT 免费版够用吗？', a: '免费版使用 GPT-5.3 Instant，10 条/5 小时。适合轻度使用。美国地区免费版会显示广告。升级 Plus（$20/月）解锁 GPT-5.5、Sora、Agent 等全部功能。' },
-  { q: '❓ Plus 和 Pro $100 怎么选？', a: 'Plus（$20/月）满足 90% 用户：GPT-5.5 + Sora + Agent + Deep Research。Pro $100（5x Plus 用量）适合重度用户。Pro $200 适合需要 o1 Pro 和 1M 上下文的专业用户。' },
+  { q: '❓ ChatGPT 免费版够用吗？', a: '免费版使用 GPT-5.3 Instant，10 条/5 小时。适合轻度使用。美国部分地区正在测试广告。升级 Plus（$20/月）解锁 GPT-5.5、Sora、Agent 等全部功能。' },
+  { q: '❓ Plus 和 Pro $100 怎么选？', a: 'Plus（$20/月）满足 90% 用户：GPT-5.5 + Sora + Agent + Deep Research。Pro $100（5x Plus 用量）适合重度用户。Pro $200 适合需要 GPT-5.5 Pro 和 1M 上下文的专业用户。' },
   { q: '❓ GPT-5.5 和 GPT-4o 有什么区别？', a: 'GPT-4o 已于 2026 年 2 月废弃。GPT-5.5 是 4 月 23 日上线的最新旗舰，推理能力、多模态、代码生成都显著更强。旧教程引用 GPT-4o 的信息已过时。' },
   { q: '❓ Agent 模式是什么？', a: 'Agent 模式让 ChatGPT 自主完成多步骤任务：浏览网页、操作工具、处理文件。描述目标即可，Agent 自主规划并执行。Plus 及以上可用。' },
   { q: '❓ Sora 视频生成怎么用？', a: 'Plus 套餐可生成 720p / 5 秒视频，Pro $100+ 支持 1080p / 25 秒。在 ChatGPT 中选择 Sora 模式，输入描述即可生成视频。' },

@@ -27,11 +27,11 @@
     <section class="tutorial-content">
       <div class="step-header">
         <h2>Docker 部署步骤</h2>
-        <p>按顺序执行以下 8 步，完成完整的容器化部署</p>
+        <p>按顺序执行以下 9 步，完成完整的容器化部署</p>
       </div>
 
       <div class="step-progress-bar">
-        <div class="step-dot" v-for="i in 8" :key="i" :class="{ done: i <= activeStep + 1, current: i === activeStep + 1 }" @click="activeStep = i - 1">
+        <div class="step-dot" v-for="i in 9" :key="i" :class="{ done: i <= activeStep + 1, current: i === activeStep + 1 }" @click="activeStep = i - 1">
           <span>{{ i }}</span>
         </div>
       </div>
@@ -41,63 +41,72 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
           上一步
         </button>
-        <span class="step-indicator">步骤 {{ activeStep + 1 }} / 8</span>
-        <button class="btn-primary btn-sm" :disabled="activeStep >= 7" @click="activeStep++">
+        <span class="step-indicator">步骤 {{ activeStep + 1 }} / 9</span>
+        <button class="btn-primary btn-sm" :disabled="activeStep >= 8" @click="activeStep++">
           下一步
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
         </button>
       </div>
 
       <div class="step-card glass glow-card" v-if="activeStep === 0">
-        <h3><span class="step-num">01</span> 停止旧容器</h3>
+        <h3><span class="step-num">01</span> 安装 Docker</h3>
+        <p>Rocky Linux 默认没有 Docker，第一次使用需要先安装并启动服务：</p>
+        <div class="code-block"><code># 添加 Docker 官方仓库并安装<br>sudo dnf install -y dnf-plugins-core<br>sudo dnf config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo<br>sudo dnf install -y docker-ce docker-ce-cli containerd.io<br># 设置开机自启并立即启动<br>sudo systemctl enable --now docker<br># 验证是否安装成功<br>docker --version</code></div>
+      </div>
+
+      <div class="step-card glass glow-card" v-if="activeStep === 1">
+        <h3><span class="step-num">02</span> 停止旧容器</h3>
         <p>如果系统中有旧版 nginx 容器在运行，先停掉：</p>
         <div class="code-block">
           <code>docker stop nginx-test<br># 或者<br>docker rm -f nginx-test</code>
         </div>
       </div>
 
-      <div class="step-card glass glow-card" v-if="activeStep === 1">
-        <h3><span class="step-num">02</span> 创建统一目录结构</h3>
+      <div class="step-card glass glow-card" v-if="activeStep === 2">
+        <h3><span class="step-num">03</span> 创建统一目录结构</h3>
         <p>在宿主机创建统一的项目目录：</p>
         <div class="code-block">
           <code>mkdir -p ~/docker-project/{nginx,mysql,redis,java}</code>
         </div>
       </div>
 
-      <div class="step-card glass glow-card" v-if="activeStep === 2">
-        <h3><span class="step-num">03</span> 创建 Docker 网络</h3>
+      <div class="step-card glass glow-card" v-if="activeStep === 3">
+        <h3><span class="step-num">04</span> 创建 Docker 网络</h3>
         <p>创建名为 <code>app-net</code> 的桥接网络：</p>
         <div class="code-block"><code>docker network create app-net</code></div>
       </div>
 
-      <div class="step-card glass glow-card" v-if="activeStep === 3">
-        <h3><span class="step-num">04</span> 启动 MySQL 8.0</h3>
-        <div class="code-block"><code>docker run -d --name mysql8 \<br>&nbsp;&nbsp;--network app-net \<br>&nbsp;&nbsp;-e MYSQL_ROOT_PASSWORD=root123 \<br>&nbsp;&nbsp;-v ~/docker-project/mysql:/var/lib/mysql \<br>&nbsp;&nbsp;-p 3306:3306 \<br>&nbsp;&nbsp;mysql:8.0</code></div>
-      </div>
-
       <div class="step-card glass glow-card" v-if="activeStep === 4">
-        <h3><span class="step-num">05</span> 启动 Redis 7</h3>
-        <div class="code-block"><code>docker run -d --name redis7 \<br>&nbsp;&nbsp;--network app-net \<br>&nbsp;&nbsp;-p 6379:6379 \<br>&nbsp;&nbsp;redis:7</code></div>
+        <h3><span class="step-num">05</span> 启动 MySQL 8.0</h3>
+        <div class="code-block"><code>docker run -d --name mysql8 \<br>&nbsp;&nbsp;--network app-net \<br>&nbsp;&nbsp;-e MYSQL_ROOT_PASSWORD=root123 \<br>&nbsp;&nbsp;-v ~/docker-project/mysql:/var/lib/mysql \<br>&nbsp;&nbsp;-p 3306:3306 \<br>&nbsp;&nbsp;mysql:8.0</code></div>
+        <p>参数说明：<code>-d</code> 后台运行、<code>--name</code> 容器名、<code>--network</code> 指定网络、<code>-e</code> 环境变量、<code>-v</code> 主机目录:容器目录、<code>-p</code> 主机端口:容器端口、<code>-w</code> 工作目录。</p>
       </div>
 
       <div class="step-card glass glow-card" v-if="activeStep === 5">
-        <h3><span class="step-num">06</span> 启动 Nginx</h3>
-        <div class="code-block"><code>docker run -d --name nginx-web \<br>&nbsp;&nbsp;--network app-net \<br>&nbsp;&nbsp;-p 80:80 \<br>&nbsp;&nbsp;-p 9091:9091 \<br>&nbsp;&nbsp;-v ~/docker-project/nginx:/usr/share/nginx/html \<br>&nbsp;&nbsp;nginx:alpine</code></div>
+        <h3><span class="step-num">06</span> 启动 Redis 7</h3>
+        <div class="code-block"><code>docker run -d --name redis7 \<br>&nbsp;&nbsp;--network app-net \<br>&nbsp;&nbsp;-p 6379:6379 \<br>&nbsp;&nbsp;redis:7</code></div>
       </div>
 
       <div class="step-card glass glow-card" v-if="activeStep === 6">
-        <h3><span class="step-num">07</span> 启动 Java (JDK 17)</h3>
-        <p>使用 JDK 17 镜像运行 Java 应用：</p>
-        <div class="code-block"><code>docker run -d --name java-app \<br>&nbsp;&nbsp;--network app-net \<br>&nbsp;&nbsp;-v ~/docker-project/java:/app \<br>&nbsp;&nbsp;-w /app \<br>&nbsp;&nbsp;openjdk:17-slim \<br>&nbsp;&nbsp;java -jar myapp.jar</code></div>
+        <h3><span class="step-num">07</span> 启动 Nginx</h3>
+        <div class="code-block"><code>docker run -d --name nginx-web \<br>&nbsp;&nbsp;--network app-net \<br>&nbsp;&nbsp;-p 80:80 \<br>&nbsp;&nbsp;-v ~/docker-project/nginx:/usr/share/nginx/html \<br>&nbsp;&nbsp;nginx:alpine</code></div>
       </div>
 
       <div class="step-card glass glow-card" v-if="activeStep === 7">
-        <h3><span class="step-num">08</span> 验证连通性</h3>
-        <p>进入 Java 容器，测试连接 MySQL 和 Redis：</p>
-        <div class="code-block"><code>docker exec -it java-app bash<br># 在容器内测试连接<br>ping mysql8<br>telnet mysql8 3306<br>telnet redis7 6379</code></div>
-        <div class="terminal-preview" style="margin-top:12px"><div class="tp-header">终端 - Docker 容器状态</div><div class="tp-body"><div class="tp-line"><span class="tp-prompt">$</span> docker ps</div><div class="tp-line dim">CONTAINER ID   IMAGE          STATUS         PORTS                  NAMES</div><div class="tp-line dim">a1b2c3d4e5f6   mysql:8.0      Up 2 minutes   3306/tcp               mysql8</div><div class="tp-line dim">b2c3d4e5f6a7   redis:7        Up 2 minutes   6379/tcp               redis7</div><div class="tp-line dim">c3d4e5f6a7b8   nginx:alpine   Up 1 minute    0.0.0.0:80->80/tcp    nginx-web</div><div class="tp-line dim">d4e5f6a7b8c9   openjdk:17     Up 30 seconds                         java-app</div><div class="tp-line answer">✓ 4 个容器全部运行中</div></div></div>
+        <h3><span class="step-num">08</span> 启动 Java (JDK 17)</h3>
+        <p>使用 JDK 17 镜像运行 Java 应用：</p>
+        <div class="code-block"><code>docker run -d --name java-app \<br>&nbsp;&nbsp;--network app-net \<br>&nbsp;&nbsp;-v ~/docker-project/java:/app \<br>&nbsp;&nbsp;-w /app \<br>&nbsp;&nbsp;eclipse-temurin:17-jdk \<br>&nbsp;&nbsp;java -jar myapp.jar</code></div>
+        <p>注意：<code>myapp.jar</code> 只是占位示例，需替换成你自己的 jar 包并放进 <code>~/docker-project/java</code> 目录。若该目录下没有 jar，容器会启动后立即退出、用 <code>docker ps</code> 就看不到它——这是正常现象，放入真实 jar 后才会持续运行。</p>
+      </div>
+
+      <div class="step-card glass glow-card" v-if="activeStep === 8">
+        <h3><span class="step-num">09</span> 验证连通性</h3>
+        <p>用各服务自带的客户端验证 MySQL 和 Redis 是否正常（无需进入 Java 容器）：</p>
+        <div class="code-block"><code># 测试 MySQL：连上 mysql8 容器执行一条查询<br>docker exec -it mysql8 mysql -uroot -proot123 -e "SELECT 1;"<br># 测试 Redis：redis-cli ping 应返回 PONG<br>docker exec -it redis7 redis-cli ping</code></div>
+        <p>提示：Java 用的 slim / alpine 基础镜像默认不含 <code>ping</code>、<code>telnet</code>（甚至没有 <code>bash</code>），直接 <code>docker exec</code> 进去执行会报 command not found；用上面各容器自带的客户端来验证更可靠。如需在容器内测端口，可先 <code>apt-get update &amp;&amp; apt-get install -y iputils-ping telnet</code> 或改用 <code>nc</code>。</p>
+        <div class="terminal-preview" style="margin-top:12px"><div class="tp-header">终端 - Docker 容器状态</div><div class="tp-body"><div class="tp-line"><span class="tp-prompt">$</span> docker ps</div><div class="tp-line dim">CONTAINER ID   IMAGE          STATUS         PORTS                  NAMES</div><div class="tp-line dim">a1b2c3d4e5f6   mysql:8.0      Up 2 minutes   3306/tcp               mysql8</div><div class="tp-line dim">b2c3d4e5f6a7   redis:7        Up 2 minutes   6379/tcp               redis7</div><div class="tp-line dim">c3d4e5f6a7b8   nginx:alpine   Up 1 minute    0.0.0.0:80->80/tcp    nginx-web</div><div class="tp-line dim">d4e5f6a7b8c9   eclipse-temurin:17-jdk   Up 30 seconds          java-app</div><div class="tp-line answer">✓ mysql8 / redis7 / nginx-web 正常运行；java-app 需放入你自己的 jar 才会保持 Up</div></div></div>
         <div class="error-box" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span><strong>常见问题</strong>：如果容器启动后立即退出，检查日志 <code>docker logs 容器名</code>。端口被占用时修改 <code>-p</code> 参数的宿主端口。</span></div>
-        <div class="solution-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span><strong>解决方案</strong>：使用 <code>docker logs -f 容器名</code> 实时查看日志。端口冲突时用 <code>netstat -ano | findstr :80</code> 查找占用进程。</span></div>
+        <div class="solution-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span><strong>解决方案</strong>：使用 <code>docker logs -f 容器名</code> 实时查看日志。端口冲突时用 <code>ss -tulnp | grep :80</code> 查找占用进程。</span></div>
       </div>
 
       <div class="bonus-card glass">
@@ -107,6 +116,8 @@
         </div>
         <p>编辑 <code>/etc/docker/daemon.json</code>：</p>
         <div class="code-block"><code>{<br>&nbsp;&nbsp;"registry-mirrors": [<br>&nbsp;&nbsp;&nbsp;&nbsp;"https://docker.nju.edu.cn",<br>&nbsp;&nbsp;&nbsp;&nbsp;"https://docker.mirrors.sjtug.sjtu.edu.cn",<br>&nbsp;&nbsp;&nbsp;&nbsp;"https://hub.rat.dev"<br>&nbsp;&nbsp;]<br>}</code></div>
+        <p>改完 <code>daemon.json</code> 后必须重启 Docker 才会生效：<code>sudo systemctl restart docker</code>。</p>
+        <p>注意：部分公共镜像源可能已失效或限流，以实际可用为准；若全部无法拉取，可改用你所在云厂商提供的私有加速地址。</p>
       </div>
     </section>
   </main>

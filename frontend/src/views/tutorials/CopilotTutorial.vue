@@ -39,8 +39,8 @@
               <div class="preset-table">
                 <div class="preset-row preset-2col header"><span>模型</span><span>倍率</span></div>
                 <div class="preset-row preset-2col"><span>GPT-5 mini / GPT-4.1 / GPT-4o（included）</span><span>0x（免费）</span></div>
-                <div class="preset-row preset-2col"><span>Claude Sonnet 4.5 / GPT-5.2</span><span>1x</span></div>
-                <div class="preset-row preset-2col"><span>Claude Opus 4.6</span><span>3x</span></div>
+                <div class="preset-row preset-2col"><span>Claude Sonnet 4.6 / GPT-5.5</span><span>1x</span></div>
+                <div class="preset-row preset-2col"><span>Claude Opus 4.8</span><span>3x</span></div>
                 <div class="preset-row preset-2col"><span>Fast Mode</span><span>30x</span></div>
                 <div class="preset-row preset-2col"><span>Auto Model Selection（Chat）</span><span>0.9x（9折）</span></div>
               </div>
@@ -56,7 +56,7 @@
               <p class="body-text">Copilot 支持 VS Code、JetBrains、Xcode、Eclipse 等主流 IDE，安装过程非常简单：</p>
               <div class="steps-list">
                 <div class="step-item"><strong>Step 1</strong> — 访问 <a href="https://github.com/features/copilot" target="_blank" style="color:var(--accent)">github.com/features/copilot</a>，登录 GitHub 账号</div>
-                <div class="step-item"><strong>Step 2</strong> — 选择套餐（免费版直接可用，无需付费）</div>
+                <div class="step-item"><strong>Step 2</strong> — 选择套餐（免费版直接可用，无需付费）；免费用户在网页选择套餐时选 <strong>Copilot Free</strong> 即可</div>
                 <div class="step-item"><strong>Step 3</strong> — 在 VS Code 中安装 <strong>GitHub Copilot</strong> 和 <strong>GitHub Copilot Chat</strong> 扩展</div>
                 <div class="step-item"><strong>Step 4</strong> — 点击扩展图标登录 GitHub 账号授权</div>
                 <div class="step-item"><strong>Step 5</strong> — 开始写代码，Copilot 会自动补全</div>
@@ -102,12 +102,12 @@
               <div class="feature-list">
                 <div class="feature-item"><strong>行内补全</strong> — 输入时实时推荐单行、多行甚至整个函数</div>
                 <div class="feature-item"><strong>Copilot Edits</strong> — 自然语言描述需求，跨多文件同时修改</div>
-                <div class="feature-item"><strong>终端协助</strong> — 终端按 <kbd>/</kbd> + 空格，用自然语言生成命令</div>
+                <div class="feature-item"><strong>终端协助</strong> — 在终端中通过 Copilot 建议用自然语言描述需求生成命令</div>
               </div>
 
               <h4 class="sub-h4" style="margin-top:14px;">Copilot Chat</h4>
               <div class="feature-list">
-                <div class="feature-item"><strong>对话编程</strong> — 按 <kbd>Ctrl+Shift+I</kbd> 打开聊天，提问编程问题</div>
+                <div class="feature-item"><strong>对话编程</strong> — 按 <kbd>Ctrl+Alt+I</kbd>（Mac 为 <kbd>Ctrl+Cmd+I</kbd>）打开聊天，提问编程问题</div>
                 <div class="feature-item"><strong>@workspace</strong> — 理解整个项目代码库，提供全局建议</div>
                 <div class="feature-item"><strong>自定义指令</strong> — 创建 <code>.github/copilot-instructions.md</code> 设定编码规范</div>
               </div>
@@ -146,16 +146,16 @@
               <div class="preset-table" style="margin-top:12px;">
                 <div class="preset-row preset-3col header"><span>模型</span><span>供应商</span><span>倍率</span></div>
                 <div class="preset-row preset-3col"><span>GPT-5 mini / GPT-4.1</span><span>OpenAI</span><span>0x（included）</span></div>
-                <div class="preset-row preset-3col"><span>GPT-5.2</span><span>OpenAI</span><span>1x</span></div>
-                <div class="preset-row preset-3col"><span>Claude Sonnet 4.5</span><span>Anthropic</span><span>1x</span></div>
-                <div class="preset-row preset-3col"><span>Claude Opus 4.6</span><span>Anthropic</span><span>3x</span></div>
-                <div class="preset-row preset-3col"><span>Gemini 2.5 Pro</span><span>Google</span><span>1x</span></div>
+                <div class="preset-row preset-3col"><span>GPT-5.5</span><span>OpenAI</span><span>1x</span></div>
+                <div class="preset-row preset-3col"><span>Claude Sonnet 4.6</span><span>Anthropic</span><span>1x</span></div>
+                <div class="preset-row preset-3col"><span>Claude Opus 4.8</span><span>Anthropic</span><span>3x</span></div>
+                <div class="preset-row preset-3col"><span>Gemini 3.1 Pro</span><span>Google</span><span>1x</span></div>
                 <div class="preset-row preset-3col"><span>o3</span><span>OpenAI</span><span>1x</span></div>
               </div>
 
               <div class="tip-block" style="margin-top:12px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span><strong>模型选择建议</strong>：日常补全用 included 模型（免费）· 复杂 Agent 用 Claude Sonnet 4.5（1x）· 极致推理用 Claude Opus 4.6（3x）</span>
+                <span><strong>模型选择建议</strong>：日常补全用 included 模型（免费）· 复杂 Agent 用 Claude Sonnet 4.6（1x）· 极致推理用 Claude Opus 4.8（3x）</span>
               </div>
 
               <h4 class="sub-h4" style="margin-top:16px;">支持平台</h4>

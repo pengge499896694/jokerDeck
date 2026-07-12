@@ -180,28 +180,35 @@
             <div v-if="sec.id==='claude-code'">
               <p class="body-text">DeepSeek 原生支持 Claude Code，通过 Anthropic API 格式接入。配置环境变量后即可使用：</p>
 
+              <div class="tip-block" style="margin-top:12px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span><strong>前置条件</strong>：需先安装 Claude Code（如 <code>npm i -g @anthropic-ai/claude-code</code>）。</span>
+              </div>
+
               <h4 class="sub-h4">Windows 用户（PowerShell）</h4>
               <div class="code-block"><code>$env:ANTHROPIC_BASE_URL="https://api.deepseek.com/anthropic"
 $env:ANTHROPIC_AUTH_TOKEN="你的 DeepSeek API Key"
-$env:ANTHROPIC_MODEL="deepseek-v4-pro[1m]"
-$env:ANTHROPIC_DEFAULT_OPUS_MODEL="deepseek-v4-pro[1m]"
-$env:ANTHROPIC_DEFAULT_SONNET_MODEL="deepseek-v4-pro[1m]"
+$env:ANTHROPIC_MODEL="deepseek-v4-pro"
+$env:ANTHROPIC_DEFAULT_OPUS_MODEL="deepseek-v4-pro"
+$env:ANTHROPIC_DEFAULT_SONNET_MODEL="deepseek-v4-pro"
 $env:ANTHROPIC_DEFAULT_HAIKU_MODEL="deepseek-v4-flash"
 $env:CLAUDE_CODE_SUBAGENT_MODEL="deepseek-v4-flash"
-$env:CLAUDE_CODE_EFFORT_LEVEL="max"</code></div>
+$env:CLAUDE_CODE_EFFORT_LEVEL="max"  # 具体环境变量名以 Claude Code 官方文档为准</code></div>
+
+              <p class="body-text" style="font-size:13px;color:var(--text-muted);margin-top:8px;">上述 <code>$env:</code> 仅对当前终端会话有效，关闭终端即失效；永久生效需用 <code>setx</code> 或写入 PowerShell 配置文件（<code>$PROFILE</code>）。</p>
 
               <h4 class="sub-h4" style="margin-top:12px;">Linux / Mac 用户</h4>
               <div class="code-block"><code>export ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic
 export ANTHROPIC_AUTH_TOKEN=你的 DeepSeek API Key
-export ANTHROPIC_MODEL=deepseek-v4-pro[1m]
-export ANTHROPIC_DEFAULT_OPUS_MODEL=deepseek-v4-pro[1m]
-export ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek-v4-pro[1m]
+export ANTHROPIC_MODEL=deepseek-v4-pro
+export ANTHROPIC_DEFAULT_OPUS_MODEL=deepseek-v4-pro
+export ANTHROPIC_DEFAULT_SONNET_MODEL=deepseek-v4-pro
 export ANTHROPIC_DEFAULT_HAIKU_MODEL=deepseek-v4-flash
 export CLAUDE_CODE_SUBAGENT_MODEL=deepseek-v4-flash
 export CLAUDE_CODE_EFFORT_LEVEL=max</code></div>
 
               <h4 class="sub-h4" style="margin-top:12px;">启动 Claude Code</h4>
-              <div class="terminal-preview"><div class="tp-header">终端 - Claude Code + DeepSeek</div><div class="tp-body"><div class="tp-line"><span class="tp-prompt">$</span> cd /path/to/my-project</div><div class="tp-line"><span class="tp-prompt">$</span> claude</div><div class="tp-line dim">✓ Connected to DeepSeek API</div><div class="tp-line dim">Model: deepseek-v4-pro[1m]</div><div class="tp-line dim">Thinking: enabled (max effort)</div><div class="tp-line answer">✓ Claude Code 已就绪 — 输入你的需求</div></div></div>
+              <div class="terminal-preview"><div class="tp-header">终端 - Claude Code + DeepSeek</div><div class="tp-body"><div class="tp-line"><span class="tp-prompt">$</span> cd /path/to/my-project</div><div class="tp-line"><span class="tp-prompt">$</span> claude</div><div class="tp-line dim">✓ Connected to DeepSeek API</div><div class="tp-line dim">Model: deepseek-v4-pro</div><div class="tp-line dim">Thinking: enabled (max effort)</div><div class="tp-line answer">✓ Claude Code 已就绪 — 输入你的需求</div></div></div>
 
               <div class="ui-mockup" style="margin-top:16px;">
                 <div class="mockup-ide">
@@ -239,7 +246,7 @@ export CLAUDE_CODE_EFFORT_LEVEL=max</code></div>
               <h4 class="sub-h4">Copilot Chat（VS Code 扩展）</h4>
               <div class="steps-list">
                 <div class="step-item"><strong>Step 1</strong> — 安装 VS Code 1.116+ 和 GitHub Copilot 订阅（免费版即可）</div>
-                <div class="step-item"><strong>Step 2</strong> — 安装 <a href="https://github.com/Vizards/deepseek-v4-for-copilot" target="_blank" style="color:var(--accent)">DeepSeek V4 for Copilot Chat</a> 扩展</div>
+                <div class="step-item"><strong>Step 2</strong> — 在 VS Code 扩展市场搜索并安装 <strong>DeepSeek V4 for Copilot Chat</strong> 扩展<span style="color:var(--text-muted)">（以实际可用的仓库/市场为准）</span></div>
                 <div class="step-item"><strong>Step 3</strong> — 按 <kbd>Ctrl+Shift+P</kbd>，运行 <code>DeepSeek: Set API Key</code>，粘贴你的 DeepSeek API Key</div>
                 <div class="step-item"><strong>Step 4</strong> — 打开 Copilot Chat（<kbd>Ctrl+Shift+I</kbd>），点击右上角模型选择器，选择 <strong>DeepSeek V4 Pro</strong> 或 <strong>Flash</strong></div>
               </div>
@@ -272,13 +279,13 @@ export CLAUDE_CODE_EFFORT_LEVEL=max</code></div>
               <div class="code-block"><code># Windows (PowerShell)
 $env:COPILOT_PROVIDER_TYPE="anthropic"
 $env:COPILOT_PROVIDER_BASE_URL="https://api.deepseek.com/anthropic"
-$env:COPILOT_PROVIDER_API_KEY="sk-your-deepseek-api-key"
+$env:COPILOT_PROVIDER_API_KEY="sk-your-deepseek-api-key"  # 替换成你自己的 Key
 $env:COPILOT_MODEL="deepseek-v4-pro"
 
 # Linux / Mac
 export COPILOT_PROVIDER_TYPE=anthropic
 export COPILOT_PROVIDER_BASE_URL=https://api.deepseek.com/anthropic
-export COPILOT_PROVIDER_API_KEY=sk-your-deepseek-api-key
+export COPILOT_PROVIDER_API_KEY=sk-your-deepseek-api-key  # 替换成你自己的 Key
 export COPILOT_MODEL=deepseek-v4-pro</code></div>
 
               <div class="terminal-preview" style="margin-top:12px;"><div class="tp-header">终端 - Copilot CLI + DeepSeek</div><div class="tp-body"><div class="tp-line"><span class="tp-prompt">$</span> npm install -g @github/copilot</div><div class="tp-line answer">✓ installed</div><div class="tp-line" style="margin-top:8px"><span class="tp-prompt">$</span> copilot</div><div class="tp-line dim">→ DeepSeek V4 Pro ready</div><div class="tp-line dim">Full agent mode · tool calling · MCP</div></div></div>

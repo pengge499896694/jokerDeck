@@ -35,9 +35,10 @@
               <div class="solution-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span><strong>解决方案</strong>：使用高清正面照片，避免侧脸/遮挡。台词分段生成，每段不超过 30 秒。先录音再驱动，口型更自然。</span></div>
               <div class="highlight-box glass-success" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span><strong>优点</strong>：完全免费、操作简单、中文效果行业最佳、自带剪辑功能，一部手机/电脑就能做数字人视频。</span></div></div>
               <div class="sub-section"><h4>🎭 方案二：照片驱动数字人（免费额度）</h4>
-              <div class="steps-list"><div class="step-item"><strong>Step 1</strong> — 准备一张正面照片（或 AI 生成的角色图）</div><div class="step-item"><strong>Step 2</strong> — 在即梦/即创等平台选择「照片驱动」或「数字人」功能</div><div class="step-item"><strong>Step 3</strong> — 上传照片，输入台词文字或上传录音</div><div class="step-item"><strong>Step 4</strong> — AI 自动让照片开口说话，生成数字人视频</div></div></div>
+              <p class="body-text" style="margin-bottom:8px">「即梦」是字节的 AI 创作平台，「即创」是字节面向营销/电商的一站式内容创作平台（内置数字人口播模板），两者都能做照片驱动数字人。</p>
+              <div class="steps-list"><div class="step-item"><strong>Step 1</strong> — 准备一张正面照片（或 AI 生成的角色图），建议 1080p 以上、五官清晰</div><div class="step-item"><strong>Step 2</strong> — 打开即梦（jimeng.jianying.com）或即创，在「数字人 / 对口型」类功能中选择「照片驱动」</div><div class="step-item"><strong>Step 3</strong> — 上传照片，输入台词文字或上传录音（单条通常有时长限制，约 30 秒～1 分钟，免费额度每日有限，具体以平台为准）</div><div class="step-item"><strong>Step 4</strong> — AI 自动让照片开口说话，预览满意后导出数字人视频</div></div></div>
               <div class="sub-section"><h4>💻 方案三：开源本地方案（免费，需显卡）</h4>
-              <div class="tool-compare"><div class="tool-item"><strong>MuseTalk</strong><span>开源，高精度口型同步，支持实时，需 6GB+ 显存</span></div><div class="tool-item"><strong>Wav2Lip</strong><span>开源经典方案，配合 ComfyUI-Novel-Director 使用</span></div><div class="tool-item"><strong>Magnetic One-Click</strong><span>开源一键数字人，输入文字+照片生成视频</span></div></div></div>
+              <div class="tool-compare"><div class="tool-item"><strong>MuseTalk</strong><span>开源，高精度口型同步，支持实时，需 6GB+ 显存</span></div><div class="tool-item"><strong>Wav2Lip</strong><span>开源经典口型同步方案，可单独使用或接入 ComfyUI 工作流</span></div><div class="tool-item"><strong>SadTalker</strong><span>开源，输入一张照片 + 一段音频即可生成口播视频，社区活跃</span></div><div class="tool-item"><strong>EchoMimic (阿里开源)</strong><span>音频驱动照片生成会说话的人像，口型与表情自然</span></div></div></div>
             </div>
             <div v-if="sec.id==='tips'">
               <div class="tip-list">
@@ -45,7 +46,7 @@
                 <div class="tip-item"><span class="tip-num">2</span><div><strong>AI 生成角色</strong> — 用即梦/Stable Diffusion 生成数字人形象，再用照片驱动，完全虚拟不出镜</div></div>
                 <div class="tip-item"><span class="tip-num">3</span><div><strong>背景替换</strong> — 数字人生成后，在剪映中一键替换背景，绿幕/图片/视频都可以</div></div>
                 <div class="tip-item"><span class="tip-num">4</span><div><strong>多角色对话</strong> — 生成多个数字人视频片段，剪辑成对话效果，适合剧情和访谈类内容</div></div>
-                <div class="tip-item"><span class="tip-num">5</span><div><strong>直播数字人</strong> — 使用即梦/剪映的直播数字人功能，输入文字实时驱动，价格较高（¥99+/月）</div></div>
+                <div class="tip-item"><span class="tip-num">5</span><div><strong>直播数字人</strong> — 使用即梦/剪映的直播数字人功能，输入文字实时驱动，此类功能通常需付费，价格因平台和套餐而异（以官方为准）</div></div>
                 <div class="tip-item"><span class="tip-num">6</span><div><strong>口型同步优化</strong> — 先录音再驱动，比直接文字驱动口型更自然。录音质量越好，效果越佳</div></div>
               </div>
             </div>
@@ -82,7 +83,7 @@ const sections = [
 const faqs = [
   { q: '❓ 做数字人视频要钱吗？', a: '剪映数字人完全免费。即梦/即创有免费额度。HeyGen/D-ID 提供试用。开源方案（MuseTalk）完全免费但需要显卡。新手强烈推荐剪映数字人。' },
   { q: '❓ 数字人能商用吗？', a: '剪映生成的数字人可商用。使用 AI 生成的非真人形象没有肖像权问题。如果使用真实人物照片需获得授权。各平台商用政策不同，建议阅读用户协议。' },
-  { q: '❓ 数字人逼真吗？', a: '2026 年的数字人技术已经非常成熟，高质量数字人几乎可以乱真。剪映和 HeyGen 的质量最高，开源方案次之。关键是输入照片质量和台词录音。' },
+  { q: '❓ 数字人逼真吗？', a: '2026 年的数字人技术已相当成熟，正面口播场景已经很自然；但免费/照片驱动方案在复杂动作、大幅侧脸或长时间说话时仍可能露出 AI 感。HeyGen、剪映质量较高，开源方案次之。关键是输入照片质量和台词录音。' },
   { q: '❓ 需要什么设备？', a: '剪映和在线工具只需要一台普通电脑或手机。开源本地方案需要 NVIDIA 6GB+ 显存显卡。推荐先试在线工具，效果够用就不必折腾本地。' },
   { q: '❓ 数字人能直播吗？', a: '可以。即梦/剪映提供直播数字人功能（付费），输入文字实时驱动数字人说话。也有一些开源方案可以实现简单的直播数字人。' },
 ]

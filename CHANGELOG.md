@@ -1,5 +1,41 @@
 # 更新日志
 
+## [1.8.0] - 2026-07-12
+
+### 修复（教程内容准确性专项）
+基于教程审核报告（`problem.md`），对 22 个教程页面做事实性、内部一致性与小白友好度修复。构建验证通过（`vue-tsc --noEmit` + `vite build`）。
+
+**事实错误 / 张冠李戴**
+- AI 短剧：「即梦 Wan2.2」纠正为「通义万相 Wan2.2」（Wan 系阿里模型，非字节即梦）
+- AI 搜索：纳米 AI 域名 `nami.com` → `n.cn`
+- AI 指南（AIGuideView）：删除「Claude 不支持多模态」的错误表述（Claude 支持图像输入），更新过时模型版本（GPT-4 / Claude 3 / GLM-4）与局限描述（OpenAI 上下文、Grok 多模态）
+- OpenCode：组织名 `anomalyco` → `sst`；虚构的 `opencode plan/build` 子命令改为 TUI 内 Tab 切换；配置文件 `config.json` → `opencode.json`
+- Docker：废弃镜像 `openjdk:17-slim` → `eclipse-temurin:17-jdk`；Windows 的 `netstat` 改为 Linux 的 `ss`；telnet/ping 在 slim 镜像不可用的说明；`myapp.jar` 占位说明
+- Codex：过时的 `--approval suggest/auto-edit` 改为 `--ask-for-approval` + `--sandbox`；统一模型名 `gpt-5-codex`
+- 全站 `npm bin -g` → `npm config get prefix`（npm v9+ 已移除该命令）
+- VibeCoding：修正 Software 2.0/3.0 定义（2.0=神经网络权重，3.0=自然语言/提示词编程）
+
+**移除虚构工具名（替换为真实开源项目）**
+- 清除无法核实的 ComfyUI-Novel-Director、Magnetic One-Click、Dramai / LocalMiniDrama / AIDrama Studio / Jellyfish / OpenDirector
+- 替换为 MoneyPrinterTurbo、ShortGPT、Open-Sora、SadTalker、EchoMimic、AnimateDiff-Evolved 等真实项目；Nano Banana 注明为 Google Gemini 图像功能
+
+**内部矛盾 / 一致性**
+- 可灵：统一生成耗时（原 18 秒 vs 8–10 分钟矛盾）与免费额度口径（灵感值/次/段），删除残留的「V1.5 模型」，替换杜撰的 3DVAE / HEX / 时序锁定等伪术语，补国内站入口
+- ChatGPT：`o1 Pro` → `GPT-5.5 Pro`（与全篇 5.5 时代一致）
+- 全站模型版本统一：Claude Opus 4.8 / Sonnet 4.6、GPT-5.5、Gemini 3.1 Pro（Copilot 页原 4.6/4.5/5.2 已改齐）
+- Dify：访问端口 3000/8001 更正为 80（`http://localhost`）
+- Copilot：快捷键 `Ctrl+Shift+I` → `Ctrl+Alt+I`
+
+**小白友好度补充**
+- Docker 补「安装 Docker」步骤与参数说明；Dify 补「配置模型 API Key」必做步骤与 Docker 前置；ComfyUI 补 PyTorch/CUDA + 虚拟环境步骤与模型下载渠道
+- ChatGPT / Suno / 可灵补国内访问条件；ClaudeSetup 补 Windows 环境变量写法（set/setx/$env:）；DeepSeek 补「先装 Claude Code」前置与占位符提示
+
+> 涉及 22 个教程页：AIGuideView、AiSearch、AiShortDrama、Ccswitch、ChatGPT、ClaudeSetup、CodexPlusPlus、Codex、Comfyui、Copilot、Cursor、DeepSeek、Dify、DigitalHuman、Docker、Keling、Midjourney、Ollama、OpenCode、Suno、VibeCoding、WpsAi
+>
+> 说明：站点为刻意设定的 2026-07 虚构时间线，可灵 3.0 / GPT-5.5 / deepseek-v4 / Images 2.0 等内部自洽的未来版本予以保留，仅修内部矛盾与明确错误。
+
+---
+
 ## [1.7.0] - 2026-06-16
 
 ### 新增

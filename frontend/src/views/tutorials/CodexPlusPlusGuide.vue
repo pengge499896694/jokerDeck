@@ -79,7 +79,7 @@
             <div v-if="sec.id === 'features'">
               <div class="sub-section">
                 <h4>🔌 插件入口解锁</h4>
-                <p>即使在 API Key 模式下也能安装和使用 Codex 插件（官方版本仅在 Plus 订阅下可用），让你的编辑器功能更强大。</p>
+                <p>即使在 API Key 模式下也能安装和使用 Codex 插件（官方版本仅在 Plus 订阅下可用，截至 2026 年，以 OpenAI 官方策略为准），让你的编辑器功能更强大。</p>
               </div>
               <div class="sub-section">
                 <h4>💬 会话删除 &amp; Markdown 导出</h4>
@@ -98,15 +98,31 @@
             <!-- 安装方式 -->
             <div v-if="sec.id === 'install'">
               <div class="sub-section">
-                <h4>🪟 Windows</h4>
-                <div class="code-block"><code># 下载安装包
+                <h4>📥 推荐方式：从 Releases 页面下载（小白首选）</h4>
+                <div class="steps-list">
+                  <div class="step-item"><strong>Step 1</strong> — 打开项目 <a href="https://github.com/BigPizzaV3/CodexPlusPlus/releases" target="_blank" style="color: var(--accent)">Releases 页面</a></div>
+                  <div class="step-item"><strong>Step 2</strong> — 下载对应系统的文件（Windows 选 .msi，macOS 选 .dmg）</div>
+                  <div class="step-item"><strong>Step 3</strong> — 双击下载的文件，按提示完成安装，然后启动 Codex++ Launcher（macOS 首次启动需在 系统设置 → 隐私与安全性 中允许）</div>
+                </div>
+              </div>
+              <div class="highlight-box glass-warning" style="margin: 12px 0;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <span>以项目 Releases 页面的实际文件名为准，直链可能因版本变化而失效。下方命令中的 <strong>latest/download</strong> 直链文件名如与实际不符会导致 404，请以页面显示为准。</span>
+              </div>
+              <div class="sub-section">
+                <h4>🪟 Windows（可选：命令行下载）</h4>
+                <div class="code-block"><code># 下载安装包（文件名以 Releases 页面为准）
 curl -LO https://github.com/BigPizzaV3/CodexPlusPlus/releases/latest/download/CodexPlusPlus.msi
 # 双击安装，按提示完成
 # 启动 Codex++ Launcher</code></div>
               </div>
               <div class="sub-section">
-                <h4>🍎 macOS</h4>
-                <div class="code-block"><code># 下载 .dmg
+                <h4>🍎 macOS（可选：命令行下载）</h4>
+                <div class="code-block"><code># 下载 .dmg（文件名以 Releases 页面为准）
 curl -LO https://github.com/BigPizzaV3/CodexPlusPlus/releases/latest/download/CodexPlusPlus.dmg
 # 挂载并安装
 open CodexPlusPlus.dmg
@@ -118,7 +134,7 @@ open CodexPlusPlus.dmg
             <div v-if="sec.id === 'usage'">
               <div class="steps-list">
                 <div class="step-item"><strong>Step 1</strong> — 启动 Codex++ Launcher（不是直接启动 Codex 桌面版），Launcher 会先检测你的 Codex 安装状态</div>
-                <div class="step-item"><strong>Step 2</strong> — 配置 API 提供商，选择 OpenAI 官方、Azure OpenAI 或国内中转服务，填入 Base URL 和 API Key</div>
+                <div class="step-item"><strong>Step 2</strong> — 配置 API 提供商，选择 OpenAI 官方、Azure OpenAI 或国内中转服务，填入 Base URL 和 API Key。Base URL 和 API Key 来自你的 API 供应商 / 中转服务（在其后台获取），格式类似 https://... 和 sk-...</div>
                 <div class="step-item"><strong>Step 3</strong> — 点击「启动 Codex」，Codex++ 会用你的配置自动启动 Codex 桌面版，你将看到插件市场、会话管理、供应商切换等额外功能</div>
               </div>
               <p class="body-text" style="margin-top: 8px;">GitHub 仓库：<a href="https://github.com/BigPizzaV3/CodexPlusPlus" target="_blank" style="color: var(--accent)">BigPizzaV3/CodexPlusPlus</a></p>
@@ -180,7 +196,7 @@ const sections = [
 
 const faqs = [
   { q: '❓ Codex++ 需要先安装 Codex 桌面版吗？', a: '建议先安装官方 Codex 桌面版，Codex++ Launcher 会检测并关联你的安装。如果你没有 Codex，Launcher 也会引导你下载。' },
-  { q: '❓ 使用 Codex++ 会被封号吗？', a: 'Codex++ 是外部启动器，不修改 Codex 核心文件，仅在运行时注入增强功能。但建议你了解 OpenAI 使用条款，自行判断风险。' },
+  { q: '❓ 使用 Codex++ 会被封号吗？', a: 'Codex++ 是外部启动器，不修改 Codex 核心文件，仅在运行时注入增强功能。但需要提醒：使用第三方 / 非官方客户端本身存在账号风险，可能违反 OpenAI 使用条款，重要账号请谨慎使用，建议先用小号或测试账号评估后再决定。' },
   { q: '❓ 是否支持 Linux？', a: '目前 Codex++ 主要支持 Windows 和 macOS。Linux 版本正在开发中。' },
   { q: '❓ 插件市场有哪些插件？', a: '包括代码审查、格式校验、Markdown 美化、AI 翻译、版本号自动生成等社区插件，持续更新中。' },
 ]

@@ -57,7 +57,7 @@
                 <div class="mockup-content" style="background:#0d1117;padding:16px;min-height:200px;font-family:'Cascadia Code',monospace;font-size:13px;line-height:1.8">
                   <div style="color:#58a6ff">$ codex</div>
                   <div style="color:#8b949e;margin-top:8px">Welcome to Codex CLI v1.0.7</div>
-                  <div style="color:#8b949e">Model: gpt-5.4 · Approval: suggest</div>
+                  <div style="color:#8b949e">Model: gpt-5-codex · Approval: on-request</div>
                   <div style="color:#8b949e;margin-top:8px">? Describe what you want to do:</div>
                   <div style="color:#cdd6f4;margin-top:4px">▸ 重构 src/api/users.ts，提取公共类型</div>
                   <div style="color:#8b949e;margin-top:8px">⚡ Analyzing project structure...</div>
@@ -140,7 +140,7 @@ const sections = [
       { title: 'Codex CLI 简介', content: 'Codex CLI 是 OpenAI 官方推出的终端 AI 编程代理，能在你的项目目录中读取代码、修改文件、执行命令。它基于 Rust 实现，性能出色，支持多种 AI 模型。', tip: 'Codex CLI 开源免费，GitHub 仓库：github.com/openai/codex' },
       { title: '与其他工具的区别', content: '聊天式 AI（如 ChatGPT）需要手动复制粘贴代码。IDE 插件（如 Copilot）只关注当前文件。Codex CLI 作为代理能自动扫描项目、理解架构、执行命令、修改文件，是真正的"项目级"AI 助手。' },
       { title: '应用场景', content: '代码审查、遗留系统文档化、批量重构、测试覆盖率提升、API 集成代码生成、数据库迁移脚本编写。适用于前端、后端、DevOps 等多种角色。' },
-      { title: 'Codex 的工作方式', content: '通过终端交互，用自然语言描述需求，Codex 自动规划执行步骤、读取相关文件、生成变更、执行验证命令。支持多种审批模式（suggest/auto-edit/full-auto），用户始终掌控执行权。' },
+      { title: 'Codex 的工作方式', content: '通过终端交互，用自然语言描述需求，Codex 自动规划执行步骤、读取相关文件、生成变更、执行验证命令。可用 --ask-for-approval（untrusted/on-failure/on-request/never）配合 --sandbox（read-only/workspace-write/danger-full-access）控制审批与沙箱权限，用户始终掌控执行权。' },
     ]
   },
   {
@@ -157,18 +157,19 @@ const sections = [
   {
     id: 'm2', icon: '📥', title: '环境搭建与配置', subtitle: '快速安装 Codex 并完成配置',
     lessons: [
+      { title: '前置准备（新手必看）', content: '零基础按顺序准备好环境即可：先安装 Node.js/npm，然后 npm i -g @openai/codex（或用官方脚本安装）；API Key 从 platform.openai.com 获取，并设置 OPENAI_API_KEY 环境变量。', tip: '不想用 API Key 也可在首次运行 codex 时用 ChatGPT 账号登录。' },
       { title: '系统要求', content: '支持 macOS 12+、Linux（Ubuntu 20.04+/Debian 10+）、Windows 11（推荐 WSL2）。需要 Node.js 20+ 和至少 4GB 可用内存。', tip: 'Node.js 推荐使用 nvm 管理版本：nvm install 20 && nvm use 20' },
-      { title: '安装 Codex CLI', content: '使用 npm 全局安装：npm install -g @openai/codex。安装后验证：codex --version。macOS 也可用 Homebrew：brew install --cask codex', code: 'npm install -g @openai/codex\ncodex --version' },
+      { title: '安装 Codex CLI', content: '使用 npm 全局安装：npm install -g @openai/codex。安装后验证：codex --version。macOS 也可用 Homebrew：brew install codex（Homebrew 名称以官方为准，也可用 npm 安装）', code: 'npm install -g @openai/codex\ncodex --version' },
       { title: '登录方式', content: 'Codex CLI 支持两种登录方式：1) ChatGPT 账号登录（直接使用 ChatGPT 订阅权益）2) OpenAI API Key 登录（按量计费）。首次运行 codex 会自动进入登录流程。', code: '# 方式一：ChatGPT 登录（推荐）\ncodex\n\n# 方式二：API Key 登录\nexport OPENAI_API_KEY="sk-..."\ncodex' },
-      { title: '配置文件', content: '用户级配置位于 ~/.codex/config.toml，项目级配置放在 .codex/config.toml（优先级更高）。支持自定义 model_provider 和 base_url，可接入第三方 API 网关。', code: '# ~/.codex/config.toml\nmodel = "gpt-5.4"\nmodel_provider = "openai"\n\n# 自定义 provider 示例\n[model_providers.custom]\nname = "Custom API"\nbase_url = "https://your-endpoint/v1"\nenv_key = "CUSTOM_API_KEY"' },
+      { title: '配置文件', content: '用户级配置位于 ~/.codex/config.toml，项目级配置放在 .codex/config.toml（优先级更高）。支持自定义 model_provider 和 base_url，可接入第三方 API 网关。', code: '# ~/.codex/config.toml\nmodel = "gpt-5-codex"\nmodel_provider = "openai"\n\n# 自定义 provider 示例\n[model_providers.custom]\nname = "Custom API"\nbase_url = "https://your-endpoint/v1"\nenv_key = "CUSTOM_API_KEY"' },
     ]
   },
   {
     id: 'm3', icon: '💬', title: '提示词工程', subtitle: '掌握与 Codex 高效沟通的核心技巧',
     lessons: [
       { title: '提示词基本结构', content: '一个好的提示词包含四个要素：角色（你是谁）、目标（想要什么）、约束（边界条件）、验收标准（怎样算完成）。例如："你是一个资深 TypeScript 开发者。重构这个函数使其支持泛型。不要改变对外接口。确保通过现有测试。"', tip: '提示词越具体，Codex 的产出质量越高。"把这段代码改好"远不如"提取成独立函数，加 JSDoc，处理边界 case"。' },
-      { title: '基本使用方式', content: '直接在命令行传入提示词，或用 codex 进入交互模式。Codex 会自动读取当前目录的代码作为上下文。', code: '# 一次性任务\ncodex "解释这个项目的架构"\n\n# 进入交互模式\ncodex\n\n# 指定审批模式\ncodex --approval suggest "重构这个模块"' },
-      { title: '审批模式', content: 'Codex 支持三种审批模式：1) suggest - 仅建议，不自动执行 2) auto-edit - 自动编辑文件，执行命令需确认 3) full-auto - 全自动执行（需谨慎使用）', code: 'codex --approval suggest "添加用户登录功能"\ncodex --approval auto-edit "修复这个 bug"\ncodex --approval full-auto "运行测试并修复失败用例"' },
+      { title: '基本使用方式', content: '直接在命令行传入提示词，或用 codex 进入交互模式。Codex 会自动读取当前目录的代码作为上下文。', code: '# 一次性任务\ncodex "解释这个项目的架构"\n\n# 进入交互模式\ncodex\n\n# 指定审批策略\ncodex --ask-for-approval on-request "重构这个模块"' },
+      { title: '审批与沙箱', content: '审批与权限由两个参数控制：--ask-for-approval 决定何时请求你批准（untrusted/on-failure/on-request/never），--sandbox 决定读写与命令权限范围（read-only/workspace-write/danger-full-access）。便捷标志 --full-auto 相当于「工作区可写 + 命令失败才询问」，适合放手让 Codex 自动完成任务。', code: '# 只读分析，任何写操作/命令都要批准\ncodex --ask-for-approval untrusted --sandbox read-only "审查这个模块"\n\n# 工作区内自动读写，命令失败时才询问\ncodex --ask-for-approval on-failure --sandbox workspace-write "修复这个 bug"\n\n# 便捷全自动（工作区可写、低打扰）\ncodex --full-auto "运行测试并修复失败用例"' },
       { title: 'AGENTS.md 项目规范', content: '在项目根目录创建 AGENTS.md 文件，定义项目规范、技术栈、编码约定等。Codex 会自动读取作为系统提示词的一部分，确保输出符合团队规范。', code: '# AGENTS.md 示例\n## Tech Stack\n- Frontend: Vue 3 + TypeScript\n- Backend: Node.js + Express\n\n## Conventions\n- 使用函数式组件\n- API 遵循 RESTful 规范\n- 所有公共函数必须有 JSDoc' },
     ]
   },
@@ -193,10 +194,10 @@ const sections = [
   {
     id: 'm6', icon: '⚙️', title: '任务自动化', subtitle: '用 Codex 自动化重复性开发任务',
     lessons: [
-      { title: '批量代码重构', content: '描述重构规则，Codex 自动执行。大规模重构前建议先用 suggest 模式预览变更范围，确认无误后再执行。', tip: '使用 auto-edit 模式可以自动修改文件，但仍会询问是否执行命令。' },
+      { title: '批量代码重构', content: '描述重构规则，Codex 自动执行。大规模重构前建议先用只读沙箱（--sandbox read-only）预览变更范围，确认无误后再放开权限执行。', tip: '使用 --sandbox workspace-write 配合 --ask-for-approval on-request，可自动修改文件，执行命令前仍会询问。' },
       { title: '数据库迁移', content: 'Codex 可以自动生成数据库迁移脚本，支持 Prisma、TypeORM、Sequelize 等 ORM。', code: 'codex "给 users 表添加 avatar_url 字段，更新相关 model 和 API"' },
       { title: 'API 集成代码生成', content: '根据 API 文档生成类型安全的客户端代码，支持 OpenAPI 3.x、GraphQL 等规范。', code: 'codex "根据 openapi.yaml 生成 TypeScript 客户端"' },
-      { title: 'CI/CD 流水线集成', content: '将 Codex 集成到 CI/CD 流程中，实现自动化质量门禁。可以在 GitHub Actions 中配置 Codex 自动审查 PR 代码。', code: '# .github/workflows/codex-review.yml\nname: Codex Review\non: [pull_request]\njobs:\n  review:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n      - run: npm install -g @openai/codex\n      - run: codex --approval full-auto "审查本次 PR 的代码变更"' },
+      { title: 'CI/CD 流水线集成', content: '将 Codex 集成到 CI/CD 流程中，实现自动化质量门禁。可以在 GitHub Actions 中配置 Codex 自动审查 PR 代码。', code: '# .github/workflows/codex-review.yml\nname: Codex Review\non: [pull_request]\njobs:\n  review:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n      - run: npm install -g @openai/codex\n      - run: codex --full-auto "审查本次 PR 的代码变更"' },
     ]
   },
   {
@@ -211,10 +212,10 @@ const sections = [
   {
     id: 'm8', icon: '❓', title: '故障排查与 FAQ', subtitle: '常见问题与解决方案',
     lessons: [
-      { title: '安装与配置问题', content: '"command not found" — 检查 npm 全局安装路径是否在 PATH 中。运行 npm bin -g 查看路径。"API key 无效" — 检查 OPENAI_API_KEY 环境变量是否正确设置。' },
+      { title: '安装与配置问题', content: '"command not found" — 检查 npm 全局安装路径是否在 PATH 中。运行 npm config get prefix 查看全局安装前缀（全局 bin 就在该目录下）。"API key 无效" — 检查 OPENAI_API_KEY 环境变量是否正确设置。' },
       { title: '输出质量问题', content: '检查 AGENTS.md 是否完整，补充项目上下文。尝试切换不同模型。复杂任务拆分为多个小步骤。在提示词中增加具体示例。', tip: 'Codex 的输出质量与提示词质量强相关，花时间打磨提示词是最高杠杆的操作。' },
       { title: '性能问题', content: '大型项目建议在 AGENTS.md 中标记核心目录。分模块处理，避免一次性分析整个 monorepo。' },
-      { title: '网络问题', content: '国内用户可能遇到网络连接问题，建议配置代理或使用第三方 API 网关。可以在 config.toml 中配置自定义 base_url。', code: '# ~/.codex/config.toml\nmodel = "gpt-5.4"\nmodel_provider = "custom"\n\n[model_providers.custom]\nname = "Custom Gateway"\nbase_url = "https://your-gateway.com/v1"\nenv_key = "GATEWAY_API_KEY"' },
+      { title: '网络问题', content: '国内用户可能遇到网络连接问题，建议配置代理或使用第三方 API 网关。可以在 config.toml 中配置自定义 base_url。', code: '# ~/.codex/config.toml\nmodel = "gpt-5-codex"\nmodel_provider = "custom"\n\n[model_providers.custom]\nname = "Custom Gateway"\nbase_url = "https://your-gateway.com/v1"\nenv_key = "GATEWAY_API_KEY"' },
     ]
   }
 ]

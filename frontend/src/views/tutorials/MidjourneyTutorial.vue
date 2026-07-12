@@ -57,13 +57,14 @@
               <h4 class="sub-h4">网页版（推荐新手）</h4>
               <div class="steps-list">
                 <div class="step-item"><strong>Step 1</strong> — 访问 <a href="https://www.midjourney.com" target="_blank" style="color:var(--accent)">midjourney.com</a>，注册账号</div>
-                <div class="step-item"><strong>Step 2</strong> — 选择订阅套餐并付款</div>
+                <div class="step-item"><strong>Step 2</strong> — 选择订阅套餐并付款（最低 $10/月 Basic，需绑定信用卡，无免费试用）</div>
                 <div class="step-item"><strong>Step 3</strong> — 进入 <strong>Create</strong> 面板，左侧填写提示词</div>
                 <div class="step-item"><strong>Step 4</strong> — 右侧实时查看生成的 4 张候选图</div>
-                <div class="step-item"><strong>Step 5</strong> — 选择 Upscale（放大）或 Variation（变体）</div>
+                <div class="step-item"><strong>Step 5</strong> — 选择 Upscale（放大，把选中的图放大出高清版本）或 Variation（变体，基于选中图生成相似的变体）</div>
               </div>
 
-              <h4 class="sub-h4" style="margin-top:14px;">Discord 版</h4>
+              <h4 class="sub-h4" style="margin-top:14px;">Discord 版（老玩法）</h4>
+              <p class="body-text" style="margin-top:8px;">Midjourney 已全面转向网页版，以下 Discord newbies 频道流程属老玩法，对新注册用户不一定可用，建议直接用网页版（<a href="https://www.midjourney.com" target="_blank" style="color:var(--accent)">midjourney.com</a>）操作。</p>
               <div class="steps-list">
                 <div class="step-item"><strong>Step 1</strong> — 加入 Midjourney 官方 Discord 服务器</div>
                 <div class="step-item"><strong>Step 2</strong> — 在 newbies 频道发送 <code>/imagine prompt: 你的提示词</code></div>
@@ -130,8 +131,8 @@
                   <p>V7 新功能，同时设置角色、风格、场景参考，实现复杂多元素组合。</p>
                 </div>
                 <div class="mode-card">
-                  <div class="mode-badge">--p（Moodboard）</div>
-                  <p>把多张参考图打包成命名风格胶囊，比单张 --sref 更稳定。</p>
+                  <div class="mode-badge">--p（个性化 Personalization）</div>
+                  <p>启用个性化：基于你的偏好/排名或指定的 Moodboard 情绪板来影响出图。Moodboard（情绪板）只是个性化的来源之一 — 可把多张参考图打包成命名情绪板复用。</p>
                 </div>
               </div>
 

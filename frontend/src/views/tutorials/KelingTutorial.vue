@@ -25,21 +25,21 @@
 
             <!-- 2. plans -->
             <div v-if="sec.id==='plans'">
-              <p class="body-text">可灵 AI 提供免费版和三档会员套餐：</p>
+              <p class="body-text">可灵 AI 提供免费版和三档会员套餐。「灵感值」是可灵的点数，生成视频会消耗灵感值，每日登录可领取免费额度：</p>
               <div class="preset-table" style="margin-top:12px;">
                 <div class="preset-row preset-3col header"><span>套餐</span><span>价格</span><span>每日生成</span></div>
                 <div class="preset-row preset-3col"><span>免费版</span><span>¥0</span><span>66 灵感值/天</span></div>
-                <div class="preset-row preset-3col"><span>黄金会员</span><span>¥19/月</span><span>提升次数</span></div>
-                <div class="preset-row preset-3col"><span>铂金会员</span><span>¥58/月</span><span>66 次/天</span></div>
-                <div class="preset-row preset-3col"><span>钻石会员</span><span>¥198/月</span><span>最高额度</span></div>
+                <div class="preset-row preset-3col"><span>黄金会员</span><span>¥19/月</span><span>约 660 灵感值/天</span></div>
+                <div class="preset-row preset-3col"><span>铂金会员</span><span>¥58/月</span><span>约 2000 灵感值/天</span></div>
+                <div class="preset-row preset-3col"><span>钻石会员</span><span>¥198/月</span><span>约 6000 灵感值/天</span></div>
               </div>
 
               <h4 class="sub-h4" style="margin-top:16px;">会员权益</h4>
               <div class="feature-list">
-                <div class="feature-item"><strong>生成次数</strong> — 会员每日 66 次（免费版 10 次）</div>
+                <div class="feature-item"><strong>生成额度</strong> — 会员灵感值大幅提升；免费版每日 66 灵感值（约 2-3 段 5 秒视频）</div>
                 <div class="feature-item"><strong>4K 超清</strong> — 会员独享 4K 分辨率渲染</div>
                 <div class="feature-item"><strong>高级工具</strong> — 运动笔刷、首尾帧控制</div>
-                <div class="feature-item"><strong>加速生成</strong> — 平均 8-10 分钟/段</div>
+                <div class="feature-item"><strong>加速生成</strong> — 会员优先队列，5 秒视频约 1-2 分钟/段</div>
                 <div class="feature-item"><strong>无水印</strong> — 会员无水印下载 + 商用授权</div>
                 <div class="feature-item"><strong>Beta 功能</strong> — 优先体验 AI 视频剪辑等</div>
               </div>
@@ -56,7 +56,7 @@
 
               <h4 class="sub-h4">网页版</h4>
               <div class="steps-list">
-                <div class="step-item"><strong>Step 1</strong> — 访问 <a href="https://klingai.com" target="_blank" style="color:var(--accent)">klingai.com</a>，注册账号（Google/Apple/邮箱/手机）</div>
+                <div class="step-item"><strong>Step 1</strong> — 国内用户访问 <a href="https://klingai.kuaishou.com" target="_blank" style="color:var(--accent)">klingai.kuaishou.com</a>（国际站为 klingai.com），用手机号/邮箱注册；也可直接用快影 APP</div>
                 <div class="step-item"><strong>Step 2</strong> — 登录后进入主界面，选择生成模式</div>
                 <div class="step-item"><strong>Step 3</strong> — 选择 <strong>Text to Video</strong>（文生视频）或 <strong>Image to Video</strong>（图生视频）</div>
                 <div class="step-item"><strong>Step 4</strong> — 填写提示词，设置参数（时长、分辨率、比例）</div>
@@ -143,7 +143,7 @@
 - 明确镜头语言：「电影级特写」「慢动作运镜」「航拍」
 - 限定人物数量：单段视频人物不超过 3 个
 - 避免复杂物理交互场景
-- 使用 V1.5 及以上模型</code></div>
+- 使用 3.0 版本模型获得最佳效果</code></div>
             </div>
 
             <!-- 5. tips -->
@@ -154,8 +154,8 @@
               <div class="steps-list">
                 <div class="step-item"><strong>Step 1</strong> — 上传图片确保主体占比 >60%，分辨率不低于 1024×768</div>
                 <div class="step-item"><strong>Step 2</strong> — 提示词组合「主体描述 + 运动轨迹 + 环境参数」</div>
-                <div class="step-item"><strong>Step 3</strong> — 启用 3DVAE 增强模式修复细节</div>
-                <div class="step-item"><strong>Step 4</strong> — 使用运镜控制器设置 Pan/Tilt/Zoom 参数</div>
+                <div class="step-item"><strong>Step 3</strong> — 勾选「画质增强」选项优化细节</div>
+                <div class="step-item"><strong>Step 4</strong> — 使用运镜控制选择镜头运动（推/拉/摇/移/环绕）</div>
                 <div class="step-item"><strong>Step 5</strong> — 通过视频续写功能分段导出并合成</div>
               </div>
 
@@ -164,8 +164,8 @@
                 <div class="preset-row preset-2col header"><span>问题</span><span>解决方案</span></div>
                 <div class="preset-row preset-2col"><span>肢体异常</span><span>添加「解剖学正确」「自然关节运动」</span></div>
                 <div class="preset-row preset-2col"><span>场景撕裂</span><span>降低运动幅度参数至 0.7 以下</span></div>
-                <div class="preset-row preset-2col"><span>色彩失真</span><span>开启色域校正或手动指定 HEX 色值</span></div>
-                <div class="preset-row preset-2col"><span>时间线混乱</span><span>使用「时序锁定」标记关键帧</span></div>
+                <div class="preset-row preset-2col"><span>色彩失真</span><span>提示词中明确色调（暖色调/冷色调），降低运动幅度</span></div>
+                <div class="preset-row preset-2col"><span>时间线混乱</span><span>用首尾帧固定起止画面，或拆分为多段分别生成</span></div>
               </div>
 
               <div class="tip-block" style="margin-top:12px;">
@@ -216,8 +216,8 @@ const sections = [
 ]
 const faqs = [
   { q: '❓ 可灵 AI 免费吗？', a: '免费版每日 66 灵感值，约可生成 2-3 段 5 秒 1080p 视频。适合体验和轻度使用。会员套餐从 ¥19/月起，提升生成次数和解锁 4K。' },
-  { q: '❓ 最长能生成多长的视频？', a: '3.0 模型支持最长 3 分钟视频生成（付费会员）。免费版可生成最长 2 分钟（1080p/30fps）。适合短剧、宣传片等长内容。' },
-  { q: '❓ 生成一段视频要多久？', a: '5 秒 1080p 视频平均 18 秒生成。会员享加速（8-10 分钟/段）。3.0 较前代速度提升 25%，性价比提升 30%。' },
+  { q: '❓ 最长能生成多长的视频？', a: '3.0 模型支持最长 3 分钟视频生成（付费会员）。免费版受每日灵感值限制，适合生成 5-10 秒短片段，可用视频续写拼接更长内容。适合短剧、宣传片等。' },
+  { q: '❓ 生成一段视频要多久？', a: '5 秒 1080p 视频通常 1-3 分钟生成，会员享优先队列约 1-2 分钟/段。3.0 较前代速度提升 25%，性价比提升 30%。高峰期可能需要排队。' },
   { q: '❓ 支持原生音频吗？', a: '当前版本暂不支持原生音频。可使用快影 APP 智能配乐自动匹配 BGM，或第三方工具（ACE Studio）进行口型同步配音。' },
   { q: '❓ 生成视频可以商用吗？', a: '会员享有无水印下载和商用授权。免费版生成内容带有水印。商业用途建议升级会员获取完整授权。' },
   { q: '❓ 和 Sora 比哪个好？', a: '可灵优势：中文原生支持、每日免费额度、3 分钟长视频、价格更低。Sora 优势：OpenAI 生态集成、ChatGPT 内直接使用。两者各有侧重。' },

@@ -38,7 +38,7 @@ and forget that the code even exists."
 
               <div class="tip-block" style="margin-top:12px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span><strong>范式跃迁</strong>：Software 1.0（人写代码）→ Software 2.0（人写提示词训练模型）→ Software 3.0（人描述需求，AI 写代码）</span>
+                <span><strong>范式跃迁</strong>：Software 1.0（人写代码）→ Software 2.0（神经网络权重，由数据/训练自动学习出的程序）→ Software 3.0（用自然语言/提示词编程 LLM，AI 写代码）</span>
               </div>
             </div>
 
@@ -134,6 +134,10 @@ and forget that the code even exists."
 
               <h4 class="sub-h4">阶段一：探索（Explore）</h4>
               <p class="body-text">用计划模式让 AI 先读代码、不动文件，建立上下文理解：</p>
+              <div class="tip-block" style="margin-top:8px;margin-bottom:8px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span><strong>Plan Mode 是什么</strong>：这是 Claude Code 的内置功能，在 Claude Code 中按 <strong>Shift+Tab</strong> 即可切换进入——AI 只读代码、制定计划，而不修改任何文件。</span>
+              </div>
               <div class="code-block"><code>（进入 Plan Mode）
 读取 /src/auth 目录，理解我们如何处理用户登录和会话。
 同时查看环境变量的配置方式。</code></div>
@@ -204,13 +208,13 @@ and forget that the code even exists."
                 <div class="preset-row preset-2col header"><span>风险</span><span>说明</span></div>
                 <div class="preset-row preset-2col"><span>代码质量不稳定</span><span>可能冗余、低效、不符合最佳实践</span></div>
                 <div class="preset-row preset-2col"><span>调试困难</span><span>开发者不理解 AI 生成的逻辑，出错后难以修复</span></div>
-                <div class="preset-row preset-2col"><span>安全风险</span><span>AI 生成代码安全漏洞概率约为手写代码的 2.74 倍</span></div>
+                <div class="preset-row preset-2col"><span>安全风险</span><span>研究显示 AI 生成代码的安全漏洞概率约为手写代码的数倍</span></div>
                 <div class="preset-row preset-2col"><span>技术债务</span><span>长期依赖导致维护成本高（"Vibe Coding 宿醉"）</span></div>
                 <div class="preset-row preset-2col"><span>能力退化</span><span>程序员基础编码能力可能弱化</span></div>
-                <div class="preset-row preset-2col"><span>代码重复</span><span>AI 生成代码重复量约为传统编程的 4 倍</span></div>
+                <div class="preset-row preset-2col"><span>代码重复</span><span>研究显示 AI 生成代码的重复量约为传统编程的数倍</span></div>
               </div>
 
-              <div class="error-box" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span><strong>反直觉的研究结论</strong>：有经验的开发者在使用 AI 编程工具后，实际生产效率慢了 19%，尽管他们预期会快 24%。原因是花了大量时间审查和修复 AI 生成的代码。</span></div>
+              <div class="error-box" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span><strong>反直觉的研究结论</strong>：据 METR 2025 研究，有经验的开发者在使用 AI 编程工具后，实际生产效率反而慢了约 19%，尽管他们预期会快约 24%。原因是花了大量时间审查和修复 AI 生成的代码。</span></div>
 
               <h4 class="sub-h4" style="margin-top:16px;">五大禁忌</h4>
               <div class="tip-list">
@@ -273,8 +277,8 @@ const faqs = [
   { q: '❓ Vibe Coding 适合生产环境吗？', a: '纯 Vibe Coding 不适合生产环境核心系统。但可以"Vibe + Spec"结合：先用 Vibe 快速验证原型，再用 Spec Coding 固化规范、补充测试后上线。关键功能必须人工审查。' },
   { q: '❓ 非程序员真的能用 Vibe Coding 开发应用吗？', a: '可以。Lovable、Replit 等工具专为非技术用户设计，用自然语言描述就能生成全栈应用。但复杂功能仍需一定技术理解，建议从简单项目开始。' },
   { q: '❓ Vibe Coding 会让程序员失业吗？', a: '不会，但会改变程序员的角色。从"代码编写者"转变为"需求策划者 + 架构师 + 质量审核者"。核心能力从"记住语法"转向"系统设计 + 问题分解 + AI 协作"。' },
-  { q: '❓ AI 生成代码的安全风险有多大？', a: '研究表明 AI 生成代码的安全漏洞概率约为手写代码的 2.74 倍。常见问题包括 SQL 注入、敏感信息泄露、不安全的依赖。生产代码必须做安全审计，不能盲目信任 AI 输出。' },
-  { q: '❓ 为什么有经验的开发者用 AI 反而变慢了？', a: '一项研究发现，有经验开发者使用 AI 编程工具后实际效率慢了 19%，尽管预期快 24%。原因是大量时间花在审查和修复 AI 生成的代码上。对于熟悉的技术栈，直接写可能更快。' },
+  { q: '❓ AI 生成代码的安全风险有多大？', a: '研究显示 AI 生成代码的安全漏洞概率约为手写代码的数倍。常见问题包括 SQL 注入、敏感信息泄露、不安全的依赖。生产代码必须做安全审计，不能盲目信任 AI 输出。' },
+  { q: '❓ 为什么有经验的开发者用 AI 反而变慢了？', a: '据 METR 2025 研究，有经验开发者使用 AI 编程工具后实际效率反而慢了约 19%，尽管预期会快约 24%。原因是大量时间花在审查和修复 AI 生成的代码上。对于熟悉的技术栈，直接写可能更快。' },
   { q: '❓ 初学者应该从哪个工具开始？', a: '零代码基础推荐 Lovable + ChatGPT；有编程基础推荐 Cursor（基于 VS Code，迁移成本低）；喜欢终端操作推荐 Claude Code。关键是选一个深入使用，不要频繁切换。' },
   { q: '❓ Vibe Coding 的未来会怎样？', a: '趋势是 Vibe Coding 与 Spec Coding 融合：创意阶段用 Vibe 快速探索，工程化阶段用 Spec 确保质量。AI 能力持续提升，但人类在需求定义、架构决策和质量把控上的角色不可替代。' },
 ]

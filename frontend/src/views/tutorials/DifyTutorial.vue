@@ -84,24 +84,29 @@
               </div>
               <div class="sub-section">
                 <h4>🐳 方式二：Docker 自部署（进阶）</h4>
+                <p style="margin-bottom:8px">⚠️ 需先安装并启动 <strong>Docker Desktop</strong>，再执行以下命令：</p>
                 <div class="code-block"><code>git clone https://github.com/langgenius/dify.git
 cd dify/docker
 cp .env.example .env
 docker compose up -d</code></div>
                 <div class="terminal-preview" style="margin-top:12px"><div class="tp-header">终端 - Docker 部署验证</div><div class="tp-body"><div class="tp-line"><span class="tp-prompt">$</span> docker compose up -d</div><div class="tp-line dim">Creating network "docker_default" with the default driver</div><div class="tp-line dim">Creating dify-redis     ... done</div><div class="tp-line dim">Creating dify-db        ... done</div><div class="tp-line dim">Creating dify-web       ... done</div><div class="tp-line dim">Creating dify-api       ... done</div><div class="tp-line dim">Creating dify-worker    ... done</div><div class="tp-line answer">✓ All containers started successfully</div></div></div>
-                <div class="error-box" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span><strong>常见问题</strong>：如果容器启动失败，检查 Docker 版本是否 >= 20.10，内存是否 >= 4GB。端口 3000/8001 被占用也会导致启动失败。</span></div>
+                <div class="error-box" style="margin-top:12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg><span><strong>常见问题</strong>：如果容器启动失败，检查 Docker 版本是否 >= 20.10，内存是否 >= 4GB。端口 80 被占用也会导致启动失败（可在 .env 中修改 EXPOSE_NGINX_PORT）。</span></div>
                 <div class="solution-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span><strong>解决方案</strong>：运行 <code>docker compose logs</code> 查看错误日志。端口冲突可在 .env 文件中修改端口映射。确保 Docker Desktop 已启动。</span></div>
-                <p class="body-text" style="margin-top:12px">启动后访问 <code>http://localhost:3000</code>（Dify）+ <code>http://localhost:8001</code>（文档解析中间件），注册第一个管理员账号即可使用。</p>
+                <p class="body-text" style="margin-top:12px">启动后访问 <code>http://localhost</code>（首次进入 <code>http://localhost/install</code> 初始化），注册第一个管理员账号即可使用。</p>
               </div>
             </div>
 
             <!-- 搭建AI应用 -->
             <div v-if="sec.id === 'apps'">
               <div class="sub-section">
+                <h4>🔑 前置步骤：配置模型供应商（必做）</h4>
+                <p>创建任何应用前，<strong>必须先添加模型的 API Key</strong>。进入「设置 → 模型供应商」，填入某个模型（如 <strong>DeepSeek / GPT-5.5 / Claude</strong>）的 API Key，或接入本地 Ollama；否则创建应用时没有可选模型。</p>
+              </div>
+              <div class="sub-section">
                 <h4>💬 搭建聊天机器人</h4>
                 <div class="steps-list">
                   <div class="step-item"><strong>Step 1</strong> — 点击「创建应用」→ 选择「聊天助手」</div>
-                  <div class="step-item"><strong>Step 2</strong> — 选择模型（如 DeepSeek / GPT-4o / Claude），设置系统提示词</div>
+                  <div class="step-item"><strong>Step 2</strong> — 选择模型（如 DeepSeek / GPT-5.5 / Claude），设置系统提示词</div>
                   <div class="step-item"><strong>Step 3</strong> — 添加上下文/知识库（可选），配置对话开场白</div>
                   <div class="step-item"><strong>Step 4</strong> — 点击「发布」，获得分享链接或 API</div>
                 </div>
@@ -115,17 +120,17 @@ docker compose up -d</code></div>
                 <p>Agent 可以<strong>调用工具</strong>来完成复杂任务——搜索网页、调用 API、运行代码：</p>
                 <div class="tool-compare">
                   <div class="tool-item"><strong>工具</strong><span>内置谷歌搜索、计算器、代码执行等工具，也可自定义 API 工具</span></div>
-                  <div class="tool-item"><strong>规划</strong><span>ReAct 模式——AI 自主规划步骤、调用工具、分析结果</span></div>
+                  <div class="tool-item"><strong>规划</strong><span>ReAct 模式（让 AI 边推理边调用工具的模式）——AI 自主规划步骤、调用工具、分析结果</span></div>
                   <div class="tool-item"><strong>发布</strong><span>支持网页嵌入、API 调用、微信/飞书/钉钉机器人</span></div>
                 </div>
               </div>
 
               <div class="sub-section">
                 <h4>📚 RAG 知识库问答</h4>
-                <p>上传文档（PDF / Word / 网页），AI 基于你的知识库回答问题：</p>
+                <p><strong>RAG（检索增强生成）</strong>：让 AI 先检索你的知识库再回答。上传文档（PDF / Word / 网页），AI 基于你的知识库回答问题：</p>
                 <div class="steps-list">
                   <div class="step-item"><strong>Step 1</strong> — 创建知识库 → 上传文档</div>
-                  <div class="step-item"><strong>Step 2</strong> — Dify 自动切分 → 向量化 → 存储</div>
+                  <div class="step-item"><strong>Step 2</strong> — Dify 自动切分 → 向量化（把文本转成向量便于语义检索）→ 存储</div>
                   <div class="step-item"><strong>Step 3</strong> — 在聊天应用中关联知识库</div>
                   <div class="step-item"><strong>Step 4</strong> — 用户提问时自动检索相关文档内容作为上下文</div>
                 </div>

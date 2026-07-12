@@ -86,7 +86,7 @@
               <h4 class="sub-h4" style="margin-top:16px;">支持的模型</h4>
               <div class="preset-table">
                 <div class="preset-row preset-3col header"><span>模型</span><span>默认上下文</span><span>Max 模式</span></div>
-                <div class="preset-row preset-3col"><span>Claude 4.6 Sonnet</span><span>200k</span><span>1M</span></div>
+                <div class="preset-row preset-3col"><span>Claude Sonnet 4.6</span><span>200k</span><span>1M</span></div>
                 <div class="preset-row preset-3col"><span>Claude Opus 4.8</span><span>300k</span><span>1M</span></div>
                 <div class="preset-row preset-3col"><span>Composer 2.5（自研）</span><span>200k</span><span>—</span></div>
                 <div class="preset-row preset-3col"><span>GPT-5.5</span><span>272k</span><span>1M</span></div>
@@ -228,7 +228,7 @@ alwaysApply: false
 
               <div class="tip-block" style="margin-top:12px;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span><strong>计费</strong>：Cloud Agents 按所选模型的 API 定价收费，首次使用需设置支出上限。始终以 Max 模式运行。</span>
+                <span><strong>计费</strong>：Cloud Agents 按所选模型的 API 定价收费，首次使用需设置支出上限。默认使用较强模型，会消耗更多用量与费用，注意控制成本。</span>
               </div>
             </div>
 
@@ -309,7 +309,7 @@ const faqs = [
   { q: '❓ Cursor 免费吗？', a: '所有方案都包含无限 Tab 补全、扩展 Agent 使用限额、Bugbot 和 Cloud Agents 访问。Pro $20/月（含 $20 API 用量），Pro Plus $60/月（含 $70），Ultra $200/月（含 $400）。超出后可按需用量计费。' },
   { q: '❓ 和 VS Code + Copilot 比哪个好？', a: 'Cursor 是 AI 编码智能体，Agent 可以端到端自主开发、Cloud Agents 云端并行、Plan Mode 规划。Copilot 是 AI 插件，优势是 GitHub 生态整合。建议都试试。' },
   { q: '❓ VS Code 的插件还能用吗？', a: '大部分 VS Code 插件兼容，设置/主题/快捷键可以一键从 VS Code 导入。Cursor 有独立的插件市场。' },
-  { q: '❓ 支持哪些 AI 模型？', a: 'Claude 4.6 Sonnet、Claude Opus 4.8、Composer 2.5（自研）、GPT-5.5、GPT-5.3 Codex、Gemini 3.1 Pro、Gemini 3.5 Flash、Grok Build 0.1。选择 Auto 让 Cursor 自动选择最佳模型。' },
+  { q: '❓ 支持哪些 AI 模型？', a: 'Claude Sonnet 4.6、Claude Opus 4.8、Composer 2.5（自研）、GPT-5.5、GPT-5.3 Codex、Gemini 3.1 Pro、Gemini 3.5 Flash、Grok Build 0.1。选择 Auto 让 Cursor 自动选择最佳模型。' },
   { q: '❓ 什么是 Max 模式？', a: 'Max 模式将上下文窗口扩展到模型支持的最大值（最高 1M token），让模型更深入理解代码库。按 API 费率计费，消耗更快但复杂任务效果更好。' },
   { q: '❓ Cloud Agents 是什么？', a: '在云端 VM 中运行的 Agent，配有完整开发环境。可并行运行多个、构建测试软件、使用远程桌面控制。按模型 API 定价收费。' },
   { q: '❓ 对电脑配置有要求吗？', a: '与 VS Code 基本一致，4GB 内存即可流畅运行。AI 功能在云端运行，不消耗本地算力，但需要稳定的网络连接。Cloud Agents 完全不需要本地资源。' },

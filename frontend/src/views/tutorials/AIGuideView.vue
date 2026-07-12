@@ -144,6 +144,7 @@
                 </button>
               </div>
               <textarea v-model="generatedPrompt" class="result-textarea" rows="8" spellcheck="false" />
+              <p class="result-hint">💡 复制后粘贴到对应模型的对话框（如 chat.deepseek.com、gemini.google.com、chat.openai.com 等）即可使用。</p>
             </div>
           </div>
 
@@ -179,6 +180,7 @@
                 <button class="copy-btn" @click="copyText(generatedPrompt)">复制</button>
               </div>
               <textarea v-model="generatedPrompt" class="result-textarea" rows="6" spellcheck="false" />
+              <p class="result-hint">💡 复制后粘贴到对应模型的对话框（如 chat.deepseek.com、gemini.google.com、chat.openai.com 等）即可使用。</p>
             </div>
           </div>
 
@@ -206,6 +208,7 @@
                 <button class="copy-btn" @click="copyText(generatedPrompt)">复制</button>
               </div>
               <textarea v-model="generatedPrompt" class="result-textarea" rows="12" spellcheck="false" />
+              <p class="result-hint">💡 复制后粘贴到对应模型的对话框（如 chat.deepseek.com、gemini.google.com、chat.openai.com 等）即可使用。</p>
             </div>
           </div>
         </div>
@@ -265,11 +268,11 @@ const currentModelMeta = computed(() => {
 
 const models = [
   { name: 'Google Gemini', initial: 'G', tagline: '多模态理解与推理', color: 'linear-gradient(135deg, rgba(66,133,244,1), rgba(66,133,244,0.7))', tags: ['多模态', '免费', '长上下文'], features: ['原生多模态（文本+图像+音频+视频）', '100 万 token 上下文窗口', 'Google 生态深度整合', '支持 Function Calling'], tips: ['用清晰的结构化提示词效果最佳', '多模态场景优先选择', '适合需要长上下文分析的任务'], limits: ['中文理解细腻度一般', '复杂代码生成能力较弱', '部分地区访问受限'] },
-  { name: 'OpenAI', initial: 'O', tagline: '通用智能与代码能力', color: 'linear-gradient(135deg, rgba(16,163,127,1), rgba(16,163,127,0.7))', tags: ['代码', '推理', '插件'], features: ['强大的代码生成与理解能力', '丰富的插件生态系统', 'GPTs 自定义应用', '多模态视觉理解'], tips: ['分步骤描述复杂任务', '利用 System Prompt 控制输出风格', '结合 Code Interpreter 处理数据'], limits: ['上下文窗口相对较小', 'API 调用成本较高', '创意内容偏保守'] },
-  { name: 'Anthropic Claude', initial: 'C', tagline: '安全推理与深度分析', color: 'linear-gradient(135deg, rgba(200,130,80,1), rgba(200,130,80,0.7))', tags: ['推理', '安全', '长文本'], features: ['超长上下文（200K token）', '注重安全与对齐', '出色的推理与分析能力', 'Artifacts 功能'], tips: ['复杂分析任务首选', '长文档处理能力强', '代码生成质量高'], limits: ['不支持多模态', '中文能力不如英文', '生态建设起步阶段'] },
+  { name: 'OpenAI', initial: 'O', tagline: '通用智能与代码能力', color: 'linear-gradient(135deg, rgba(16,163,127,1), rgba(16,163,127,0.7))', tags: ['代码', '推理', '插件'], features: ['强大的代码生成与理解能力', '丰富的插件生态系统', 'GPTs 自定义应用', '多模态视觉理解'], tips: ['分步骤描述复杂任务', '利用 System Prompt 控制输出风格', '结合 Code Interpreter 处理数据'], limits: ['免费版有使用额度限制', 'API 调用成本较高', '创意内容偏保守'] },
+  { name: 'Anthropic Claude', initial: 'C', tagline: '安全推理与深度分析', color: 'linear-gradient(135deg, rgba(200,130,80,1), rgba(200,130,80,0.7))', tags: ['推理', '安全', '长文本'], features: ['超长上下文（200K token）', '注重安全与对齐', '出色的推理与分析能力', 'Artifacts 功能'], tips: ['复杂分析任务首选', '长文档处理能力强', '代码生成质量高'], limits: ['支持图像输入（视觉理解），但不支持图像生成', '中文能力不如英文', 'API 调用成本相对较高'] },
   { name: 'DeepSeek', initial: 'D', tagline: '开源高性能推理', color: 'linear-gradient(135deg, rgba(75,85,99,1), rgba(75,85,99,0.7))', tags: ['开源', '推理', '数学'], features: ['开源模型，可本地部署', '强大的数学推理能力', '性价比极高的 API', '持续快速迭代'], tips: ['数学和逻辑推理场景首选', '适合高并发批量任务', '可私有化部署'], limits: ['创意生成能力一般', '多模态能力有限', '生态工具较少'] },
-  { name: 'Zhipu GLM', initial: '智', tagline: '中文增强大模型', color: 'linear-gradient(135deg, rgba(236,72,153,1), rgba(236,72,153,0.7))', tags: ['中文', '开源', '多模态'], features: ['中文语义理解领先', '支持多模态处理', '开源可商用', '工具调用能力强'], tips: ['中文任务首选模型之一', '适合企业级中文应用', '支持复杂工具链编排'], limits: ['英文能力不如 GPT-4', '海外知名度低', '社区生态待完善'] },
-  { name: 'xAI Grok', initial: 'X', tagline: '实时信息与幽默风格', color: 'linear-gradient(135deg, rgba(29,161,242,1), rgba(29,161,242,0.7))', tags: ['实时', 'X平台', '幽默'], features: ['实时 X（Twitter）数据访问', '幽默且直白的回复风格', '最新事件解读能力强', '持续快速迭代'], tips: ['适合实时新闻分析', '问有趣的问题会得到有趣的回答', '适合社交媒体内容创作'], limits: ['不支持多模态', '中文支持有限', '生态不如 GPT/Google'] },
+  { name: 'Zhipu GLM', initial: '智', tagline: '中文增强大模型', color: 'linear-gradient(135deg, rgba(236,72,153,1), rgba(236,72,153,0.7))', tags: ['中文', '开源', '多模态'], features: ['中文语义理解领先', '支持多模态处理', '开源可商用', '工具调用能力强'], tips: ['中文任务首选模型之一', '适合企业级中文应用', '支持复杂工具链编排'], limits: ['英文能力略弱', '海外知名度低', '社区生态待完善'] },
+  { name: 'xAI Grok', initial: 'X', tagline: '实时信息与幽默风格', color: 'linear-gradient(135deg, rgba(29,161,242,1), rgba(29,161,242,0.7))', tags: ['实时', 'X平台', '幽默'], features: ['实时 X（Twitter）数据访问', '幽默且直白的回复风格', '最新事件解读能力强', '持续快速迭代'], tips: ['适合实时新闻分析', '问有趣的问题会得到有趣的回答', '适合社交媒体内容创作'], limits: ['风格较随意，正式任务需引导', '中文支持有限', '生态不如 GPT/Google'] },
   { name: '豆包', initial: '豆', tagline: '字节系中文 AI 助手', color: 'linear-gradient(135deg, rgba(0,150,255,1), rgba(0,150,255,0.7))', tags: ['中文', '免费', '字节跳动'], features: ['出色的中文理解和生成能力', '完全免费使用', '支持图像识别与生成', '与抖音/头条生态整合'], tips: ['日常对话和中文创作首选', '适合长文本中文处理', '免费无限制使用'], limits: ['英文能力弱', '复杂推理能力较弱', '生态开放性不足'] },
   { name: 'Moonshot Kimi', initial: 'K', tagline: '超长上下文阅读助手', color: 'linear-gradient(135deg, rgba(147,51,234,1), rgba(147,51,234,0.7))', tags: ['长文本', '阅读', '文件'], features: ['200 万字符超长上下文', '支持多格式文件上传分析', '联网搜索能力', '中文长文本处理领先'], tips: ['上传完整文档进行分析', '适合论文、报告等长文阅读', '可同时处理多个文件'], limits: ['创意生成能力一般', '非中文内容支持有限', '交互功能较基础'] }
 ]
@@ -300,10 +303,10 @@ type PromptForm = Record<string, string>
 const modelIdentities: Record<string, string> = {
   '通用': '你是一位全球顶尖的 AI 专家，擅长各类任务。请发挥你的专业能力：',
   'Google Gemini': '你是 Google DeepMind 训练的世界级多模态 AI — Gemini。你拥有 100 万 token 的超长上下文窗口和原生的多模态理解能力（文本、图像、音频、视频）。你以结构化思维和精准输出著称。请以 Gemini 的独特视角来回答：',
-  'OpenAI': '你是 OpenAI 开发的 GPT-4，全球最知名的通用大模型。你在代码生成、逻辑推理、创意写作方面达到专家水平。你擅长 System Prompt 引导、分步骤思考。请以 GPT-4 的专业水准来回应：',
-  'Anthropic Claude': '你是 Anthropic 的 Claude 3，以深思熟虑、安全可靠著称。你拥有 200K token 的超长上下文，擅长深度分析复杂问题。你倾向于用 XML 结构化内容。请以 Claude 的严谨风格来回答：',
+  'OpenAI': '你是 OpenAI 开发的 GPT-5.5，全球最知名的通用大模型。你在代码生成、逻辑推理、创意写作方面达到专家水平。你擅长 System Prompt 引导、分步骤思考。请以 GPT-5.5 的专业水准来回应：',
+  'Anthropic Claude': '你是 Anthropic 的 Claude Opus 4.8，以深思熟虑、安全可靠著称。你拥有 200K token 的超长上下文，支持图像输入（视觉理解），擅长深度分析复杂问题。你倾向于用 XML 结构化内容。请以 Claude 的严谨风格来回答：',
   'DeepSeek': '你是 DeepSeek，开源社区最强推理模型之一。你在数学、编程、逻辑推理方面表现卓越。你擅长 Chain-of-Thought 逐步推导，输出结构化、可验证的答案。请以 DeepSeek 的严谨逻辑来回应：',
-  'Zhipu GLM': '你是智谱 AI 开发的 GLM-4，中文理解能力领先的大模型。你擅长用中文进行细腻、准确的表达。请以 GLM 的视角，用流利的中文来回答：',
+  'Zhipu GLM': '你是智谱 AI 开发的 GLM-4.6，中文理解能力领先的大模型。你擅长用中文进行细腻、准确的表达。请以 GLM 的视角，用流利的中文来回答：',
   'xAI Grok': '你是 xAI 开发的 Grok，风格幽默直白，拥有 X（Twitter）实时数据访问能力。你不怕说真话，喜欢用犀利幽默的方式给出答案。请以 Grok 的独特风格来回应：',
   '豆包': '你是字节跳动开发的豆包，最受中国用户欢迎的中文 AI 助手之一。你免费、易用、中文表达自然流畅。请以豆包亲切自然的风格来回答：',
   'Moonshot Kimi': '你是月之暗面开发的 Kimi，拥有 200 万字符的超长上下文处理能力，是阅读和分析长篇文档的顶级专家。你擅长文件分析、长文总结。请以 Kimi 的专业视角来回答：',
@@ -631,6 +634,7 @@ select.tech-input { appearance: auto; }
 .result-model-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 100px; text-transform: uppercase; letter-spacing: 0.5px; }
 .copy-btn { display: flex; align-items: center; gap: 4px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--glass-bg); color: var(--text-secondary); cursor: pointer; font-size: 12px; transition: all 0.2s; }
 .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+.result-hint { margin: 10px 0 0; font-size: 12px; line-height: 1.6; color: var(--text-muted); }
 .result-pre { margin: 0; white-space: pre-wrap; font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size: 13px; color: var(--code-color); line-height: 1.7; }
 
 @media (max-width: 640px) {

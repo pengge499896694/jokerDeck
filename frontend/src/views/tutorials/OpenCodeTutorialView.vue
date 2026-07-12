@@ -60,7 +60,7 @@
                 <div class="compare-row"><span>上下文</span><span>有限对话</span><span>局部代码</span><span>项目级理解</span></div>
               </div>
               <p class="body-text" style="margin-top:16px">运行在终端中，提供 TUI（终端界面）、CLI 命令和 Web 三种使用方式。</p>
-              <p class="source-link">参考：<a href="https://opencode.ai/docs/zh-cn" target="_blank">OpenCode 官方文档</a> (MIT 开源)</p>
+              <p class="source-link">参考：<a href="https://opencode.ai/docs" target="_blank">OpenCode 官方文档</a> (MIT 开源)</p>
             </div>
 
             <!-- 2. 安装 -->
@@ -69,28 +69,28 @@
               <div class="tabs-bar">
                 <button v-for="t in ['macOS/Linux','Windows','npm','Docker']" :key="t" :class="['tab-btn',{active:installTab===t}]" @click="installTab=t">{{ t }}</button>
               </div>
-              <div class="code-block" v-if="installTab==='macOS/Linux'"><code># 一键安装脚本（推荐）<br>curl -fsSL https://opencode.ai/install | bash<br><br># 或使用 Homebrew<br>brew install anomalyco/tap/opencode<br><br># Arch Linux<br>sudo pacman -S opencode</code></div>
-              <div class="code-block" v-if="installTab==='Windows'"><code># 推荐：使用 WSL<br># 详见 https://opencode.ai/docs/windows-wsl<br><br># 使用 Chocolatey<br>choco install opencode<br><br># 使用 Scoop<br>scoop install opencode<br><br># 或通过 npm 安装<br>npm install -g opencode-ai</code></div>
+              <div class="code-block" v-if="installTab==='macOS/Linux'"><code># 在系统终端执行<br># 一键安装脚本（推荐）<br>curl -fsSL https://opencode.ai/install | bash<br><br># 或使用 Homebrew<br>brew install sst/tap/opencode<br><br># Arch Linux（AUR）<br>yay -S opencode-bin</code></div>
+              <div class="code-block" v-if="installTab==='Windows'"><code># 在系统终端执行<br># 推荐：使用 WSL<br># 详见 https://opencode.ai/docs/windows-wsl<br><br># 使用 Chocolatey（如包管理器源中已收录）<br>choco install opencode<br><br># 使用 Scoop（如包管理器源中已收录）<br>scoop install opencode<br><br># 或通过 npm 安装<br>npm install -g opencode-ai</code></div>
               <div class="code-block" v-if="installTab==='npm'"><code># 使用 npm<br>npm install -g opencode-ai<br><br># 使用 pnpm<br>pnpm install -g opencode-ai<br><br># 使用 yarn<br>yarn global add opencode-ai<br><br># 使用 bun<br>bun install -g opencode-ai</code></div>
-              <div class="code-block" v-if="installTab==='Docker'"><code>docker run -it --rm ghcr.io/anomalyco/opencode</code></div>
+              <div class="code-block" v-if="installTab==='Docker'"><code># 在系统终端执行<br>docker run -it --rm ghcr.io/sst/opencode</code></div>
               <p class="section-note">安装完成后运行 <code>opencode --version</code> 确认成功。</p>
               <p class="section-note" style="margin-top:4px">💡 管理 Node.js 版本推荐使用 <strong>nvm</strong>（<a href="https://github.com/nvm-sh/nvm" target="_blank" style="color:var(--accent)">macOS/Linux</a> / <a href="https://github.com/coreybutler/nvm-windows" target="_blank" style="color:var(--accent)">Windows</a>）：<code>nvm install 20 &amp;&amp; nvm use 20</code></p>
             </div>
 
             <!-- 3. 配置提供商 -->
             <div v-if="sec.id === 'config'">
-              <p class="body-text">配置 LLM 提供商 API 密钥。在 TUI 中运行 <code>/connect</code> 命令或直接编辑配置文件。</p>
+              <p class="body-text">配置 LLM 提供商 API 密钥。在系统终端运行 <code>opencode auth login</code> 登录，或直接编辑配置文件。</p>
               <div class="tabs-bar">
                 <button v-for="t in provs" :key="t.key" :class="['tab-btn',{active:provTab===t.key}]" @click="provTab=t.key">{{ t.label }}</button>
               </div>
               <div class="code-block"><code>{{ provCodes[provTab] }}</code></div>
-              <p class="section-note">配置文件位置：<code>~/.config/opencode/config.json</code>（macOS/Linux）或 <code>%APPDATA%/opencode/config.json</code>（Windows）</p>
+              <p class="section-note">配置文件位置：<code>~/.config/opencode/opencode.json</code>（macOS/Linux）或 <code>%APPDATA%/opencode/opencode.json</code>（Windows）。上述配置字段仅供参考，具体字段以官方文档为准。</p>
             </div>
 
             <!-- 4. 初始化 -->
             <div v-if="sec.id === 'init'">
               <p class="body-text">进入项目目录，运行 OpenCode 并初始化：</p>
-              <div class="code-block"><code>cd /path/to/your-project<br>opencode<br><br># 在 TUI 中运行<br>/init</code></div>
+              <div class="code-block"><code># 在系统终端执行<br>cd /path/to/your-project<br>opencode<br><br># 进入 opencode 后在界面内输入<br>/init</code></div>
               <div class="ui-mockup"><div class="mockup-browser"><div class="mockup-browser-bar"><div class="mockup-dots"><div class="mockup-dot red"></div><div class="mockup-dot yellow"></div><div class="mockup-dot green"></div></div><div class="mockup-url">Terminal — opencode</div></div><div class="mockup-content" style="background:#0d1117;padding:16px;min-height:180px;font-family:'Cascadia Code',monospace;font-size:13px;line-height:1.8"><div style="color:#58a6ff">$ opencode</div><div style="color:#8b949e;margin-top:8px">┌─ OpenCode TUI ──────────────────────┐</div><div style="color:#cdd6f4">│ <span style="color:#7ee787">▸</span> /init                          │</div><div style="color:#8b949e">│                                    │</div><div style="color:#8b949e">│ <span style="color:#f0883e">⚡</span> Analyzing project structure...   │</div><div style="color:#8b949e">│ <span style="color:#3fb950">✓</span> Detected: Vue 3 + TypeScript      │</div><div style="color:#8b949e">│ <span style="color:#3fb950">✓</span> Created AGENTS.md                │</div><div style="color:#8b949e">│                                    │</div><div style="color:#8b949e">│ <span style="color:#a5d6ff">Type a message or /command...</span>     │</div><div style="color:#8b949e">└────────────────────────────────────┘</div></div></div></div>
               <p class="mockup-caption">OpenCode TUI 界面 — 终端 AI 编程助手</p>
               <p class="section-note">这会生成 <code>AGENTS.md</code> 文件，记录项目结构、技术栈和编码规范。<strong>建议提交到 Git</strong>，以便团队成员共享项目上下文。</p>
@@ -101,28 +101,28 @@
               <div class="sub-section">
                 <h4>提问代码</h4>
                 <p>用自然语言询问代码逻辑：</p>
-                <div class="code-block"><code>opencode "这个函数是怎么处理认证的？"<br><br># 在 TUI 中用 @ 搜索文件<br>"@src/api/index.ts 里的认证逻辑是什么？"</code></div>
+                <div class="code-block"><code># 进入 opencode 后在界面内输入<br>这个函数是怎么处理认证的？<br><br># 用 @ 搜索并引用项目文件<br>@src/api/index.ts 里的认证逻辑是什么？</code></div>
               </div>
               <div class="sub-section">
                 <h4>要求修改</h4>
                 <p>直接描述你想要的变更：</p>
-                <div class="code-block"><code>opencode "把这段改成 async/await 写法"<br><br>opencode "给 /settings 路由添加认证，参考 @src/auth.ts 的实现"</code></div>
+                <div class="code-block"><code># 进入 opencode 后在界面内输入<br>把这段改成 async/await 写法<br><br>给 /settings 路由添加认证，参考 @src/auth.ts 的实现</code></div>
               </div>
               <div class="sub-section">
                 <h4>Plan / Build 模式</h4>
                 <p>按 Tab 键在计划模式和构建模式之间切换：</p>
-                <div class="code-block"><code># 计划模式 — AI 只出方案不修改代码<br>opencode plan "添加用户注册功能"<br><br># 构建模式 — AI 执行实现<br>opencode build plan.md</code></div>
+                <div class="code-block"><code># 进入 opencode 后按 Tab 键切换 Plan / Build 模式<br><br># Plan 模式：AI 只出方案，不修改代码<br>添加用户注册功能<br><br># 按 Tab 切到 Build 模式：AI 执行实现</code></div>
               </div>
               <div class="sub-section">
                 <h4>撤销 / 重做</h4>
-                <div class="code-block"><code>opencode /undo   # 撤销上一步修改<br>opencode /redo   # 重做被撤销的修改</code></div>
+                <div class="code-block"><code># 进入 opencode 后在界面内输入<br>/undo   # 撤销上一步修改<br>/redo   # 重做被撤销的修改</code></div>
               </div>
             </div>
 
             <!-- 6. 分享 -->
             <div v-if="sec.id === 'share'">
               <p class="body-text">与团队成员分享当前对话：</p>
-              <div class="code-block"><code>opencode /share</code></div>
+              <div class="code-block"><code># 进入 opencode 后在界面内输入<br>/share</code></div>
               <p class="section-note">这会生成一个链接并复制到剪贴板。接收者打开链接即可查看完整对话。对话默认<strong>不会</strong>被自动分享。</p>
             </div>
 
@@ -135,7 +135,7 @@
                 <li><strong>图片拖放</strong> — 将截图拖入终端作为上下文</li>
                 <li><strong>斜杠命令</strong> — <code>/init</code>、<code>/undo</code>、<code>/share</code> 等快捷操作</li>
                 <li><strong>模式切换</strong> — Tab 键切换 Plan/Build 模式</li>
-                <li><strong>提供商切换</strong> — <code>/connect</code> 命令切换不同模型</li>
+                <li><strong>提供商切换</strong> — 在终端用 <code>opencode auth login</code> 登录并切换模型</li>
               </ul>
             </div>
 
@@ -157,7 +157,7 @@
                 <div class="col">
                   <h4>自定义命令</h4>
                   <p>创建快捷命令：</p>
-                  <div class="code-block"><code># opencode.json<br>{ "commands": { "test": "npm run test" } }<br><br># 使用<br>opencode /test</code></div>
+                  <div class="code-block"><code># opencode.json<br>{ "commands": { "test": "npm run test" } }<br><br># 进入 opencode 后在界面内输入<br>/test</code></div>
                 </div>
                 <div class="col">
                   <h4>格式化工具</h4>
@@ -190,7 +190,7 @@
                 <div class="col">
                   <h4>Skills</h4>
                   <p>安装社区技能扩展功能：</p>
-                  <div class="code-block"><code># 在 TUI 中运行<br>/skills<br><br># 或从 opencode.json 引用<br>{ "skills": ["skill-name"] }</code></div>
+                  <div class="code-block"><code># 进入 opencode 后在界面内输入<br>/skills<br><br># 或从 opencode.json 引用<br>{ "skills": ["skill-name"] }</code></div>
                 </div>
               </div>
             </div>
@@ -217,7 +217,7 @@
       </div>
 
       <footer class="page-footer">
-        <p>基于 <a href="https://opencode.ai/docs/zh-cn" target="_blank">OpenCode 官方文档</a> 编写 (MIT 开源协议) &mdash; 教程内容为原创</p>
+        <p>基于 <a href="https://opencode.ai/docs" target="_blank">OpenCode 官方文档</a> 编写 (MIT 开源协议) &mdash; 教程内容为原创</p>
         <div class="cross-links">
           <span>相关工具：</span>
           <RouterLink to="/tool/ccswitch">CC Switch</RouterLink>
@@ -284,21 +284,21 @@ const provCodes: Record<string, string> = {
 }
 
 const scenarios = [
-  { title: '理解遗留代码', desc: '接手旧项目时，让 OpenCode 帮你分析代码结构', code: 'opencode "分析 @src/legacy 目录下的代码结构，找出主要模块和依赖关系"' },
-  { title: '添加新功能', desc: '先在 Plan 模式下设计，再切换到 Build 模式执行', code: 'opencode plan "为博客添加标签分类功能"\n# 审核计划后\nopencode build plan.md' },
-  { title: '重构优化', desc: '让 AI 帮你进行代码重构，提升代码质量', code: 'opencode "重构 @utils/helpers.ts，拆分成更小的函数，添加 TypeScript 类型"' },
-  { title: '编写测试', desc: '自动生成单元测试和集成测试', code: 'opencode "为 @services/user.ts 编写单元测试，使用 vitest，覆盖所有公共方法"' },
-  { title: '调试修复', desc: '描述 bug 现象，让 AI 定位问题', code: 'opencode "用户登录后跳转到 404 页面，检查 @pages/login 和 @router 的代码"' },
-  { title: '代码审查', desc: '让 OpenCode 审查你的代码变更', code: 'opencode "审查本次 git diff 的代码变更，指出潜在问题和改进建议"' },
+  { title: '理解遗留代码', desc: '接手旧项目时，让 OpenCode 帮你分析代码结构', code: '# 进入 opencode 后在界面内输入\n分析 @src/legacy 目录下的代码结构，找出主要模块和依赖关系' },
+  { title: '添加新功能', desc: '先在 Plan 模式下设计，再按 Tab 切到 Build 模式执行', code: '# 进入 opencode 后按 Tab 键切换 Plan / Build 模式\n为博客添加标签分类功能\n# 审核 Plan 模式给出的方案后，按 Tab 切到 Build 模式执行' },
+  { title: '重构优化', desc: '让 AI 帮你进行代码重构，提升代码质量', code: '# 进入 opencode 后在界面内输入\n重构 @utils/helpers.ts，拆分成更小的函数，添加 TypeScript 类型' },
+  { title: '编写测试', desc: '自动生成单元测试和集成测试', code: '# 进入 opencode 后在界面内输入\n为 @services/user.ts 编写单元测试，使用 vitest，覆盖所有公共方法' },
+  { title: '调试修复', desc: '描述 bug 现象，让 AI 定位问题', code: '# 进入 opencode 后在界面内输入\n用户登录后跳转到 404 页面，检查 @pages/login 和 @router 的代码' },
+  { title: '代码审查', desc: '让 OpenCode 审查你的代码变更', code: '# 进入 opencode 后在界面内输入\n审查本次 git diff 的代码变更，指出潜在问题和改进建议' },
 ]
 
 const faqs = [
   { q: 'OpenCode 与 Copilot 有什么区别？', a: 'Copilot 是 IDE 中的代码补全工具，在写代码时提供建议。OpenCode 是 AI 代理（Agent），能理解整个项目、自动执行命令、修改文件、完成任务，两者定位不同。' },
   { q: 'OpenCode 支持哪些模型？', a: '支持 Claude（Anthropic）、GPT-4（OpenAI）、Gemini（Google）、DeepSeek 等多种模型，也支持 Ollama 本地模型和 OpenCode Zen 托管服务。' },
-  { q: '安装后提示 command not found？', a: '检查全局安装路径是否在 PATH 中。npm 全局安装默认路径可能不在 PATH 中，运行 npm bin -g 查看路径。' },
-  { q: '配置文件在哪里？', a: 'macOS/Linux: ~/.config/opencode/config.json；Windows: %APPDATA%/opencode/config.json。也可以在项目根目录创建 opencode.json。' },
+  { q: '安装后提示 command not found？', a: '检查全局安装路径是否在 PATH 中。npm 全局安装默认路径可能不在 PATH 中，运行 npm config get prefix 查看安装前缀路径。' },
+  { q: '配置文件在哪里？', a: 'macOS/Linux: ~/.config/opencode/opencode.json；Windows: %APPDATA%/opencode/opencode.json。也可以在项目根目录创建 opencode.json。' },
   { q: '如何更新 OpenCode？', a: '重新运行安装命令即可：npm install -g opencode-ai@latest 或重新运行安装脚本。' },
-  { q: '可以在 Windows 上使用吗？', a: '可以。推荐通过 WSL 使用以获得最佳体验。也支持 Chocolatey、Scoop、npm 等方式直接安装。' },
+  { q: '可以在 Windows 上使用吗？', a: '可以。推荐通过 WSL 使用以获得最佳体验。也可通过 npm 直接安装；Chocolatey、Scoop 如包管理器源中已收录也可使用。' },
   { q: '如何处理敏感信息？', a: 'OpenCode 不会自动分享对话内容。/share 命令需要手动触发。API 密钥存储在本地配置文件中。' },
 ]
 </script>
