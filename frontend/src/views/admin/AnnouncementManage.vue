@@ -10,6 +10,28 @@
 
     <el-tabs v-model="activeTab">
       <el-tab-pane label="公告管理" name="announcements">
+        <section v-if="pushTasks.length" class="data-panel push-log-panel">
+          <div class="panel-header push-log-head">
+            <div>
+              <strong>推送日志</strong>
+              <span class="muted">发送后可关闭弹窗，结果会在这里更新。</span>
+            </div>
+            <el-button size="small" text @click="pushTasks = []">清空</el-button>
+          </div>
+          <div class="push-task-list">
+            <div v-for="task in pushTasks" :key="task.id" class="push-task" :class="task.status">
+              <span class="push-task-dot" />
+              <div class="push-task-main">
+                <strong>{{ task.title }}</strong>
+                <span>{{ task.target }}</span>
+                <small>{{ task.startedAt }} · {{ task.detail }}</small>
+              </div>
+              <el-tag size="small" :type="task.status === 'success' ? 'success' : (task.status === 'error' ? 'danger' : 'warning')">
+                {{ task.status === 'success' ? '成功' : (task.status === 'error' ? '失败' : '发送中') }}
+              </el-tag>
+            </div>
+          </div>
+        </section>
         <section class="data-panel">
           <div class="panel-header ann-toolbar">
             <div class="ann-filters">
@@ -209,11 +231,69 @@
                 style="width: 220px"
               />
             </div>
-            <el-button type="primary" size="small" :icon="Plus" @click="openAddSub">添加订阅者</el-button>
+            <div class="ann-batch-actions">
+              <el-button size="small" plain :icon="Plus" @click="openGroupCreate">新增分组</el-button>
+              <el-button type="primary" size="small" :icon="Plus" @click="openAddSub">添加订阅者</el-button>
+            </div>
           </div>
           <div class="panel-body">
+            <div class="group-board" v-loading="loadingGroups">
+              <div class="group-board-head">
+                <div>
+                  <strong>订阅者分组</strong>
+                  <span class="muted">拖动邮箱到分组卡片，或点「编辑成员」精细调整。</span>
+                </div>
+                <span class="muted">{{ groups.length }} 个分组</span>
+              </div>
+              <div v-if="groups.length" class="group-list">
+                <article
+                  v-for="group in groups"
+                  :key="group.id"
+                  class="group-card"
+                  :class="{ over: dragOverGroupId === group.id }"
+                  @dragover.prevent
+                  @dragenter.prevent="dragOverGroupId = group.id"
+                  @dragleave="dragOverGroupId = null"
+                  @drop="dropSubscriberToGroup(group)"
+                >
+                  <div class="group-card-head">
+                    <div>
+                      <strong>{{ group.name }}</strong>
+                      <span>{{ group.memberCount }} 人</span>
+                    </div>
+                    <div class="group-card-actions">
+                      <el-button size="small" text type="primary" @click="openGroupEdit(group)">编辑成员</el-button>
+                      <el-button size="small" text @click="renameGroup(group)">重命名</el-button>
+                      <el-button size="small" text type="danger" @click="removeGroup(group)">删除</el-button>
+                    </div>
+                  </div>
+                  <div v-if="groupMembers(group).length" class="group-members">
+                    <span v-for="sub in groupMembers(group)" :key="sub.id" class="member-chip">
+                      {{ sub.remark || sub.email }}
+                      <button type="button" title="移出分组" @click="removeMemberFromGroup(group, sub.id)">×</button>
+                    </span>
+                  </div>
+                  <div v-else class="group-empty">把订阅者邮箱拖到这里</div>
+                </article>
+              </div>
+              <div v-else class="group-empty-board">
+                暂无分组，先点右上角「新增分组」。
+              </div>
+            </div>
             <el-table :data="filteredSubscribers" style="width: 100%" v-loading="loadingSubs">
-              <el-table-column prop="email" label="邮箱" min-width="220" />
+              <el-table-column label="邮箱" min-width="220">
+                <template #default="{ row }">
+                  <div
+                    class="sub-email-drag"
+                    draggable="true"
+                    @dragstart="startDragSubscriber(row, $event)"
+                    @dragend="clearDragSubscriber"
+                  >
+                    <span class="drag-handle">⋮⋮</span>
+                    <span>{{ row.email }}</span>
+                  </div>
+                </template>
+              </el-table-column>
               <el-table-column label="备注" min-width="160">
                 <template #default="{ row }">
                   <el-input
@@ -267,15 +347,46 @@
       </template>
     </el-dialog>
 
+    <el-dialog v-model="groupDialogVisible" :title="editingGroupId ? '编辑分组成员' : '新增分组'" width="560px">
+      <el-form label-position="top">
+        <el-form-item label="分组名称">
+          <el-input v-model="groupFormName" placeholder="如：内测用户 / 年费会员 / 朋友" @keyup.enter="submitGroup" />
+        </el-form-item>
+        <el-form-item label="分组成员">
+          <div class="group-member-picker">
+            <div v-if="!subscribers.length" class="muted">当前还没有订阅者。</div>
+            <el-checkbox-group v-else v-model="groupFormMemberIds">
+              <el-checkbox v-for="s in subscribers" :key="s.id" :value="s.id" class="push-item">
+                {{ s.email }}<span v-if="s.remark" class="muted"> · {{ s.remark }}</span>
+              </el-checkbox>
+            </el-checkbox-group>
+          </div>
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="groupDialogVisible = false">取消</el-button>
+        <el-button type="primary" :loading="savingGroup" @click="submitGroup">保存分组</el-button>
+      </template>
+    </el-dialog>
+
     <el-dialog v-model="pushVisible" title="推送公告" width="500px">
       <p class="muted" style="margin-top:0">
         推送「<strong>{{ pushRow?.title }}</strong>」到订阅者邮箱。
       </p>
       <el-radio-group v-model="pushMode" style="margin-bottom: 14px">
         <el-radio value="all">全部已订阅 ({{ activeSubscribers.length }})</el-radio>
+        <el-radio value="group">指定分组</el-radio>
         <el-radio value="pick">指定订阅者</el-radio>
       </el-radio-group>
-      <div v-if="pushMode === 'pick'" class="push-picker">
+      <div v-if="pushMode === 'group'" class="push-picker">
+        <div v-if="!groups.length" class="muted">还没有创建分组，可到订阅者页新建。</div>
+        <el-checkbox-group v-else v-model="pushGroupIds">
+          <el-checkbox v-for="g in groups" :key="g.id" :value="g.id" class="push-item">
+            {{ g.name }} ({{ g.memberCount }} 人)
+          </el-checkbox>
+        </el-checkbox-group>
+      </div>
+      <div v-else-if="pushMode === 'pick'" class="push-picker">
         <div v-if="!activeSubscribers.length" class="muted">当前没有可推送的已订阅邮箱。</div>
         <el-checkbox-group v-else v-model="pushTargets">
           <el-checkbox v-for="s in activeSubscribers" :key="s.id" :value="s.email" class="push-item">
@@ -288,10 +399,10 @@
         <el-button
           type="warning"
           :loading="pushing"
-          :disabled="pushMode === 'pick' && !pushTargets.length"
+          :disabled="(pushMode === 'pick' && !pushTargets.length) || (pushMode === 'group' && !pushGroupIds.length)"
           @click="confirmPush"
         >
-          确认推送{{ pushMode === 'pick' ? ` (${pushTargets.length})` : '' }}
+          确认推送
         </el-button>
       </template>
     </el-dialog>
@@ -391,9 +502,47 @@ const form = ref<SaveAnnouncementRequest>({
 const pushVisible = ref(false)
 const pushing = ref(false)
 const pushRow = ref<AnnouncementRow | null>(null)
-const pushMode = ref<'all' | 'pick'>('all')
+const pushMode = ref<'all' | 'group' | 'pick'>('all')
 const pushTargets = ref<string[]>([])
+const pushGroupIds = ref<number[]>([])
 const activeSubscribers = computed(() => subscribers.value.filter(s => s.status === '已订阅'))
+
+type PushTask = {
+  id: number
+  title: string
+  target: string
+  status: 'pending' | 'success' | 'error'
+  startedAt: string
+  detail: string
+}
+const pushTasks = ref<PushTask[]>([])
+let pushTaskSeq = 1
+
+function nowText() {
+  return new Date().toLocaleTimeString('zh-CN', { hour12: false })
+}
+
+function addPushTask(title: string, target: string) {
+  const task: PushTask = {
+    id: pushTaskSeq++,
+    title,
+    target,
+    status: 'pending',
+    startedAt: nowText(),
+    detail: '请求已提交，等待服务器返回结果'
+  }
+  pushTasks.value.unshift(task)
+  return task
+}
+
+function targetLabel(mode: 'all' | 'group' | 'pick', emails: string[], groupIds: number[]) {
+  if (mode === 'pick') return `指定订阅者 ${emails.length} 人`
+  if (mode === 'group') {
+    const names = groups.value.filter(g => groupIds.includes(g.id)).map(g => g.name)
+    return names.length ? `指定分组：${names.join('、')}` : `指定分组 ${groupIds.length} 个`
+  }
+  return `全部已订阅 ${activeSubscribers.value.length} 人`
+}
 
 // 订阅者按状态分组筛选 + 关键词查询（纯客户端过滤）
 const subStatusFilter = ref('all')
@@ -419,6 +568,128 @@ const filteredSubscribers = computed(() => {
     return true
   })
 })
+
+// 订阅者分组：拖拽落组 + 弹窗精细编辑
+const loadingGroups = ref(false)
+const savingGroup = ref(false)
+const groupDialogVisible = ref(false)
+const editingGroupId = ref<number | null>(null)
+const groupFormName = ref('')
+const groupFormMemberIds = ref<number[]>([])
+const draggingSubscriberId = ref<number | null>(null)
+const dragOverGroupId = ref<number | null>(null)
+
+function groupMembers(group: SubscriberGroupRow) {
+  const ids = new Set(group.memberIds || [])
+  return subscribers.value.filter(s => ids.has(s.id))
+}
+
+function openGroupCreate() {
+  editingGroupId.value = null
+  groupFormName.value = ''
+  groupFormMemberIds.value = []
+  groupDialogVisible.value = true
+}
+
+function openGroupEdit(group: SubscriberGroupRow) {
+  editingGroupId.value = group.id
+  groupFormName.value = group.name
+  groupFormMemberIds.value = [...(group.memberIds || [])]
+  groupDialogVisible.value = true
+}
+
+async function submitGroup() {
+  const name = groupFormName.value.trim()
+  if (!name) {
+    ElMessage.warning('请填写分组名称')
+    return
+  }
+  savingGroup.value = true
+  try {
+    let id = editingGroupId.value
+    if (id) {
+      await adminApi.renameGroup(id, name)
+    } else {
+      const res = await adminApi.createGroup(name)
+      id = Number(res.data?.data?.id)
+    }
+    if (id) await adminApi.setGroupMembers(id, groupFormMemberIds.value)
+    ElMessage.success(editingGroupId.value ? '分组已保存' : '分组已创建')
+    groupDialogVisible.value = false
+    await loadGroups()
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || '保存分组失败')
+  } finally {
+    savingGroup.value = false
+  }
+}
+
+async function renameGroup(group: SubscriberGroupRow) {
+  try {
+    const { value } = await ElMessageBox.prompt('请输入新的分组名称', '重命名分组', {
+      inputValue: group.name,
+      confirmButtonText: '保存',
+      cancelButtonText: '取消',
+      inputValidator: v => !!String(v || '').trim() || '分组名称不能为空'
+    })
+    await adminApi.renameGroup(group.id, String(value).trim())
+    ElMessage.success('已重命名')
+    await loadGroups()
+  } catch (e: any) {
+    if (e !== 'cancel' && e !== 'close') ElMessage.error(e?.response?.data?.message || '重命名失败')
+  }
+}
+
+async function removeGroup(group: SubscriberGroupRow) {
+  try {
+    await ElMessageBox.confirm(`确定删除分组「${group.name}」？成员不会被删除。`, '确认删除', { type: 'warning' })
+  } catch { return }
+  try {
+    await adminApi.deleteGroup(group.id)
+    ElMessage.success('分组已删除')
+    await loadGroups()
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || '删除分组失败')
+  }
+}
+
+function startDragSubscriber(row: SubscriberRow, event: DragEvent) {
+  draggingSubscriberId.value = row.id
+  event.dataTransfer?.setData('text/plain', String(row.id))
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = 'copy'
+}
+
+function clearDragSubscriber() {
+  draggingSubscriberId.value = null
+  dragOverGroupId.value = null
+}
+
+async function dropSubscriberToGroup(group: SubscriberGroupRow) {
+  const subscriberId = draggingSubscriberId.value
+  clearDragSubscriber()
+  if (!subscriberId) return
+  if ((group.memberIds || []).includes(subscriberId)) {
+    ElMessage.info('该订阅者已在这个分组里')
+    return
+  }
+  try {
+    await adminApi.setGroupMembers(group.id, [...(group.memberIds || []), subscriberId])
+    ElMessage.success('已加入分组')
+    await loadGroups()
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || '加入分组失败')
+  }
+}
+
+async function removeMemberFromGroup(group: SubscriberGroupRow, subscriberId: number) {
+  try {
+    await adminApi.setGroupMembers(group.id, (group.memberIds || []).filter(id => id !== subscriberId))
+    ElMessage.success('已移出分组')
+    await loadGroups()
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || '移出失败')
+  }
+}
 
 // 邮件设置
 const mail = ref<MailSettingRow>({
@@ -562,19 +833,29 @@ async function save(mode: 'publish' | 'draft') {
   // 仅新建+发布(有效)+勾选了开关时才带 pushEmail=true；暂存/编辑一律不推
   const willPush = !isDraft && !editing.value && status === '有效' && pushEmailOnPublish.value
   const payload = { ...form.value, status, pushEmail: willPush }
+  const task = willPush ? addPushTask(form.value.title.trim(), targetLabel('all', [], [])) : null
   if (isDraft) { draftSaving.value = true } else { saving.value = true }
   try {
     if (editing.value && editId.value != null) {
       await adminApi.updateAnnouncement(editId.value, payload)
       ElMessage.success(isDraft ? '已暂存为草稿' : '已保存')
     } else {
-      await adminApi.createAnnouncement(payload)
+      const res = await adminApi.createAnnouncement(payload)
       ElMessage.success(isDraft ? '已暂存为草稿，可稍后编辑发布'
-        : (status === '有效' ? (willPush ? '已发布，将推送给订阅者' : '已发布（未推送邮件）') : '已保存'))
+        : (status === '有效' ? (willPush ? '已发布，推送结果见日志' : '已发布（未推送邮件）') : '已保存'))
+      if (task) {
+        const count = res.data?.data?.lastPushRecipients ?? 0
+        task.status = 'success'
+        task.detail = count > 0 ? `后台已记录推送给 ${count} 位订阅者` : '公告已发布；邮件服务未开启或暂无可推送邮箱'
+      }
     }
     activeTab.value = 'announcements'
     await loadAnnouncements()
   } catch (e: any) {
+    if (task) {
+      task.status = 'error'
+      task.detail = e?.response?.data?.message || '发布或推送失败'
+    }
     ElMessage.error(e?.response?.data?.message || '操作失败')
   } finally {
     saving.value = false
@@ -589,21 +870,34 @@ function openPush(row: AnnouncementRow) {
   pushRow.value = row
   pushMode.value = 'all'
   pushTargets.value = []
+  pushGroupIds.value = []
   pushVisible.value = true
 }
 
 async function confirmPush() {
   if (!pushRow.value) return
-  pushing.value = true
+  const row = pushRow.value
+  const mode = pushMode.value
+  const emails = mode === 'pick' ? [...pushTargets.value] : []
+  const groupIds = mode === 'group' ? [...pushGroupIds.value] : []
+  const task = addPushTask(row.title, targetLabel(mode, emails, groupIds))
+  pushVisible.value = false
+  activeTab.value = 'announcements'
+  pushing.value = false
   try {
-    const emails = pushMode.value === 'pick' ? pushTargets.value : undefined
-    const res = await adminApi.pushAnnouncement(pushRow.value.id, { emails })
+    const res = await adminApi.pushAnnouncement(row.id, {
+      emails: mode === 'pick' ? emails : undefined,
+      groupIds: mode === 'group' ? groupIds : undefined
+    })
     const count = res.data?.data?.recipients ?? 0
-    ElMessage.success(count > 0 ? `已推送给 ${count} 位订阅者` : '推送完成（当前无可推送邮箱或邮件服务未开启）')
-    pushVisible.value = false
+    task.status = 'success'
+    task.detail = count > 0 ? `已推送给 ${count} 位订阅者` : '推送完成，当前无可推送邮箱或邮件服务未开启'
+    ElMessage.success(task.detail)
     await loadAnnouncements()
   } catch (e: any) {
-    ElMessage.error(e?.response?.data?.message || '推送失败')
+    task.status = 'error'
+    task.detail = e?.response?.data?.message || '推送失败'
+    ElMessage.error(task.detail)
   } finally {
     pushing.value = false
   }
@@ -688,9 +982,13 @@ const batchPushGroupIds = ref<number[]>([])
 const groups = ref<SubscriberGroupRow[]>([])
 
 async function loadGroups() {
+  loadingGroups.value = true
   try {
     groups.value = await adminApi.groups()
   } catch { /* 忽略 */ }
+  finally {
+    loadingGroups.value = false
+  }
 }
 
 function openBatchPush() {
@@ -704,19 +1002,28 @@ function openBatchPush() {
 async function confirmBatchPush() {
   const ids = selectedRows.value.map(r => r.id)
   if (!ids.length) return
-  batchPushing.value = true
+  const mode = batchPushMode.value
+  const emails = mode === 'pick' ? [...batchPushTargets.value] : []
+  const groupIds = mode === 'group' ? [...batchPushGroupIds.value] : []
+  const task = addPushTask(`批量推送 ${ids.length} 条公告`, targetLabel(mode, emails, groupIds))
+  batchPushVisible.value = false
+  activeTab.value = 'announcements'
+  batchPushing.value = false
   try {
     const opts: { emails?: string[]; groupIds?: number[] } = {}
-    if (batchPushMode.value === 'pick') opts.emails = batchPushTargets.value
-    else if (batchPushMode.value === 'group') opts.groupIds = batchPushGroupIds.value
+    if (mode === 'pick') opts.emails = emails
+    else if (mode === 'group') opts.groupIds = groupIds
     const res = await adminApi.batchPushAnnouncements(ids, opts)
     const pushed = res.data?.data?.announcements ?? ids.length
     const recipients = res.data?.data?.recipients ?? 0
-    ElMessage.success(`已推送 ${pushed} 条公告给 ${recipients} 位收件人`)
-    batchPushVisible.value = false
+    task.status = 'success'
+    task.detail = `已推送 ${pushed} 条公告给 ${recipients} 位收件人`
+    ElMessage.success(task.detail)
     await loadAnnouncements()
   } catch (e: any) {
-    ElMessage.error(e?.response?.data?.message || '批量推送失败')
+    task.status = 'error'
+    task.detail = e?.response?.data?.message || '批量推送失败'
+    ElMessage.error(task.detail)
   } finally {
     batchPushing.value = false
   }
@@ -744,6 +1051,7 @@ async function submitAddSub() {
     ElMessage.success('已添加订阅者')
     addSubVisible.value = false
     await loadSubscribers()
+    await loadGroups()
   } catch (e: any) {
     ElMessage.error(e?.response?.data?.message || '添加失败')
   } finally {
@@ -756,6 +1064,7 @@ async function setSubStatus(row: SubscriberRow, status: string) {
     await adminApi.updateSubscriberStatus(row.id, status)
     ElMessage.success('已更新状态')
     await loadSubscribers()
+    await loadGroups()
   } catch (e: any) {
     ElMessage.error(e?.response?.data?.message || '操作失败')
   }
@@ -786,6 +1095,7 @@ async function removeSub(row: SubscriberRow) {
     await adminApi.deleteSubscriber(row.id)
     ElMessage.success('已删除')
     await loadSubscribers()
+    await loadGroups()
   } catch {
     ElMessage.error('删除失败')
   }
@@ -830,5 +1140,48 @@ onMounted(() => {
 .push-item { display: flex; width: 100%; margin: 0 0 6px; }
 .push-log { display: flex; flex-direction: column; gap: 3px; }
 .push-log-meta { font-size: 12px; color: #909399; }
+.push-log-panel { margin-bottom: 14px; }
+.push-log-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 0; }
+.push-log-head > div { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.push-task-list { display: grid; gap: 8px; padding: 12px 16px 16px; }
+.push-task {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 8px; border: 1px solid #ebeef5; background: #fff;
+}
+.push-task.pending { background: #fdf6ec; border-color: #faecd8; }
+.push-task.success { background: #f0f9eb; border-color: #e1f3d8; }
+.push-task.error { background: #fef0f0; border-color: #fde2e2; }
+.push-task-dot { width: 8px; height: 8px; border-radius: 50%; background: #e6a23c; }
+.push-task.success .push-task-dot { background: #67c23a; }
+.push-task.error .push-task-dot { background: #f56c6c; }
+.push-task-main { min-width: 0; display: grid; gap: 2px; }
+.push-task-main strong, .push-task-main span, .push-task-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.push-task-main span { font-size: 12px; color: #606266; }
+.push-task-main small { font-size: 12px; color: #909399; }
+.group-board { margin-bottom: 16px; padding: 14px; border: 1px solid #ebeef5; border-radius: 8px; background: #fafafa; }
+.group-board-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.group-board-head > div { display: grid; gap: 2px; }
+.group-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.group-card {
+  min-height: 118px; padding: 12px; border-radius: 8px; border: 1px solid #dcdfe6;
+  background: #fff; transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+.group-card.over { border-color: #409eff; box-shadow: 0 8px 24px rgba(64, 158, 255, 0.16); transform: translateY(-1px); }
+.group-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+.group-card-head strong { display: block; color: #303133; }
+.group-card-head span { font-size: 12px; color: #909399; }
+.group-card-actions { display: flex; gap: 2px; flex-wrap: wrap; justify-content: flex-end; }
+.group-members { display: flex; flex-wrap: wrap; gap: 6px; }
+.member-chip {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+  padding: 3px 8px; border-radius: 999px; background: #f4f4f5; color: #606266; font-size: 12px;
+}
+.member-chip button { border: 0; background: transparent; color: #909399; cursor: pointer; padding: 0; font-size: 14px; line-height: 1; }
+.member-chip button:hover { color: #f56c6c; }
+.group-empty, .group-empty-board { color: #909399; font-size: 13px; border: 1px dashed #dcdfe6; border-radius: 8px; padding: 18px 10px; text-align: center; }
+.group-member-picker { max-height: 300px; overflow-y: auto; border: 1px solid #ebeef5; border-radius: 8px; padding: 10px 14px; }
+.sub-email-drag { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; cursor: grab; }
+.sub-email-drag:active { cursor: grabbing; }
+.drag-handle { color: #c0c4cc; font-size: 13px; letter-spacing: -2px; }
 </style>
 

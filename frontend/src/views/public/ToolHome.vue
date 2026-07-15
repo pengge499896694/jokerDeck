@@ -1782,10 +1782,20 @@ onMounted(async () => {
 .showcase-scroll {
   display: flex; flex-direction: column; gap: 10px;
   max-height: min(34vh, 320px); overflow-y: auto; overscroll-behavior: contain;
-  padding-right: 4px; scrollbar-width: thin;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--accent) 42%, transparent) transparent;
 }
-.showcase-scroll::-webkit-scrollbar { width: 6px; }
-.showcase-scroll::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text-muted) 35%, transparent); border-radius: 999px; }
+.showcase-scroll::-webkit-scrollbar { width: 8px; }
+.showcase-scroll::-webkit-scrollbar-track { background: transparent; }
+.showcase-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 42%, transparent);
+  background-clip: content-box;
+}
+.showcase-scroll::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--accent) 72%, transparent); background-clip: content-box; }
+.showcase-scroll::-webkit-scrollbar-corner { background: transparent; }
 .showcase-item {
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
   padding: 10px 12px; border-radius: 10px; text-align: left; width: 100%;
