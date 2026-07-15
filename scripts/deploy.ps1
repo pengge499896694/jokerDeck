@@ -47,9 +47,15 @@ Set-Location -LiteralPath $RootDir
 $tarName = "jokerdeck-deploy.tar.gz"
 $exclude = @(
   "--exclude=.git",
+  "--exclude=.claude",
+  "--exclude=codex-model-manager",
   "--exclude=frontend\node_modules",
   "--exclude=scripts",
   "--exclude=*.log",
+  "--exclude=gen_*.py",
+  "--exclude=tmp_*",
+  "--exclude=problem.md",
+  "--exclude=jokerdeck-manual.tar.gz",
   "--exclude=CLAUDE_SETUP_INTEGRATION.md"
 )
 

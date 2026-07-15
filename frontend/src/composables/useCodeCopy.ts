@@ -1,5 +1,6 @@
 import { onMounted, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { copyToClipboard } from '../utils/clipboard'
 
 export function useCodeCopy() {
   let observer: MutationObserver | null = null
@@ -27,22 +28,12 @@ export function useCodeCopy() {
         }
         wrap.appendChild(btn)
 
-        btn.addEventListener('click', () => {
+        btn.addEventListener('click', async () => {
           const codeEl = el.querySelector('code')
           const text = codeEl?.innerText || codeEl?.textContent || ''
           if (!text) { ElMessage.warning('无可复制内容'); return }
-          try {
-            navigator.clipboard.writeText(text)
-            ElMessage.success('代码已复制')
-          } catch {
-            const ta = document.createElement('textarea')
-            ta.value = text
-            document.body.appendChild(ta)
-            ta.select()
-            document.execCommand('copy')
-            document.body.removeChild(ta)
-            ElMessage.success('代码已复制')
-          }
+          if (await copyToClipboard(text)) ElMessage.success('代码已复制')
+          else ElMessage.error('复制失败，请手动选中复制')
         })
       })
     }

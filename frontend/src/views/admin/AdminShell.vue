@@ -30,10 +30,17 @@
           <el-icon><Monitor /></el-icon>
           <span>IP 管理</span>
         </el-menu-item>
-        <el-menu-item index="/admin/announcements">
-          <el-icon><Bell /></el-icon>
-          <span>公告推送</span>
-        </el-menu-item>
+        <el-sub-menu index="content">
+          <template #title>
+            <el-icon><Bell /></el-icon>
+            <span>内容运营</span>
+          </template>
+          <el-menu-item index="/admin/announcements">公告推送</el-menu-item>
+          <el-menu-item index="/admin/documents">配置文档</el-menu-item>
+          <el-menu-item index="/admin/wool-tokens">羊毛 Token</el-menu-item>
+          <el-menu-item index="/admin/knowledge">知识教学</el-menu-item>
+          <el-menu-item index="/admin/site-settings">网站介绍</el-menu-item>
+        </el-sub-menu>
       </el-menu>
     </el-aside>
 

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <section>
     <div class="toolbar">
       <div>
@@ -11,8 +11,49 @@
     <el-tabs v-model="activeTab">
       <el-tab-pane label="公告管理" name="announcements">
         <section class="data-panel">
+          <div class="panel-header ann-toolbar">
+            <div class="ann-filters">
+              <el-radio-group v-model="statusFilter" size="small">
+                <el-radio-button v-for="opt in statusFilterOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }} ({{ statusCount(opt.value) }})
+                </el-radio-button>
+              </el-radio-group>
+              <el-input
+                v-model="keyword"
+                size="small"
+                clearable
+                placeholder="搜索标题 / 分类"
+                :prefix-icon="Search"
+                style="width: 220px"
+              />
+            </div>
+            <div class="ann-batch-actions">
+              <el-button size="small" plain @click="selectAllValid">一键选中有效 ({{ validCount }})</el-button>
+              <el-button
+                type="warning"
+                size="small"
+                plain
+                :disabled="!selectedRows.length"
+                @click="openBatchPush"
+              >
+                批量推送{{ selectedRows.length ? ` (${selectedRows.length})` : '' }}
+              </el-button>
+              <el-button
+                type="danger"
+                size="small"
+                plain
+                :icon="Delete"
+                :disabled="!selectedRows.length"
+                :loading="batchDeleting"
+                @click="batchRemove"
+              >
+                批量删除{{ selectedRows.length ? ` (${selectedRows.length})` : '' }}
+              </el-button>
+            </div>
+          </div>
           <div class="panel-body">
-            <el-table :data="announcements" style="width: 100%" v-loading="loading">
+            <el-table ref="annTableRef" :data="filteredAnnouncements" style="width: 100%" v-loading="loading" @selection-change="onSelectionChange">
+              <el-table-column type="selection" width="46" />
               <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip />
               <el-table-column prop="category" label="分类" width="130" />
               <el-table-column label="状态" width="110">
@@ -84,11 +125,17 @@
               <RichEditor v-model="form.content" placeholder="填写公告正文，可加粗、插图、贴链接…" />
             </el-form-item>
             <div class="editor-actions">
-              <el-button @click="cancelEdit">取消</el-button>
-              <el-button :loading="draftSaving" @click="saveDraft">暂存草稿</el-button>
-              <el-button type="primary" :loading="saving" @click="submit">
-                {{ editing ? '保存' : '发布并推送' }}
-              </el-button>
+              <label v-if="!editing" class="push-toggle">
+                <el-switch v-model="pushEmailOnPublish" />
+                <span class="push-toggle-text">发布时同时邮件推送给订阅者</span>
+              </label>
+              <div class="editor-actions-btns">
+                <el-button @click="cancelEdit">取消</el-button>
+                <el-button :loading="draftSaving" @click="saveDraft">暂存草稿</el-button>
+                <el-button type="primary" :loading="saving" @click="submit">
+                  {{ editing ? '保存' : (pushEmailOnPublish ? '发布并推送' : '仅发布') }}
+                </el-button>
+              </div>
             </div>
           </el-form>
         </section>
@@ -147,12 +194,37 @@
       <el-tab-pane :label="`订阅者 (${subscribers.length})`" name="subscribers">
         <section class="data-panel">
           <div class="panel-header sub-toolbar">
-            <span class="muted">手动添加的订阅者无需邮箱验证码，直接加入推送列表。</span>
+            <div class="ann-filters">
+              <el-radio-group v-model="subStatusFilter" size="small">
+                <el-radio-button v-for="opt in subStatusFilterOptions" :key="opt.value" :value="opt.value">
+                  {{ opt.label }} ({{ subStatusCount(opt.value) }})
+                </el-radio-button>
+              </el-radio-group>
+              <el-input
+                v-model="subKeyword"
+                size="small"
+                clearable
+                placeholder="搜索邮箱 / 备注"
+                :prefix-icon="Search"
+                style="width: 220px"
+              />
+            </div>
             <el-button type="primary" size="small" :icon="Plus" @click="openAddSub">添加订阅者</el-button>
           </div>
           <div class="panel-body">
-            <el-table :data="subscribers" style="width: 100%" v-loading="loadingSubs">
-              <el-table-column prop="email" label="邮箱" min-width="240" />
+            <el-table :data="filteredSubscribers" style="width: 100%" v-loading="loadingSubs">
+              <el-table-column prop="email" label="邮箱" min-width="220" />
+              <el-table-column label="备注" min-width="160">
+                <template #default="{ row }">
+                  <el-input
+                    v-model="row.remark"
+                    size="small"
+                    placeholder="点此备注名称"
+                    @blur="saveRemark(row)"
+                    @keyup.enter="saveRemark(row)"
+                  />
+                </template>
+              </el-table-column>
               <el-table-column label="状态" width="120">
                 <template #default="{ row }">
                   <el-tag :type="subStatusType(row.status)" size="small">{{ row.status }}</el-tag>
@@ -223,14 +295,52 @@
         </el-button>
       </template>
     </el-dialog>
+
+    <el-dialog v-model="batchPushVisible" title="批量推送公告" width="520px">
+      <p class="muted" style="margin-top:0">
+        将把选中的 <strong>{{ selectedRows.length }}</strong> 条公告分别推送给下列收件人（每条各发一封，收件人自动去重）。
+      </p>
+      <el-radio-group v-model="batchPushMode" style="margin-bottom: 14px">
+        <el-radio value="all">全部已订阅 ({{ activeSubscribers.length }})</el-radio>
+        <el-radio value="group">指定分组</el-radio>
+        <el-radio value="pick">指定订阅者</el-radio>
+      </el-radio-group>
+      <div v-if="batchPushMode === 'group'" class="push-picker">
+        <div v-if="!groups.length" class="muted">还没有创建分组，可到订阅者分组里新建。</div>
+        <el-checkbox-group v-else v-model="batchPushGroupIds">
+          <el-checkbox v-for="g in groups" :key="g.id" :value="g.id" class="push-item">
+            {{ g.name }} ({{ g.memberCount }} 人)
+          </el-checkbox>
+        </el-checkbox-group>
+      </div>
+      <div v-else-if="batchPushMode === 'pick'" class="push-picker">
+        <div v-if="!activeSubscribers.length" class="muted">当前没有可推送的已订阅邮箱。</div>
+        <el-checkbox-group v-else v-model="batchPushTargets">
+          <el-checkbox v-for="s in activeSubscribers" :key="s.id" :value="s.email" class="push-item">
+            {{ s.email }}<span v-if="s.remark" class="muted"> · {{ s.remark }}</span>
+          </el-checkbox>
+        </el-checkbox-group>
+      </div>
+      <template #footer>
+        <el-button @click="batchPushVisible = false">取消</el-button>
+        <el-button
+          type="warning"
+          :loading="batchPushing"
+          :disabled="(batchPushMode === 'pick' && !batchPushTargets.length) || (batchPushMode === 'group' && !batchPushGroupIds.length)"
+          @click="confirmBatchPush"
+        >
+          确认推送{{ selectedRows.length ? ` (${selectedRows.length} 条)` : '' }}
+        </el-button>
+      </template>
+    </el-dialog>
   </section>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
-import { adminApi, type AnnouncementRow, type SubscriberRow, type SaveAnnouncementRequest, type MailSettingRow } from '../../api/admin'
+import { Plus, Delete, Search } from '@element-plus/icons-vue'
+import { adminApi, type AnnouncementRow, type SubscriberRow, type SaveAnnouncementRequest, type MailSettingRow, type SubscriberGroupRow } from '../../api/admin'
 import { getAuthUser } from '../../api/auth'
 import RichEditor from '../../components/RichEditor.vue'
 
@@ -242,10 +352,37 @@ const subscribers = ref<SubscriberRow[]>([])
 const loading = ref(false)
 const loadingSubs = ref(false)
 
+// 公告按状态分组筛选 + 关键词查询（全量已在前端，纯客户端过滤）
+const statusFilter = ref('all')
+const keyword = ref('')
+const statusFilterOptions = [
+  { label: '全部', value: 'all' },
+  { label: '有效', value: '有效' },
+  { label: '草稿', value: '草稿' },
+  { label: '已失效', value: '已失效' }
+]
+function statusCount(value: string) {
+  if (value === 'all') return announcements.value.length
+  return announcements.value.filter(a => a.status === value).length
+}
+const filteredAnnouncements = computed(() => {
+  const kw = keyword.value.trim().toLowerCase()
+  return announcements.value.filter(a => {
+    if (statusFilter.value !== 'all' && a.status !== statusFilter.value) return false
+    if (kw) {
+      const hay = `${a.title || ''} ${a.category || ''}`.toLowerCase()
+      if (!hay.includes(kw)) return false
+    }
+    return true
+  })
+})
+
 const editing = ref(false)
 const saving = ref(false)
 const draftSaving = ref(false)
 const editId = ref<number | null>(null)
+// 发布时是否同时邮件推送，默认关闭（单纯发公告不打扰订阅者）
+const pushEmailOnPublish = ref(false)
 const form = ref<SaveAnnouncementRequest>({
   title: '', category: '羊毛福利', content: '', status: '有效', expiresAt: null, createdBy: ''
 })
@@ -257,6 +394,31 @@ const pushRow = ref<AnnouncementRow | null>(null)
 const pushMode = ref<'all' | 'pick'>('all')
 const pushTargets = ref<string[]>([])
 const activeSubscribers = computed(() => subscribers.value.filter(s => s.status === '已订阅'))
+
+// 订阅者按状态分组筛选 + 关键词查询（纯客户端过滤）
+const subStatusFilter = ref('all')
+const subKeyword = ref('')
+const subStatusFilterOptions = [
+  { label: '全部', value: 'all' },
+  { label: '已订阅', value: '已订阅' },
+  { label: '已退订', value: '已退订' },
+  { label: '已拉黑', value: '已拉黑' }
+]
+function subStatusCount(value: string) {
+  if (value === 'all') return subscribers.value.length
+  return subscribers.value.filter(s => s.status === value).length
+}
+const filteredSubscribers = computed(() => {
+  const kw = subKeyword.value.trim().toLowerCase()
+  return subscribers.value.filter(s => {
+    if (subStatusFilter.value !== 'all' && s.status !== subStatusFilter.value) return false
+    if (kw) {
+      const hay = `${s.email || ''} ${s.remark || ''}`.toLowerCase()
+      if (!hay.includes(kw)) return false
+    }
+    return true
+  })
+})
 
 // 邮件设置
 const mail = ref<MailSettingRow>({
@@ -326,7 +488,12 @@ async function sendTest() {
 async function loadAnnouncements() {
   loading.value = true
   try {
-    announcements.value = await adminApi.announcements()
+    const rows = await adminApi.announcements()
+    // requestOrMock 在请求失败时返回空数组；仅在真拿到数据或本地本来就为空时才覆盖，
+    // 避免一次网络抖动把整张列表清空，造成“删除后列表变空”的错觉
+    if (rows.length || !announcements.value.length) {
+      announcements.value = rows
+    }
   } finally {
     loading.value = false
   }
@@ -335,7 +502,11 @@ async function loadAnnouncements() {
 async function loadSubscribers() {
   loadingSubs.value = true
   try {
-    subscribers.value = await adminApi.subscribers()
+    const rows = await adminApi.subscribers()
+    // 加载失败时 requestOrMock 会返回空数组；此时若已有数据则保留，避免"首次进入只剩空/少量"的错觉
+    if (rows.length || !subscribers.value.length) {
+      subscribers.value = rows
+    }
   } finally {
     loadingSubs.value = false
   }
@@ -344,6 +515,7 @@ async function loadSubscribers() {
 function openCreate() {
   editing.value = false
   editId.value = null
+  pushEmailOnPublish.value = false
   form.value = { title: '', category: '羊毛福利', content: '', status: '有效', expiresAt: null, createdBy: getAuthUser()?.username || 'admin' }
   activeTab.value = 'editor'
 }
@@ -387,7 +559,9 @@ async function save(mode: 'publish' | 'draft') {
   const isDraft = mode === 'draft'
   // 暂存固定存草稿；发布时若当前是草稿则转为有效，否则沿用表单状态
   const status = isDraft ? '草稿' : (form.value.status === '草稿' ? '有效' : form.value.status)
-  const payload = { ...form.value, status }
+  // 仅新建+发布(有效)+勾选了开关时才带 pushEmail=true；暂存/编辑一律不推
+  const willPush = !isDraft && !editing.value && status === '有效' && pushEmailOnPublish.value
+  const payload = { ...form.value, status, pushEmail: willPush }
   if (isDraft) { draftSaving.value = true } else { saving.value = true }
   try {
     if (editing.value && editId.value != null) {
@@ -396,7 +570,7 @@ async function save(mode: 'publish' | 'draft') {
     } else {
       await adminApi.createAnnouncement(payload)
       ElMessage.success(isDraft ? '已暂存为草稿，可稍后编辑发布'
-        : (status === '有效' ? '已发布，将推送给订阅者' : '已保存'))
+        : (status === '有效' ? (willPush ? '已发布，将推送给订阅者' : '已发布（未推送邮件）') : '已保存'))
     }
     activeTab.value = 'announcements'
     await loadAnnouncements()
@@ -423,7 +597,7 @@ async function confirmPush() {
   pushing.value = true
   try {
     const emails = pushMode.value === 'pick' ? pushTargets.value : undefined
-    const res = await adminApi.pushAnnouncement(pushRow.value.id, emails)
+    const res = await adminApi.pushAnnouncement(pushRow.value.id, { emails })
     const count = res.data?.data?.recipients ?? 0
     ElMessage.success(count > 0 ? `已推送给 ${count} 位订阅者` : '推送完成（当前无可推送邮箱或邮件服务未开启）')
     pushVisible.value = false
@@ -452,10 +626,99 @@ async function remove(row: AnnouncementRow) {
   } catch { return }
   try {
     await adminApi.deleteAnnouncement(row.id)
+    // 本地先移除，避免依赖重新拉取；再后台刷新对齐
+    announcements.value = announcements.value.filter(a => a.id !== row.id)
     ElMessage.success('已删除')
     await loadAnnouncements()
-  } catch {
-    ElMessage.error('删除失败')
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || '删除失败')
+  }
+}
+
+const selectedRows = ref<AnnouncementRow[]>([])
+const batchDeleting = ref(false)
+const annTableRef = ref<any>(null)
+const validCount = computed(() => filteredAnnouncements.value.filter(a => a.status === '有效').length)
+
+function onSelectionChange(rows: AnnouncementRow[]) {
+  selectedRows.value = rows
+}
+
+// 一键勾选当前列表里所有「有效」公告
+function selectAllValid() {
+  const table = annTableRef.value
+  if (!table) return
+  table.clearSelection()
+  const valid = filteredAnnouncements.value.filter(a => a.status === '有效')
+  if (!valid.length) {
+    ElMessage.warning('当前列表没有「有效」公告')
+    return
+  }
+  for (const row of valid) table.toggleRowSelection(row, true)
+}
+
+async function batchRemove() {
+  const rows = selectedRows.value
+  if (!rows.length) return
+  try {
+    await ElMessageBox.confirm(`确定删除选中的 ${rows.length} 条公告？此操作不可恢复。`, '批量删除', { type: 'warning' })
+  } catch { return }
+  batchDeleting.value = true
+  try {
+    const ids = rows.map(r => r.id)
+    const res = await adminApi.batchDeleteAnnouncements(ids)
+    const deleted = res.data?.data?.deleted ?? ids.length
+    announcements.value = announcements.value.filter(a => !ids.includes(a.id))
+    selectedRows.value = []
+    ElMessage.success(`已删除 ${deleted} 条公告`)
+    await loadAnnouncements()
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || '批量删除失败')
+  } finally {
+    batchDeleting.value = false
+  }
+}
+
+// 批量推送选中的多条公告
+const batchPushVisible = ref(false)
+const batchPushing = ref(false)
+const batchPushMode = ref<'all' | 'group' | 'pick'>('all')
+const batchPushTargets = ref<string[]>([])
+const batchPushGroupIds = ref<number[]>([])
+const groups = ref<SubscriberGroupRow[]>([])
+
+async function loadGroups() {
+  try {
+    groups.value = await adminApi.groups()
+  } catch { /* 忽略 */ }
+}
+
+function openBatchPush() {
+  if (!selectedRows.value.length) return
+  batchPushMode.value = 'all'
+  batchPushTargets.value = []
+  batchPushGroupIds.value = []
+  batchPushVisible.value = true
+}
+
+async function confirmBatchPush() {
+  const ids = selectedRows.value.map(r => r.id)
+  if (!ids.length) return
+  batchPushing.value = true
+  try {
+    const opts: { emails?: string[]; groupIds?: number[] } = {}
+    if (batchPushMode.value === 'pick') opts.emails = batchPushTargets.value
+    else if (batchPushMode.value === 'group') opts.groupIds = batchPushGroupIds.value
+    const res = await adminApi.batchPushAnnouncements(ids, opts)
+    const pushed = res.data?.data?.announcements ?? ids.length
+    const recipients = res.data?.data?.recipients ?? 0
+    ElMessage.success(`已推送 ${pushed} 条公告给 ${recipients} 位收件人`)
+    batchPushVisible.value = false
+    await loadAnnouncements()
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || '批量推送失败')
+  } finally {
+    batchPushing.value = false
   }
 }
 
@@ -498,6 +761,16 @@ async function setSubStatus(row: SubscriberRow, status: string) {
   }
 }
 
+async function saveRemark(row: SubscriberRow) {
+  try {
+    await adminApi.updateSubscriberRemark(row.id, row.remark || '')
+    ElMessage.success('备注已保存')
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || '保存失败')
+    await loadSubscribers()
+  }
+}
+
 async function blockSub(row: SubscriberRow) {
   try {
     await ElMessageBox.confirm(`确定拉黑 ${row.email}？拉黑后该邮箱收不到推送，且无法重新订阅。`, '确认拉黑', { type: 'warning' })
@@ -522,6 +795,7 @@ onMounted(() => {
   loadAnnouncements()
   loadSubscribers()
   loadMail()
+  loadGroups()
 })
 </script>
 
@@ -540,14 +814,21 @@ onMounted(() => {
 .recv-yes { color: #67c23a; font-weight: 600; }
 .recv-no { color: #909399; }
 .sub-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.ann-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.ann-batch-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ann-filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .editor-panel { padding: 8px 4px; width: 100%; }
 .editor-grid { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px 20px; }
 .editor-grid :deep(.el-form-item) { margin-bottom: 14px; }
 .editor-body-item { margin-bottom: 14px; }
 .editor-body-item :deep(.el-form-item__content) { display: block; }
-.editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+.editor-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.editor-actions-btns { display: flex; gap: 10px; margin-left: auto; }
+.push-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.push-toggle-text { font-size: 13px; color: #606266; }
 .push-picker { max-height: 300px; overflow-y: auto; border: 1px solid #ebeef5; border-radius: 8px; padding: 10px 14px; }
 .push-item { display: flex; width: 100%; margin: 0 0 6px; }
 .push-log { display: flex; flex-direction: column; gap: 3px; }
 .push-log-meta { font-size: 12px; color: #909399; }
 </style>
+

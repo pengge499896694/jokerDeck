@@ -7,14 +7,17 @@ import java.util.List;
 
 @Mapper
 public interface SubscriberMapper {
-    @Select("SELECT id, email, status, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') AS created_at FROM subscribers ORDER BY id DESC")
+    @Select("SELECT id, email, remark, status, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') AS created_at FROM subscribers ORDER BY id DESC")
     List<SubscriberRow> findAll();
 
-    @Select("SELECT id, email, status, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') AS created_at FROM subscribers WHERE email = #{email} LIMIT 1")
+    @Select("SELECT id, email, remark, status, DATE_FORMAT(created_at, '%Y-%m-%d %H:%i') AS created_at FROM subscribers WHERE email = #{email} LIMIT 1")
     SubscriberRow findByEmail(String email);
 
     @Select("SELECT email FROM subscribers WHERE status = '已订阅'")
     List<String> findActiveEmails();
+
+    @Update("UPDATE subscribers SET remark=#{remark} WHERE id=#{id}")
+    int updateRemark(@Param("id") long id, @Param("remark") String remark);
 
     @Select("SELECT status FROM subscribers WHERE email = #{email} LIMIT 1")
     String findStatusByEmail(String email);

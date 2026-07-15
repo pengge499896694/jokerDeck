@@ -18,6 +18,26 @@
           </span>
         </div>
         <div class="topnav-right">
+          <div class="notice-center" ref="noticeCenterRef">
+            <button class="notice-bell" :class="{ active: noticeListOpen }" title="公告提醒" @click="noticeListOpen = !noticeListOpen">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span v-if="unreadCount" class="notice-count">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+            </button>
+            <div v-if="noticeListOpen" class="notice-panel">
+              <div class="notice-panel-head">
+                <strong>公告提醒</strong>
+                <button v-if="unreadCount" @click="markAllRead">全部已读</button>
+              </div>
+              <button v-for="notice in announcements" :key="notice.id" class="notice-item" :class="{ unread: !isAnnouncementRead(notice.id) }" @click="openAnnouncement(notice)">
+                <span class="notice-dot" />
+                <span class="notice-copy">
+                  <strong>{{ notice.title }}</strong>
+                  <small>{{ notice.category }} · {{ notice.createdAt }}</small>
+                </span>
+              </button>
+              <div v-if="!announcements.length" class="notice-empty">暂无公告</div>
+            </div>
+          </div>
           <button class="theme-btn" @click="toggleTheme" :title="themeLabel">
             <svg v-if="themeIcon==='sun'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
             <svg v-else width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -62,39 +82,109 @@
         </div>
       </aside>
 
-      <div class="hero-content">
-        <div class="hero-badge"><span class="badge-dot" /> AI 工具箱 · by jokerPeng</div>
-        <h1 class="hero-title">
-          <span class="title-line"><span class="gradient-text">Joker</span>Deck</span>
-          <span class="title-line sub-line">你的一站式 <span class="gradient-text">AI 工具</span> 与教程平台</span>
-        </h1>
-        <p class="hero-desc">{{ typedText }}<span class="cursor-blink">|</span></p>
-        <div class="hero-actions">
-          <button class="btn-primary" @click="scrollToTools">
-            浏览全部工具 →
-            <span class="btn-glow" />
-          </button>
-          <button class="btn-ghost" @click="openSubscribe">🔔 订阅羊毛福利</button>
-        </div>
-        <div class="hero-stats">
-          <div v-for="s in stats" :key="s.label" class="stat-item">
-            <span class="stat-num">{{ s.value }}</span>
-            <span class="stat-label">{{ s.label }}</span>
+      <!-- Hero 左右分栏：左侧品牌介绍，右侧羊毛/Token（进站同屏可见） -->
+      <div class="hero-split" :class="{ 'no-perks': !(announcements.length || woolTokens.length) }">
+        <!-- 左：品牌介绍 -->
+        <div class="hero-content">
+          <div class="hero-badge"><span class="badge-dot" /> AI 工具箱 · by jokerPeng</div>
+          <h1 class="hero-title">
+            <span class="title-line"><span class="gradient-text">Joker</span>Deck</span>
+            <span class="title-line sub-line">你的一站式 <span class="gradient-text">AI 工具</span> 与教程平台</span>
+          </h1>
+          <p class="hero-desc">{{ typedText }}<span class="cursor-blink">|</span></p>
+          <div class="hero-actions">
+            <button class="btn-primary" @click="scrollToTools">
+              浏览全部工具 →
+              <span class="btn-glow" />
+            </button>
+            <button class="btn-ghost" @click="openSubscribe">🔔 订阅羊毛福利</button>
+          </div>
+          <div class="hero-stats">
+            <div v-for="s in stats" :key="s.label" class="stat-item">
+              <span class="stat-num">{{ s.value }}</span>
+              <span class="stat-label">{{ s.label }}</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- 产品预览框 -->
-      <div class="hero-preview">
-        <div class="preview-window">
-          <div class="preview-bar">
-            <span class="dot r" /><span class="dot y" /><span class="dot g" />
-            <span class="preview-url">jokerdeck.app</span>
+        <!-- 右：羊毛福利 + 可用 Token -->
+        <div v-if="announcements.length || woolTokens.length" class="hero-perks">
+          <!-- 羊毛福利 · 公告 -->
+          <div v-if="announcements.length" class="showcase-col">
+            <div class="showcase-head">
+              <span class="showcase-tag wool">🐑 羊毛福利</span>
+              <a class="showcase-more" @click="allAnnounceVisible = true">全部 →</a>
+            </div>
+            <div class="showcase-scroll">
+              <button
+                v-for="a in announcements"
+                :key="a.id"
+                class="showcase-item"
+                :class="{ expired: a.status !== '有效' }"
+                @click="openAnnouncement(a)"
+              >
+                <span class="showcase-item-status" :class="a.status === '有效' ? 'ok' : 'gone'">
+                  {{ a.status === '有效' ? '● 有效' : '● 失效' }}
+                </span>
+                <span class="showcase-item-title">{{ a.title }}</span>
+                <span class="showcase-item-cat">{{ a.category }}</span>
+              </button>
+            </div>
           </div>
-          <div class="preview-body">
-            <div v-for="(t, i) in previewTools" :key="i" class="preview-chip" :style="{ '--c': t.color }">
-              <span class="preview-chip-dot" :style="{ background: t.color }" />
-              {{ t.name }}
+
+          <!-- 可用 Token -->
+          <div v-if="woolTokens.length" class="showcase-col">
+            <div class="showcase-head">
+              <span class="showcase-tag token">🔑 可用 Token</span>
+              <a v-if="woolTokens.length > 3" class="showcase-more" @click="allTokenVisible = true">全部 →</a>
+            </div>
+            <div class="showcase-scroll">
+              <div
+                v-for="token in woolTokens"
+                :key="token.id"
+                class="showcase-item token-item"
+              >
+                <div class="token-item-main">
+                  <span class="showcase-item-status ok">● {{ token.status }}</span>
+                  <span class="showcase-item-title">{{ token.name }}</span>
+                  <span class="token-group-tag">{{ token.groupName }}</span>
+                  <code class="showcase-item-token">{{ token.tokenMasked }}</code>
+                </div>
+                <div v-if="token.baseUrl" class="token-item-meta">
+                  <span class="token-meta-label">API</span>
+                  <code class="token-item-url">{{ token.baseUrl }}</code>
+                </div>
+                <div v-if="token.totalQuota || token.remainingQuota" class="token-item-meta">
+                  <span v-if="token.totalQuota" class="token-quota">总额度 {{ token.totalQuota }}</span>
+                  <span v-if="token.remainingQuota" class="token-quota remain">剩余 {{ token.remainingQuota }}</span>
+                </div>
+                <div class="token-import-row">
+                  <button
+                    class="token-import-btn"
+                    :disabled="importingTokenId === token.id"
+                    @click="importToCcSwitch(token)"
+                  >
+                    {{ importingTokenId === token.id ? '导入中…' : '⚡ 一键导入 CC Switch' }}
+                  </button>
+                  <button class="token-import-btn ghost" @click="openCodexpp(token)">导入 Codex++</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：无羊毛数据时的兜底预览框 -->
+        <div v-else class="hero-preview">
+          <div class="preview-window">
+            <div class="preview-bar">
+              <span class="dot r" /><span class="dot y" /><span class="dot g" />
+              <span class="preview-url">jokerdeck.app</span>
+            </div>
+            <div class="preview-body">
+              <div v-for="(t, i) in previewTools" :key="i" class="preview-chip" :style="{ '--c': t.color }">
+                <span class="preview-chip-dot" :style="{ background: t.color }" />
+                {{ t.name }}
+              </div>
             </div>
           </div>
         </div>
@@ -108,7 +198,7 @@
         </div>
       </div>
 
-      <button class="scroll-cue" @click="announcements.length ? scrollToAnnounce() : scrollToTools()">
+      <button class="scroll-cue" @click="scrollToTools">
         <span class="scroll-cue-arrow">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
         </span>
@@ -138,6 +228,24 @@
       </div>
     </section>
 
+    <!-- 3 步开始（提前做新手引导：先讲价值，再讲怎么用） -->
+    <section class="steps-section reveal">
+      <div class="section-header">
+        <span class="section-tag">/start</span>
+        <h2>三步开始使用</h2>
+        <p>零门槛上手，看完教程即可实战</p>
+      </div>
+      <div class="steps-grid">
+        <div v-for="(s, i) in steps" :key="i" class="step-card">
+          <div class="step-num">{{ i + 1 }}</div>
+          <div class="step-icon" v-html="s.icon" />
+          <h3 class="step-title">{{ s.title }}</h3>
+          <p class="step-desc">{{ s.desc }}</p>
+          <div v-if="i < steps.length - 1" class="step-connector" />
+        </div>
+      </div>
+    </section>
+
     <!-- 分类展示 -->
     <section class="cats-section reveal">
       <div class="section-header">
@@ -157,36 +265,6 @@
           <span class="cat-name">{{ group.category }}</span>
           <span class="cat-count">{{ group.tools.length }} 个工具</span>
         </button>
-      </div>
-    </section>
-
-    <section v-if="announcements.length" ref="announceSection" class="announce-section">
-      <div class="section-header">
-        <span class="section-tag">/board</span>
-        <h2>羊毛福利 · 公告</h2>
-        <p>实时更新哪些福利有效、哪些已失效，点右上角可订阅邮件推送</p>
-      </div>
-      <div class="announce-grid">
-        <article
-          v-for="a in announcements"
-          :key="a.id"
-          class="announce-card"
-          :class="{ expired: a.status !== '有效' }"
-          @click="openAnnouncement(a)"
-        >
-          <div class="announce-top">
-            <span class="announce-cat">{{ a.category }}</span>
-            <span class="announce-status" :class="a.status === '有效' ? 'ok' : 'gone'">
-              {{ a.status === '有效' ? '● 有效' : '● 已失效' }}
-            </span>
-          </div>
-          <h3 class="announce-title">{{ a.title }}</h3>
-          <p class="announce-body">{{ plainText(a.content) }}</p>
-          <div class="announce-foot">
-            <span>{{ a.createdAt }}</span>
-            <span v-if="a.expiresAt">失效：{{ a.expiresAt }}</span>
-          </div>
-        </article>
       </div>
     </section>
 
@@ -243,6 +321,28 @@
       </div>
     </section>
 
+    <!-- 知识教学：名词科普 -->
+    <section v-if="knowledge.length" class="knowledge-section reveal">
+      <div class="section-header">
+        <span class="section-tag">/learn</span>
+        <h2>知识教学</h2>
+        <p>AI 名词科普与入门知识，点开即读</p>
+      </div>
+      <div class="knowledge-grid">
+        <button
+          v-for="k in knowledge"
+          :key="k.id"
+          class="knowledge-card"
+          @click="openKnowledge(k)"
+        >
+          <span class="knowledge-cat">{{ k.category }}</span>
+          <h3 class="knowledge-title">{{ k.title }}</h3>
+          <p class="knowledge-summary">{{ k.summary || plainText(k.content) }}</p>
+          <span class="knowledge-cta">阅读 →</span>
+        </button>
+      </div>
+    </section>
+
     <!-- Upgrade Dialog -->
     <div v-if="showUpgradeDialog" class="modal-overlay" @click.self="showUpgradeDialog = false">
       <div class="modal-box">
@@ -282,10 +382,22 @@
       </div>
     </div>
 
-    <!-- Announcement Detail Dialog -->
-    <div v-if="activeAnnouncement" class="modal-overlay" @click.self="activeAnnouncement = null">
+    <!-- 网站介绍弹框（首次进入自动弹一次） -->
+    <div v-if="siteIntroVisible" class="modal-overlay" @click.self="closeSiteIntro">
       <div class="modal-box announce-modal">
-        <button class="modal-close" @click="activeAnnouncement = null">&times;</button>
+        <button class="modal-close" @click="closeSiteIntro">&times;</button>
+        <h3 class="modal-title" style="text-align:left">{{ siteIntro.introTitle || '网站介绍' }}</h3>
+        <div class="announce-detail-body has-zoom-img" v-html="siteIntro.introContent" @dblclick="onRichBodyDblclick" />
+        <div class="announce-modal-actions">
+          <button class="btn-secondary" @click="closeSiteIntro">知道了</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Announcement Detail Dialog -->
+    <div v-if="activeAnnouncement" class="modal-overlay" @click.self="closeAnnouncement">
+      <div class="modal-box announce-modal announce-modal-lg">
+        <button class="modal-close" @click="closeAnnouncement">&times;</button>
         <div class="announce-top">
           <span class="announce-cat">{{ activeAnnouncement.category }}</span>
           <span class="announce-status" :class="activeAnnouncement.status === '有效' ? 'ok' : 'gone'">
@@ -293,12 +405,24 @@
           </span>
         </div>
         <h3 class="modal-title" style="text-align:left">{{ activeAnnouncement.title }}</h3>
-        <div class="announce-detail-body" v-html="activeAnnouncement.content" />
+        <p class="announce-img-hint">💡 内容含图片时，双击图片可放大查看清晰大图</p>
+        <div class="announce-detail-body has-zoom-img" v-html="activeAnnouncement.content" @dblclick="onRichBodyDblclick" />
         <div class="announce-foot">
           <span>发布：{{ activeAnnouncement.createdAt }}</span>
           <span v-if="activeAnnouncement.expiresAt">失效：{{ activeAnnouncement.expiresAt }}</span>
         </div>
+        <div class="announce-modal-actions">
+          <button class="btn-secondary" @click="closeAnnouncement">关闭</button>
+          <button v-if="hasNextAnnouncement" class="btn-primary compact" @click="openNextAnnouncement">下一条</button>
+        </div>
       </div>
+    </div>
+
+    <!-- 图片放大查看层（双击公告正文里的图片触发） -->
+    <div v-if="zoomImageSrc" class="img-zoom-overlay" @click="zoomImageSrc = ''">
+      <button class="img-zoom-close" @click.stop="zoomImageSrc = ''">&times;</button>
+      <img :src="zoomImageSrc" class="img-zoom-target" @click.stop alt="放大查看" />
+      <span class="img-zoom-tip">点击空白处关闭</span>
     </div>
 
     <!-- Subscribe Dialog -->
@@ -352,23 +476,155 @@
       </div>
     </div>
 
-    <!-- 3 步开始 -->
-    <section class="steps-section reveal">
-      <div class="section-header">
-        <span class="section-tag">/start</span>
-        <h2>三步开始使用</h2>
-        <p>零门槛上手，看完教程即可实战</p>
-      </div>
-      <div class="steps-grid">
-        <div v-for="(s, i) in steps" :key="i" class="step-card">
-          <div class="step-num">{{ i + 1 }}</div>
-          <div class="step-icon" v-html="s.icon" />
-          <h3 class="step-title">{{ s.title }}</h3>
-          <p class="step-desc">{{ s.desc }}</p>
-          <div v-if="i < steps.length - 1" class="step-connector" />
+    <!-- CC Switch 选择目标应用 -->
+    <div v-if="ccSwitchAppVisible" class="modal-overlay" @click.self="ccSwitchAppVisible = false">
+      <div class="modal-box">
+        <button class="modal-close" @click="ccSwitchAppVisible = false">&times;</button>
+        <div class="modal-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
+        <h3 class="modal-title">导入到哪个应用？</h3>
+        <p class="modal-desc">
+          选择要把「<strong>{{ ccSwitchToken?.name }}</strong>」配置进哪个 AI 客户端，CC Switch 会把它作为对应应用的供应商导入。
+        </p>
+        <div class="ccswitch-app-grid">
+          <button
+            v-for="app in ccSwitchApps"
+            :key="app.value"
+            class="ccswitch-app-btn"
+            @click="confirmCcSwitchApp(app.value)"
+          >
+            {{ app.label }}
+          </button>
         </div>
       </div>
-    </section>
+    </div>
+
+    <!-- Codex++ 配置：展示 Base URL / API Key 供手动粘贴 -->
+    <div v-if="codexppVisible" class="modal-overlay" @click.self="codexppVisible = false">
+      <div class="modal-box">
+        <button class="modal-close" @click="codexppVisible = false">&times;</button>
+        <div class="modal-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
+        <h3 class="modal-title">导入到 Codex++</h3>
+        <p class="modal-desc">
+          Codex++ 是外部启动器，需在它自己的界面手动填配置。打开 Codex++ Launcher → 配置 API 提供商，把下面两项分别粘贴进去即可。
+        </p>
+        <div v-if="codexppLoading" class="codexpp-loading">获取配置中…</div>
+        <template v-else-if="codexppData">
+          <div class="codexpp-field">
+            <span class="codexpp-label">Base URL</span>
+            <div class="codexpp-value">
+              <code>{{ codexppData.baseUrl || '（该 token 未填 API 地址，请咨询来源）' }}</code>
+              <button class="codexpp-copy" :disabled="!codexppData.baseUrl" @click="copyCodexppField(codexppData.baseUrl, 'Base URL')">复制</button>
+            </div>
+          </div>
+          <div class="codexpp-field">
+            <span class="codexpp-label">API Key</span>
+            <div class="codexpp-value">
+              <code>{{ codexppData.apiKey }}</code>
+              <button class="codexpp-copy" @click="copyCodexppField(codexppData.apiKey, 'API Key')">复制</button>
+            </div>
+          </div>
+          <p v-if="codexppCopyMsg" class="modal-success">{{ codexppCopyMsg }}</p>
+        </template>
+        <div class="modal-actions">
+          <button class="btn-secondary" @click="codexppVisible = false">关闭</button>
+          <RouterLink to="/tool/codexpp" class="btn-primary compact" style="text-decoration:none">查看 Codex++ 教程</RouterLink>
+        </div>
+      </div>
+    </div>
+
+    <!-- CC Switch 未安装提示 -->
+    <div v-if="ccSwitchDialogVisible" class="modal-overlay" @click.self="ccSwitchDialogVisible = false">
+      <div class="modal-box">
+        <button class="modal-close" @click="ccSwitchDialogVisible = false">&times;</button>
+        <div class="modal-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </div>
+        <h3 class="modal-title">没有检测到 CC Switch？</h3>
+        <p class="modal-desc">
+          一键导入需要先安装 <strong>CC Switch</strong> 桌面客户端。若刚才没有自动弹出导入窗口，说明本机可能未安装。
+          安装后点「我已安装，重试导入」即可把这个 token 直接配置进去。
+        </p>
+        <div class="modal-actions">
+          <button class="btn-secondary" @click="retryCcSwitchDeepLink">我已安装，重试导入</button>
+          <button class="btn-primary" @click="openCcSwitchOfficial">前往下载 CC Switch →</button>
+        </div>
+        <p class="modal-desc" style="margin-top:14px; font-size:12px;">
+          不想装客户端？可复制配置内容，手动粘贴到 CC Switch 导入。
+        </p>
+        <div class="modal-actions">
+          <button class="btn-secondary" @click="copyCcSwitchPayload">复制配置内容</button>
+        </div>
+        <p v-if="ccSwitchCopyOk" class="modal-success">{{ ccSwitchCopyOk }}</p>
+      </div>
+    </div>
+
+    <!-- 全部羊毛福利 列表 -->
+    <div v-if="allAnnounceVisible" class="modal-overlay" @click.self="allAnnounceVisible = false">
+      <div class="modal-box list-modal">
+        <button class="modal-close" @click="allAnnounceVisible = false">&times;</button>
+        <h3 class="modal-title" style="text-align:left">🐑 全部羊毛福利</h3>
+        <p class="modal-desc" style="text-align:left">共 {{ announcements.length }} 条，点任意一条查看详情。</p>
+        <div class="list-modal-body">
+          <button
+            v-for="a in announcements"
+            :key="a.id"
+            class="list-row"
+            :class="{ expired: a.status !== '有效' }"
+            @click="allAnnounceVisible = false; openAnnouncement(a)"
+          >
+            <span class="list-row-status" :class="a.status === '有效' ? 'ok' : 'gone'">
+              {{ a.status === '有效' ? '● 有效' : '● 失效' }}
+            </span>
+            <span class="list-row-main">
+              <span class="list-row-title">{{ a.title }}</span>
+              <span class="list-row-sub">{{ a.category }} · {{ a.createdAt }}<template v-if="a.expiresAt"> · 失效 {{ a.expiresAt }}</template></span>
+            </span>
+            <span class="list-row-arrow">→</span>
+          </button>
+          <div v-if="!announcements.length" class="list-modal-empty">暂无羊毛福利公告</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 全部可用 Token 列表 -->
+    <div v-if="allTokenVisible" class="modal-overlay" @click.self="allTokenVisible = false">
+      <div class="modal-box list-modal">
+        <button class="modal-close" @click="allTokenVisible = false">&times;</button>
+        <h3 class="modal-title" style="text-align:left">🔑 全部可用 Token</h3>
+        <p class="modal-desc" style="text-align:left">共 {{ woolTokens.length }} 个，按分组归类；点「一键导入」可直接配置进 CC Switch。</p>
+        <div class="list-modal-body">
+          <template v-for="grp in groupedTokens" :key="grp.name">
+            <div class="token-group-head">{{ grp.name }} <span class="token-group-count">{{ grp.tokens.length }}</span></div>
+            <div v-for="token in grp.tokens" :key="token.id" class="list-row token-row">
+              <span class="list-row-status ok">● {{ token.status }}</span>
+              <span class="list-row-main">
+                <span class="list-row-title">{{ token.name }}</span>
+                <span class="list-row-sub"><code>{{ token.tokenMasked }}</code><template v-if="token.baseUrl"> · {{ token.baseUrl }}</template></span>
+                <span v-if="token.totalQuota || token.remainingQuota" class="list-row-quota">
+                  <template v-if="token.remainingQuota">剩余 {{ token.remainingQuota }}</template>
+                  <template v-if="token.totalQuota"> / 总额 {{ token.totalQuota }}</template>
+                </span>
+              </span>
+              <div class="list-row-actions">
+                <button
+                  class="token-import-btn compact"
+                  :disabled="importingTokenId === token.id"
+                  @click="importToCcSwitch(token)"
+                >
+                  {{ importingTokenId === token.id ? '导入中…' : '⚡ 导入' }}
+                </button>
+                <button class="token-import-btn compact ghost" @click="openCodexpp(token)">Codex++</button>
+              </div>
+            </div>
+          </template>
+          <div v-if="!woolTokens.length" class="list-modal-empty">暂无可用 Token</div>
+        </div>
+      </div>
+    </div>
 
     <!-- 订阅号召大区块 -->
     <section class="cta-section reveal">
@@ -404,7 +660,7 @@
         <div class="footer-col">
           <h4>快速链接</h4>
           <a @click="scrollToTools">全部工具</a>
-          <a v-if="announcements.length" @click="scrollToAnnounce">羊毛福利</a>
+          <a v-if="announcements.length" @click="noticeListOpen = true">羊毛福利</a>
           <a @click="openSubscribe">订阅推送</a>
           <RouterLink to="/login">登录 / 注册</RouterLink>
         </div>
@@ -425,8 +681,9 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getAuthUser, clearAuthUser, type AuthUser } from '../../api/auth'
-import { publicApi, type ToolItem, type AnnouncementRow } from '../../api/public'
+import { publicApi, type ToolItem, type AnnouncementRow, type WoolTokenPublicRow, type KnowledgePublicRow, type SiteSettingRow } from '../../api/public'
 import { useTheme } from '../../composables/useTheme'
+import { copyToClipboard } from '../../utils/clipboard'
 
 const theme = useTheme()
 const toggleTheme = theme.toggle
@@ -445,7 +702,6 @@ const cardRefs = ref<HTMLElement[]>([])
 const glowRefs = ref<HTMLElement[]>([])
 const canvasRef = ref<HTMLCanvasElement>()
 const toolsSection = ref<HTMLElement>()
-const announceSection = ref<HTMLElement>()
 const footerRef = ref<HTMLElement>()
 const cardGrid = ref<HTMLElement>()
 
@@ -499,7 +755,58 @@ const redeemForm = ref({ username: '', code: '' })
 
 // ----- Announcements & Subscribe -----
 const announcements = ref<AnnouncementRow[]>([])
+const woolTokens = ref<WoolTokenPublicRow[]>([])
 const activeAnnouncement = ref<AnnouncementRow | null>(null)
+const noticeListOpen = ref(false)
+const noticeCenterRef = ref<HTMLElement>()
+const allAnnounceVisible = ref(false)
+const allTokenVisible = ref(false)
+const knowledge = ref<KnowledgePublicRow[]>([])
+const knowledgeDetailVisible = ref(false)
+const activeKnowledge = ref<KnowledgePublicRow | null>(null)
+// 网站介绍（后台可配置，首次进入自动弹一次）
+const siteIntro = ref<SiteSettingRow>({ id: 1, introTitle: '网站介绍', introContent: '', updatedAt: '' })
+const siteIntroVisible = ref(false)
+const siteIntroSeenKey = 'jokerdeck_site_intro_seen'
+function closeSiteIntro() {
+  siteIntroVisible.value = false
+  localStorage.setItem(siteIntroSeenKey, '1')
+}
+// 公告/介绍正文里的图片：双击放大到全屏查看层
+const zoomImageSrc = ref('')
+function onRichBodyDblclick(e: MouseEvent) {
+  const target = e.target as HTMLElement
+  if (target && target.tagName === 'IMG') {
+    zoomImageSrc.value = (target as HTMLImageElement).src
+  }
+}
+function closeImageZoom() {
+  zoomImageSrc.value = ''
+}
+// 可用 token 按分组聚合，供「全部 Token」弹框分组展示
+const groupedTokens = computed(() => {
+  const order = ['Claude Code', 'Codex', 'GPT', 'Opus', 'Grok', '国产模型', '其他']
+  const map = new Map<string, WoolTokenPublicRow[]>()
+  for (const t of woolTokens.value) {
+    const g = t.groupName || '其他'
+    if (!map.has(g)) map.set(g, [])
+    map.get(g)!.push(t)
+  }
+  return [...map.entries()]
+    .map(([name, tokens]) => ({ name, tokens }))
+    .sort((a, b) => {
+      const ia = order.indexOf(a.name), ib = order.indexOf(b.name)
+      return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib)
+    })
+})
+const readAnnouncementIds = ref<number[]>([])
+const announcementReadKey = 'jokerdeck_read_announcements'
+const unreadCount = computed(() => announcements.value.filter((item) => !readAnnouncementIds.value.includes(item.id)).length)
+const hasNextAnnouncement = computed(() => {
+  if (!activeAnnouncement.value) return false
+  const index = announcements.value.findIndex((item) => item.id === activeAnnouncement.value?.id)
+  return index >= 0 && index < announcements.value.length - 1
+})
 const subscribeVisible = ref(false)
 const subscribeLoading = ref(false)
 const subscribeError = ref('')
@@ -514,6 +821,76 @@ let countdownTimer: number | undefined
 
 function openAnnouncement(a: AnnouncementRow) {
   activeAnnouncement.value = a
+  noticeListOpen.value = false
+  markAnnouncementRead(a.id)
+}
+
+function closeAnnouncement() {
+  activeAnnouncement.value = null
+}
+
+async function openKnowledge(k: KnowledgePublicRow) {
+  // 列表不含正文大字段，点开时按 id 拉取完整内容
+  activeKnowledge.value = k
+  knowledgeDetailVisible.value = true
+  try {
+    const res = await publicApi.knowledgeArticle(k.id)
+    if (res.data?.data) activeKnowledge.value = res.data.data
+  } catch { /* 拉取失败则用列表里的摘要占位 */ }
+}
+
+function closeKnowledge() {
+  knowledgeDetailVisible.value = false
+  activeKnowledge.value = null
+}
+
+function onGlobalKeydown(e: KeyboardEvent) {
+  if (e.key !== 'Escape') return
+  if (zoomImageSrc.value) closeImageZoom()
+  else if (siteIntroVisible.value) closeSiteIntro()
+  else if (activeAnnouncement.value) closeAnnouncement()
+  else if (allAnnounceVisible.value) allAnnounceVisible.value = false
+  else if (allTokenVisible.value) allTokenVisible.value = false
+  else if (codexppVisible.value) codexppVisible.value = false
+  else if (ccSwitchAppVisible.value) ccSwitchAppVisible.value = false
+  else if (ccSwitchDialogVisible.value) ccSwitchDialogVisible.value = false
+  else if (subscribeVisible.value) subscribeVisible.value = false
+  else if (redeemDialogVisible.value) redeemDialogVisible.value = false
+  else if (showUpgradeDialog.value) showUpgradeDialog.value = false
+  else if (noticeListOpen.value) noticeListOpen.value = false
+}
+
+// 点击铃铛面板外的空白处，自动收起公告下拉
+function onGlobalClick(e: MouseEvent) {
+  if (!noticeListOpen.value) return
+  const el = noticeCenterRef.value
+  if (el && !el.contains(e.target as Node)) noticeListOpen.value = false
+}
+
+function openNextAnnouncement() {
+  if (!activeAnnouncement.value) return
+  const index = announcements.value.findIndex((item) => item.id === activeAnnouncement.value?.id)
+  const next = announcements.value[index + 1]
+  if (next) openAnnouncement(next)
+}
+
+function isAnnouncementRead(id: number) {
+  return readAnnouncementIds.value.includes(id)
+}
+
+function persistReadAnnouncements() {
+  localStorage.setItem(announcementReadKey, JSON.stringify(readAnnouncementIds.value))
+}
+
+function markAnnouncementRead(id: number) {
+  if (readAnnouncementIds.value.includes(id)) return
+  readAnnouncementIds.value = [...readAnnouncementIds.value, id]
+  persistReadAnnouncements()
+}
+
+function markAllRead() {
+  readAnnouncementIds.value = announcements.value.map((item) => item.id)
+  persistReadAnnouncements()
 }
 
 // 卡片预览：把富文本 HTML 转成纯文本摘要
@@ -825,12 +1202,130 @@ function scrollToTools() {
   toolsSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-function scrollToAnnounce() {
-  announceSection.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+// ----- CC Switch 一键导入（V1 协议） -----
+// 官方深链格式：ccswitch://v1/import?resource=provider&app=<claude|codex|gemini|opencode>&name=&endpoint=&apiKey=
+const importingTokenId = ref<number | null>(null)
+const ccSwitchDialogVisible = ref(false)      // 未安装提示框
+const ccSwitchAppVisible = ref(false)         // 选择目标应用框
+const ccSwitchCopyOk = ref('')
+const ccSwitchOfficialUrl = 'https://github.com/farion1231/cc-switch/releases'
+const ccSwitchApps = [
+  { value: 'claude', label: 'Claude Code' },
+  { value: 'codex', label: 'Codex' },
+  { value: 'gemini', label: 'Gemini CLI' },
+  { value: 'opencode', label: 'OpenCode' }
+]
+
+// 点击导入的 token，等用户选完目标应用再取真实 key
+const ccSwitchToken = ref<WoolTokenPublicRow | null>(null)
+// 记录最近一次拼好的 deep link / 明文配置，供未安装时重试或手动复制
+let lastCcSwitchDeepLink = ''
+let lastCcSwitchPayload = ''
+
+// 第一步：点卡片上的「一键导入」→ 弹出目标应用选择
+function importToCcSwitch(token: WoolTokenPublicRow) {
+  ccSwitchToken.value = token
+  ccSwitchCopyOk.value = ''
+  ccSwitchAppVisible.value = true
 }
 
-function scrollToFooter() {
-  footerRef.value?.scrollIntoView({ behavior: 'smooth' })
+// 第二步：选定 app → 按需取真实 key → 拼 V1 深链并唤起
+async function confirmCcSwitchApp(app: string) {
+  const token = ccSwitchToken.value
+  if (!token || importingTokenId.value != null) return
+  ccSwitchAppVisible.value = false
+  importingTokenId.value = token.id
+  try {
+    const res = await publicApi.woolTokenCcSwitch(token.id)
+    const data = res.data?.data
+    if (!data || !data.apiKey) throw new Error('未获取到导入数据')
+
+    const params = new URLSearchParams()
+    params.set('resource', 'provider')
+    params.set('app', app)
+    params.set('name', data.name || 'JokerDeck 导入')
+    if (data.baseUrl) params.set('endpoint', data.baseUrl)
+    params.set('apiKey', data.apiKey)
+    if (data.note) params.set('notes', data.note)
+    lastCcSwitchDeepLink = `ccswitch://v1/import?${params.toString()}`
+    lastCcSwitchPayload = lastCcSwitchDeepLink
+    triggerCcSwitchDeepLink()
+  } catch (e: any) {
+    alert(e?.response?.data?.message || e?.message || '导入失败，请稍后再试')
+  } finally {
+    importingTokenId.value = null
+  }
+}
+
+// ----- Codex++ 导入（方案 A：弹框展示 Base URL / API Key 供手动粘贴） -----
+const codexppVisible = ref(false)
+const codexppLoading = ref(false)
+const codexppData = ref<{ name: string; baseUrl: string; apiKey: string; note: string } | null>(null)
+const codexppCopyMsg = ref('')
+
+// 点「导入 Codex++」→ 按需取真实 key → 弹框展示
+async function openCodexpp(token: WoolTokenPublicRow) {
+  if (importingTokenId.value != null) return
+  codexppData.value = null
+  codexppCopyMsg.value = ''
+  codexppVisible.value = true
+  codexppLoading.value = true
+  importingTokenId.value = token.id
+  try {
+    const res = await publicApi.woolTokenCcSwitch(token.id)
+    const data = res.data?.data
+    if (!data || !data.apiKey) throw new Error('未获取到导入数据')
+    codexppData.value = {
+      name: data.name || token.name,
+      baseUrl: data.baseUrl || '',
+      apiKey: data.apiKey,
+      note: data.note || ''
+    }
+  } catch (e: any) {
+    codexppVisible.value = false
+    alert(e?.response?.data?.message || e?.message || '获取配置失败，请稍后再试')
+  } finally {
+    codexppLoading.value = false
+    importingTokenId.value = null
+  }
+}
+
+async function copyCodexppField(value: string, label: string) {
+  if (!value) return
+  codexppCopyMsg.value = (await copyToClipboard(value)) ? `${label} 已复制` : '复制失败，请手动选中复制'
+}
+
+async function copyCcSwitchPayload() {
+  if (!lastCcSwitchPayload) return
+  const ok = await copyToClipboard(lastCcSwitchPayload)
+  ccSwitchCopyOk.value = ok
+    ? '深链已复制，可在浏览器地址栏或 CC Switch 里打开'
+    : '复制失败，请手动选中下方内容复制'
+}
+
+// 唤起 ccswitch:// 协议；若未安装，浏览器不会跳转，短暂延时后弹出安装提示
+function triggerCcSwitchDeepLink() {
+  if (!lastCcSwitchDeepLink) return
+  let switched = false
+  const onBlur = () => { switched = true }
+  window.addEventListener('blur', onBlur, { once: true })
+  window.location.href = lastCcSwitchDeepLink
+  window.setTimeout(() => {
+    window.removeEventListener('blur', onBlur)
+    // 未切走窗口 = 大概率没装 CC Switch，提示安装
+    if (!switched && document.visibilityState === 'visible') {
+      ccSwitchDialogVisible.value = true
+    }
+  }, 1200)
+}
+
+function retryCcSwitchDeepLink() {
+  ccSwitchDialogVisible.value = false
+  triggerCcSwitchDeepLink()
+}
+
+function openCcSwitchOfficial() {
+  window.open(ccSwitchOfficialUrl, '_blank', 'noopener')
 }
 
 // ----- Particle canvas -----
@@ -912,6 +1407,13 @@ function initParticles() {
 
 onMounted(async () => {
   try {
+    const stored = JSON.parse(localStorage.getItem(announcementReadKey) || '[]')
+    readAnnouncementIds.value = Array.isArray(stored) ? stored.filter((id): id is number => Number.isInteger(id)) : []
+  } catch {
+    readAnnouncementIds.value = []
+  }
+
+  try {
     const data = await publicApi.navigation()
     categories.value = data.categories
     tools.value = data.tools.map(t => {
@@ -931,10 +1433,30 @@ onMounted(async () => {
 
   try {
     announcements.value = await publicApi.announcements()
+    // 不再进站自动弹公告：铃铛红点已提示未读，避免一进来就被弹框打断
   } catch { /* fallback handled in api layer */ }
+
+  try {
+    woolTokens.value = await publicApi.woolTokens()
+  } catch { /* fallback handled in api layer */ }
+
+  try {
+    knowledge.value = await publicApi.knowledge()
+  } catch { /* fallback handled in api layer */ }
+
+  try {
+    const res = await publicApi.siteSettings()
+    if (res.data?.data) siteIntro.value = res.data.data
+    // 首次进入自动弹网站介绍：有内容 + 本机没弹过才弹，之后用 localStorage 记住不再打扰
+    if (siteIntro.value.introContent && !localStorage.getItem(siteIntroSeenKey)) {
+      window.setTimeout(() => { siteIntroVisible.value = true }, 400)
+    }
+  } catch { /* 拉取失败则不弹网站介绍 */ }
 
   const cleanup = initParticles()
   startTyping()
+  window.addEventListener('keydown', onGlobalKeydown)
+  document.addEventListener('click', onGlobalClick)
 
   // 滚动渐入
   const observer = new IntersectionObserver((entries) => {
@@ -953,6 +1475,8 @@ onMounted(async () => {
     cleanup?.()
     observer.disconnect()
     if (countdownTimer) clearInterval(countdownTimer)
+    window.removeEventListener('keydown', onGlobalKeydown)
+    document.removeEventListener('click', onGlobalClick)
   })
 })
 </script>
@@ -1085,6 +1609,32 @@ onMounted(async () => {
 .sidebar-empty { text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 14px; }
 
 .topnav-right { display: flex; align-items: center; gap: 14px; }
+.notice-center { position: relative; }
+.notice-bell {
+  position: relative; display: grid; place-items: center; width: 36px; height: 36px;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--glass-bg); color: var(--text-secondary);
+  cursor: pointer; transition: border-color .2s, color .2s, background .2s;
+}
+.notice-bell:hover, .notice-bell.active { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.notice-count {
+  position: absolute; top: -6px; right: -7px; min-width: 18px; height: 18px; padding: 0 5px;
+  display: grid; place-items: center; border: 2px solid var(--bg-primary); border-radius: 999px;
+  background: #ef4444; color: #fff; font-size: 10px; font-weight: 800;
+}
+.notice-panel {
+  position: absolute; top: 46px; right: 0; z-index: 220; width: min(360px, calc(100vw - 32px)); max-height: 430px; overflow-y: auto;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--bg-primary); box-shadow: 0 20px 60px rgba(0,0,0,.2); padding: 8px;
+}
+.notice-panel-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 10px; border-bottom: 1px solid var(--border); }
+.notice-panel-head button { border: 0; background: none; color: var(--accent); cursor: pointer; font-size: 12px; }
+.notice-item { width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.notice-item:hover { background: var(--bg-secondary); }
+.notice-dot { width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: var(--border); flex: none; }
+.notice-item.unread .notice-dot { background: #ef4444; box-shadow: 0 0 0 4px rgba(239,68,68,.12); }
+.notice-copy { min-width: 0; display: grid; gap: 4px; }
+.notice-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.notice-copy small { color: var(--text-muted); font-size: 11px; }
+.notice-empty { padding: 28px 12px; text-align: center; color: var(--text-muted); font-size: 13px; }
 .theme-btn {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
   border: 1px solid var(--border); background: var(--glass-bg); color: var(--text-secondary);
@@ -1114,7 +1664,27 @@ onMounted(async () => {
 }
 .nav-btn:hover { background: var(--accent); color: #fff; }
 
-.hero-content { flex: 1; display: flex; flex-direction: column; justify-content: center; max-width: 820px; margin: 0 auto; width: 100%; position: relative; z-index: 1; padding: 40px 0; }
+/* ===== Hero 左右分栏 ===== */
+.hero-split {
+  flex: 1; position: relative; z-index: 1; width: 100%; max-width: 1180px; margin: 0 auto;
+  display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: center; padding: 40px 0;
+}
+.hero-split.no-perks { grid-template-columns: 1fr; max-width: 900px; text-align: center; }
+.hero-split.no-perks .hero-content { align-items: center; }
+.hero-split.no-perks .hero-badge, .hero-split.no-perks .hero-desc { margin-left: auto; margin-right: auto; }
+@media (max-width: 900px) {
+  .hero-split { grid-template-columns: 1fr; gap: 28px; padding: 24px 0; }
+}
+.hero-content { display: flex; flex-direction: column; justify-content: center; width: 100%; position: relative; z-index: 1; }
+
+/* 右侧羊毛/Token 栏 */
+.hero-perks { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.hero-perks .showcase-col {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 16px; border-radius: 16px;
+  background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
 .hero-badge {
   display: inline-flex; width: fit-content; padding: 4px 14px; border-radius: 100px;
   border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
@@ -1180,8 +1750,79 @@ onMounted(async () => {
 .hero-badge { display: inline-flex; align-items: center; gap: 8px; }
 .sub-line { font-size: clamp(18px, 3.4vw, 30px); font-weight: 700; color: var(--text-secondary); letter-spacing: -0.5px; }
 
+/* ===== Hero 左右分栏：左品牌介绍 + 右羊毛/Token ===== */
+.hero-split {
+  flex: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  align-items: center; gap: 48px;
+  max-width: 1180px; margin: 0 auto; width: 100%;
+  position: relative; z-index: 1; padding: 32px 0;
+}
+.hero-split.no-perks { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); }
+@media (max-width: 900px) {
+  .hero-split { grid-template-columns: 1fr; gap: 28px; padding: 20px 0; }
+}
+
+/* 右侧羊毛/Token 容器：两块竖排 */
+.hero-perks {
+  display: flex; flex-direction: column; gap: 16px;
+  position: relative; z-index: 1; width: 100%;
+}
+.showcase-col {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 16px; border-radius: 16px;
+  background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
+.showcase-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+.showcase-tag { font-size: 13px; font-weight: 800; }
+.showcase-tag.wool { color: #f59e0b; }
+.showcase-tag.token { color: #10b981; }
+.showcase-more { font-size: 12px; color: var(--text-muted); cursor: pointer; }
+.showcase-more:hover { color: var(--accent); }
+.showcase-scroll {
+  display: flex; flex-direction: column; gap: 10px;
+  max-height: min(34vh, 320px); overflow-y: auto; overscroll-behavior: contain;
+  padding-right: 4px; scrollbar-width: thin;
+}
+.showcase-scroll::-webkit-scrollbar { width: 6px; }
+.showcase-scroll::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--text-muted) 35%, transparent); border-radius: 999px; }
+.showcase-item {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px; text-align: left; width: 100%;
+  background: color-mix(in srgb, var(--text-primary) 3%, transparent);
+  border: 1px solid transparent; cursor: pointer; transition: all 0.18s;
+}
+.showcase-item:hover { border-color: color-mix(in srgb, var(--accent) 35%, transparent); transform: translateX(2px); }
+.showcase-item.expired { opacity: 0.55; }
+.showcase-item.token-item { cursor: default; grid-template-columns: 1fr; gap: 8px; }
+.showcase-item.token-item:hover { transform: none; }
+.token-item-main { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; }
+.token-import-btn {
+  width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  background: var(--accent-light); color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+}
+.token-import-btn:hover:not(:disabled) { background: var(--accent); color: #fff; }
+.token-import-btn:disabled { opacity: 0.6; cursor: default; }
+.token-import-btn.ghost { background: transparent; border-color: var(--border); color: var(--text-secondary); }
+.token-import-btn.ghost:hover:not(:disabled) { background: transparent; border-color: var(--accent); color: var(--accent); }
+.codexpp-loading { padding: 24px 0; text-align: center; color: var(--text-muted); font-size: 14px; }
+.codexpp-field { margin-bottom: 14px; text-align: left; }
+.codexpp-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+.codexpp-value { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: var(--bg-secondary); border: 1px solid var(--border); }
+.codexpp-value code { flex: 1; min-width: 0; font-family: monospace; font-size: 13px; color: var(--text-primary); overflow-wrap: anywhere; }
+.codexpp-copy { flex-shrink: 0; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent-light); color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; }
+.codexpp-copy:hover:not(:disabled) { background: var(--accent); color: #fff; }
+.codexpp-copy:disabled { opacity: 0.5; cursor: default; }
+.showcase-item-status { font-size: 11px; font-weight: 700; white-space: nowrap; }
+.showcase-item-status.ok { color: #10b981; }
+.showcase-item-status.gone { color: var(--text-muted); }
+.showcase-item-title { font-size: 13px; font-weight: 600; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.showcase-item-cat { font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.showcase-item-token { grid-column: 1 / -1; font-size: 12px; color: var(--text-secondary); font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* ===== Hero preview window ===== */
-.hero-preview { position: relative; z-index: 1; max-width: 760px; margin: 8px auto 0; width: 100%; perspective: 1200px; }
+.hero-preview { position: relative; z-index: 1; width: 100%; margin: 0; perspective: 1200px; }
 .preview-window {
   border-radius: 14px; overflow: hidden; border: 1px solid var(--glass-border);
   background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
@@ -1213,7 +1854,7 @@ onMounted(async () => {
 .reveal.in-view { opacity: 1; transform: translateY(0); }
 
 /* ===== Bento highlights ===== */
-.bento-section { position: relative; z-index: 1; padding: 80px 24px 20px; max-width: 1100px; margin: 0 auto; }
+.bento-section { position: relative; z-index: 1; padding: 80px 24px 20px; max-width: 1200px; margin: 0 auto; }
 .bento-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .bento-card {
   position: relative; grid-column: span 1; border-radius: 18px; padding: 28px;
@@ -1228,7 +1869,7 @@ onMounted(async () => {
 .bento-desc { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-secondary); position: relative; z-index: 1; }
 
 /* ===== Categories ===== */
-.cats-section { position: relative; z-index: 1; padding: 60px 24px 20px; max-width: 1100px; margin: 0 auto; }
+.cats-section { position: relative; z-index: 1; padding: 60px 24px 20px; max-width: 1200px; margin: 0 auto; }
 .cats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
 .cat-card {
   display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left;
@@ -1255,7 +1896,7 @@ onMounted(async () => {
 .step-connector { position: absolute; top: 60px; right: -12px; width: 24px; height: 2px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 40%, transparent), transparent); }
 
 /* ===== CTA ===== */
-.cta-section { position: relative; z-index: 1; padding: 70px 24px 20px; max-width: 1100px; margin: 0 auto; }
+.cta-section { position: relative; z-index: 1; padding: 70px 24px 20px; max-width: 1200px; margin: 0 auto; }
 .cta-inner {
   position: relative; overflow: hidden; border-radius: 24px; padding: 48px 40px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--glass-bg)), var(--glass-bg));
@@ -1276,17 +1917,17 @@ onMounted(async () => {
 .cta-btn { white-space: nowrap; }
 
 /* ===== Footer columns ===== */
-.footer-cols { position: relative; z-index: 1; display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; max-width: 1100px; margin: 0 auto; text-align: left; padding-bottom: 32px; }
+.footer-cols { position: relative; z-index: 1; display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 32px; max-width: 1200px; margin: 0 auto; text-align: left; padding-bottom: 32px; }
 .footer-brand .logo { color: var(--text-primary); }
 .footer-slogan { margin: 12px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-muted); max-width: 280px; }
 .footer-col h4 { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: var(--text-primary); }
 .footer-col a, .footer-static { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 10px; cursor: pointer; text-decoration: none; transition: color 0.2s; }
 .footer-col a:hover { color: var(--accent); }
 .footer-static { cursor: default; }
-.footer-bottom { position: relative; z-index: 1; border-top: 1px solid var(--border); padding-top: 20px; font-size: 12px; color: var(--text-muted); max-width: 1100px; margin: 0 auto; }
+.footer-bottom { position: relative; z-index: 1; border-top: 1px solid var(--border); padding-top: 20px; font-size: 12px; color: var(--text-muted); max-width: 1200px; margin: 0 auto; }
 
 /* ===== Tools Section ===== */
-.tools-section { position: relative; z-index: 1; padding: 80px 24px 60px; max-width: 1100px; margin: 0 auto; }
+.tools-section { position: relative; z-index: 1; padding: 80px 24px 60px; max-width: 1200px; margin: 0 auto; }
 .section-header { text-align: center; margin-bottom: 32px; }
 .section-tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; margin-bottom: 8px; }
 .section-header h2 { margin: 0 0 8px; font-size: 32px; font-weight: 800; color: var(--text-primary); }
@@ -1392,8 +2033,50 @@ onMounted(async () => {
 .modal-error { margin: 12px 0 0; font-size: 13px; color: #ef4444; text-align: center; }
 .modal-success { margin: 12px 0 0; font-size: 13px; color: var(--green, #10b981); text-align: center; }
 
+/* ===== CC Switch 选择应用 ===== */
+.ccswitch-app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.ccswitch-app-btn {
+  padding: 14px 12px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--bg-secondary); color: var(--text-primary); font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 0.18s;
+}
+.ccswitch-app-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); transform: translateY(-1px); }
+
+/* ===== 列表弹框（全部羊毛 / 全部 Token） ===== */
+.list-modal { width: min(720px, 94vw); }
+.list-modal-body { display: flex; flex-direction: column; gap: 8px; max-height: 62vh; overflow-y: auto; margin-top: 4px; }
+.list-row {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 12px; text-align: left; width: 100%; box-sizing: border-box;
+  background: var(--bg-secondary); border: 1px solid transparent; cursor: pointer; transition: all 0.18s;
+}
+.list-row:hover { border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.list-row.token-row { cursor: default; }
+.list-row.token-row:hover { border-color: var(--border); }
+.list-row.expired { opacity: 0.55; }
+.list-row-status { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.list-row-status.ok { color: #10b981; }
+.list-row-status.gone { color: var(--text-muted); }
+.list-row-main { min-width: 0; display: grid; gap: 4px; }
+.list-row-title { font-size: 14px; font-weight: 700; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-row-sub { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-row-sub code { font-family: monospace; }
+.list-row-arrow { color: var(--accent); font-weight: 700; }
+.token-import-btn.compact { width: auto; white-space: nowrap; padding: 7px 14px; }
+.list-modal-empty { padding: 32px 12px; text-align: center; color: var(--text-muted); font-size: 14px; }
+
 /* ===== Announcements ===== */
-.announce-section { position: relative; z-index: 1; padding: 60px 24px 0; max-width: 1100px; margin: 0 auto; }
+.announce-section { position: relative; z-index: 1; padding: 60px 24px 0; max-width: 1200px; margin: 0 auto; }
+.wool-section { position: relative; z-index: 1; padding: 52px 24px 0; max-width: 1200px; margin: 0 auto; }
+.wool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.wool-card { padding: 18px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-secondary); }
+.wool-card-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.wool-category { padding: 3px 8px; border-radius: 6px; background: var(--accent-light); color: var(--accent); font-size: 11px; font-weight: 700; }
+.wool-status { color: #10b981; font-size: 12px; font-weight: 700; }
+.wool-card h3 { margin: 14px 0 10px; font-size: 16px; color: var(--text-primary); }
+.wool-card code { display: block; padding: 10px 12px; border-radius: 6px; background: var(--bg-primary); color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wool-card p { margin: 12px 0 0; color: var(--text-secondary); font-size: 13px; line-height: 1.6; }
+.wool-card-foot { display: grid; gap: 5px; margin-top: 14px; color: var(--text-muted); font-size: 11px; word-break: break-all; }
 .announce-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
 .announce-card {
   position: relative; border-radius: 16px; padding: 20px;
@@ -1412,13 +2095,41 @@ onMounted(async () => {
 .announce-body { margin: 0 0 14px; font-size: 13px; line-height: 1.6; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
 .announce-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-muted); }
 .announce-modal { max-width: 560px; }
-.announce-detail-body { margin: 12px 0 16px; font-size: 14px; line-height: 1.8; color: var(--text-secondary); max-height: 55vh; overflow-y: auto; word-break: break-word; }
+/* 公告详情弹框加大，正文和图片看得更舒服 */
+.announce-modal.announce-modal-lg { max-width: 820px; width: min(820px, calc(100vw - 32px)); }
+.announce-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.btn-primary.compact { padding: 10px 16px; }
+.announce-img-hint { margin: 6px 0 0; font-size: 12px; color: var(--text-muted); }
+.announce-detail-body { margin: 12px 0 16px; font-size: 15px; line-height: 1.85; color: var(--text-secondary); max-height: 64vh; overflow-y: auto; word-break: break-word; }
+.announce-modal-lg .announce-detail-body { font-size: 15.5px; }
 .announce-detail-body :deep(img) { max-width: 100%; border-radius: 8px; margin: 8px 0; }
+/* 支持双击放大的正文，图片给出可点提示 */
+.announce-detail-body.has-zoom-img :deep(img) { cursor: zoom-in; transition: filter 0.15s; }
+.announce-detail-body.has-zoom-img :deep(img):hover { filter: brightness(1.04); }
+
+/* ===== 图片放大查看层 ===== */
+.img-zoom-overlay {
+  position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center;
+  background: rgba(0, 0, 0, 0.9); cursor: zoom-out; padding: 24px;
+}
+.img-zoom-target { max-width: 95vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 24px 80px rgba(0,0,0,0.5); cursor: default; }
+.img-zoom-close {
+  position: absolute; top: 20px; right: 24px; width: 40px; height: 40px; border-radius: 50%;
+  border: 0; background: rgba(255,255,255,0.14); color: #fff; font-size: 26px; line-height: 1; cursor: pointer;
+  transition: background 0.2s;
+}
+.img-zoom-close:hover { background: rgba(255,255,255,0.28); }
+.img-zoom-tip { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,0.7); font-size: 13px; }
 .announce-detail-body :deep(h3) { font-size: 16px; color: var(--text-primary); margin: 14px 0 8px; }
 .announce-detail-body :deep(a) { color: var(--accent); text-decoration: underline; }
 .announce-detail-body :deep(blockquote) { margin: 10px 0; padding: 8px 14px; border-left: 3px solid var(--accent); background: var(--bg-secondary); border-radius: 4px; }
 .announce-detail-body :deep(ul), .announce-detail-body :deep(ol) { padding-left: 22px; margin: 8px 0; }
 .announce-detail-body :deep(p) { margin: 6px 0; }
+.announce-detail-body :deep(pre) { margin: 12px 0; padding: 12px 14px; border-radius: 8px; background: #111827; color: #e5e7eb; overflow-x: auto; line-height: 1.65; }
+.announce-detail-body :deep(code) { font-family: 'Consolas', 'Monaco', monospace; }
+.announce-detail-body :deep(table) { width: 100%; border-collapse: collapse; margin: 12px 0; table-layout: fixed; }
+.announce-detail-body :deep(th), .announce-detail-body :deep(td) { border: 1px solid var(--border); padding: 8px 10px; vertical-align: top; word-break: break-word; }
+.announce-detail-body :deep(th) { background: var(--bg-secondary); color: var(--text-primary); font-weight: 700; }
 
 /* ===== Subscribe ===== */
 .subscribe-btn { border-color: var(--accent); }
@@ -1448,6 +2159,10 @@ onMounted(async () => {
   .hero-stats { gap: 24px; }
   .card-grid { grid-template-columns: 1fr; }
   .hero-content { padding: 20px 0; }
+  .topnav-right { gap: 8px; }
+  .notice-panel { position: fixed; top: 70px; right: 12px; left: 12px; width: auto; }
+  .hero-announcement { grid-template-columns: auto minmax(0, 1fr); }
+  .hero-announcement-action { display: none; }
   .bento-grid { grid-template-columns: 1fr; }
   .bento-card.span-2 { grid-column: span 1; }
   .cta-inner { padding: 32px 24px; }
@@ -1482,4 +2197,33 @@ onMounted(async () => {
 }
 
 .sidebar-backdrop.open { display: block; }
+
+/* ===== 首页 Token URL / 额度 ===== */
+.showcase-item-url { grid-column: 1 / -1; font-size: 11px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.showcase-item-quota { grid-column: 1 / -1; font-size: 11px; color: #10b981; font-weight: 600; }
+
+/* ===== 全部 Token 弹框：分组标题 / 额度 ===== */
+.token-group-head { display: flex; align-items: center; gap: 8px; margin: 12px 0 4px; font-size: 13px; font-weight: 800; color: var(--text-primary); }
+.token-group-head:first-child { margin-top: 0; }
+.token-group-count { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-light); padding: 1px 8px; border-radius: 100px; }
+.list-row-quota { font-size: 12px; color: #10b981; font-weight: 600; }
+
+/* ===== 知识教学 ===== */
+.knowledge-section { position: relative; z-index: 1; padding: 60px 24px 20px; max-width: 1200px; margin: 0 auto; }
+.knowledge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.knowledge-card {
+  text-align: left; padding: 20px; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--glass-bg); cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; gap: 8px;
+}
+.knowledge-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 12px 30px color-mix(in srgb, var(--accent) 15%, transparent); }
+.knowledge-cat { font-size: 11px; font-weight: 700; color: var(--accent); background: var(--accent-light); padding: 2px 10px; border-radius: 100px; width: fit-content; }
+.knowledge-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin: 2px 0 0; }
+.knowledge-summary { font-size: 13px; color: var(--text-secondary); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.knowledge-more { font-size: 12px; color: var(--accent); font-weight: 700; margin-top: 2px; }
+.knowledge-detail-body { margin: 12px 0 16px; font-size: 14px; line-height: 1.8; color: var(--text-secondary); max-height: 55vh; overflow-y: auto; word-break: break-word; }
+.knowledge-detail-body :deep(img) { max-width: 100%; border-radius: 8px; margin: 8px 0; }
+.knowledge-detail-body :deep(h3) { font-size: 16px; color: var(--text-primary); margin: 14px 0 8px; }
+.knowledge-detail-body :deep(a) { color: var(--accent); text-decoration: underline; }
+.knowledge-detail-body :deep(ul), .knowledge-detail-body :deep(ol) { padding-left: 22px; margin: 8px 0; }
+
 </style>

@@ -7,6 +7,10 @@ import RolePermissionManage from '../views/admin/RolePermissionManage.vue'
 import MemberManage from '../views/admin/MemberManage.vue'
 import IpManage from '../views/admin/IpManage.vue'
 import AnnouncementManage from '../views/admin/AnnouncementManage.vue'
+import DocumentManage from '../views/admin/DocumentManage.vue'
+import WoolTokenManage from '../views/admin/WoolTokenManage.vue'
+import KnowledgeManage from '../views/admin/KnowledgeManage.vue'
+import SiteSettingManage from '../views/admin/SiteSettingManage.vue'
 import LoginView from '../views/public/LoginView.vue'
 import AdminLoginView from '../views/admin/AdminLoginView.vue'
 import AIGuideView from '../views/tutorials/AIGuideView.vue'
@@ -83,7 +87,11 @@ const router = createRouter({
         { path: 'rbac', name: 'admin-rbac', component: RolePermissionManage },
         { path: 'members', name: 'admin-members', component: MemberManage },
         { path: 'ip', name: 'admin-ip', component: IpManage },
-        { path: 'announcements', name: 'admin-announcements', component: AnnouncementManage }
+        { path: 'announcements', name: 'admin-announcements', component: AnnouncementManage },
+        { path: 'documents', name: 'admin-documents', component: DocumentManage },
+        { path: 'wool-tokens', name: 'admin-wool-tokens', component: WoolTokenManage },
+        { path: 'knowledge', name: 'admin-knowledge', component: KnowledgeManage },
+        { path: 'site-settings', name: 'admin-site-settings', component: SiteSettingManage }
       ]
     }
   ],
