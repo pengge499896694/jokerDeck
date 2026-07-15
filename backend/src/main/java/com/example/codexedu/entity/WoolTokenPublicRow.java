@@ -9,6 +9,8 @@ public record WoolTokenPublicRow(
     String tokenMasked,
     String baseUrl,
     String note,
+    String availableModels,
+    String modelImage,
     String totalQuota,
     String remainingQuota,
     String status,

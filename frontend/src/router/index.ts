@@ -59,7 +59,7 @@ const router = createRouter({
     { path: '/tool/docker', name: 'docker', component: DockerTutorialView },
     { path: '/tool/opencode', name: 'opencode', component: OpenCodeTutorialView },
     { path: '/tool/codex', name: 'codex', component: CodexTutorialView },
-    { path: '/tool/claude-setup', name: 'claude-setup', component: ClaudeSetupView, meta: { requiredPlan: '体验会员' } },
+    { path: '/tool/claude-setup', name: 'claude-setup', component: ClaudeSetupView },
     { path: '/tool/ccswitch', name: 'ccswitch', component: CcswitchGuide, meta: { requiredPlan: '体验会员' } },
     { path: '/tool/codexpp', name: 'codexpp', component: CodexPlusPlusGuide, meta: { requiredPlan: '体验会员' } },
     { path: '/tool/ai-short-drama', name: 'ai-short-drama', component: AiShortDramaTutorial },

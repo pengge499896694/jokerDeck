@@ -125,6 +125,25 @@
             <el-input v-model="form.remainingQuota" placeholder="如 $3.2 / 320万 tokens" />
           </el-form-item>
         </div>
+        <el-form-item label="可用模型（可空）">
+          <el-input v-model="form.availableModels" type="textarea" :rows="2" placeholder="如 claude-3.5-sonnet, gpt-4o, deepseek-v3；支持逗号或换行分隔" />
+        </el-form-item>
+        <el-form-item label="可用模型图片（可空）">
+          <div class="model-image-editor" tabindex="0" @paste="handleModelImagePaste">
+            <input ref="modelImageInput" type="file" accept="image/*" class="model-image-input" @change="handleModelImageSelect" />
+            <template v-if="form.modelImage">
+              <img :src="form.modelImage" class="model-image-preview" alt="可用模型图片预览" />
+              <div class="model-image-actions">
+                <el-button size="small" @click="pickModelImage">更换图片</el-button>
+                <el-button size="small" type="danger" text @click="form.modelImage = null">移除</el-button>
+              </div>
+            </template>
+            <button v-else type="button" class="model-image-empty" @click="pickModelImage">
+              <span>粘贴截图，或点击选择图片</span>
+              <small>保存为后台配置图片，前台会随 Token 展示</small>
+            </button>
+          </div>
+        </el-form-item>
         <el-form-item label="说明备注">
           <el-input v-model="form.note" type="textarea" :rows="2" placeholder="限速、有效期、使用注意事项等" />
         </el-form-item>
@@ -275,9 +294,10 @@ const editing = ref(false)
 const saving = ref(false)
 const editId = ref<number | null>(null)
 const formRef = ref<FormInstance>()
+const modelImageInput = ref<HTMLInputElement>()
 const form = reactive<SaveWoolTokenRequest>({
   name: '', category: 'AI镜像站', groupName: 'Claude Code', tokenValue: '', baseUrl: '',
-  note: '', totalQuota: '', remainingQuota: '', status: '可用', expiresAt: '', sortOrder: 0
+  note: '', availableModels: '', modelImage: null, totalQuota: '', remainingQuota: '', status: '可用', expiresAt: '', sortOrder: 0
 })
 
 const importVisible = ref(false)
@@ -465,7 +485,7 @@ function openCreate() {
   editId.value = null
   Object.assign(form, {
     name: '', category: 'AI镜像站', groupName: 'Claude Code', tokenValue: '', baseUrl: '',
-    note: '', totalQuota: '', remainingQuota: '', status: '可用', expiresAt: '', sortOrder: 0
+    note: '', availableModels: '', modelImage: null, totalQuota: '', remainingQuota: '', status: '可用', expiresAt: '', sortOrder: 0
   })
   formRef.value?.clearValidate()
   dialogVisible.value = true
@@ -481,6 +501,8 @@ function openEdit(row: WoolTokenRow) {
     tokenValue: row.tokenValue,
     baseUrl: row.baseUrl,
     note: row.note,
+    availableModels: row.availableModels || '',
+    modelImage: row.modelImage || null,
     totalQuota: row.totalQuota || '',
     remainingQuota: row.remainingQuota || '',
     status: row.status || '可用',
@@ -489,6 +511,40 @@ function openEdit(row: WoolTokenRow) {
   })
   formRef.value?.clearValidate()
   dialogVisible.value = true
+}
+
+function pickModelImage() {
+  modelImageInput.value?.click()
+}
+
+function readModelImage(file: File) {
+  if (!file.type.startsWith('image/')) {
+    ElMessage.warning('请选择图片文件')
+    return
+  }
+  if (file.size > 3 * 1024 * 1024) {
+    ElMessage.warning('图片请控制在 3MB 以内')
+    return
+  }
+  const reader = new FileReader()
+  reader.onload = () => {
+    form.modelImage = typeof reader.result === 'string' ? reader.result : null
+  }
+  reader.readAsDataURL(file)
+}
+
+function handleModelImageSelect(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (file) readModelImage(file)
+  input.value = ''
+}
+
+function handleModelImagePaste(e: ClipboardEvent) {
+  const file = [...(e.clipboardData?.files || [])].find(item => item.type.startsWith('image/'))
+  if (!file) return
+  e.preventDefault()
+  readModelImage(file)
 }
 
 async function submit() {
@@ -643,6 +699,17 @@ onMounted(() => {
 .url-text { font-size: 13px; color: #606266; word-break: break-all; }
 .gate-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.model-image-editor { width: 100%; }
+.model-image-input { display: none; }
+.model-image-empty {
+  width: 100%; min-height: 96px; border: 1px dashed #c0c4cc; border-radius: 8px;
+  background: #fafafa; color: #606266; cursor: pointer; display: grid; place-items: center; gap: 4px;
+}
+.model-image-empty span { font-size: 14px; font-weight: 600; }
+.model-image-empty small { color: #909399; }
+.model-image-empty:hover { border-color: var(--el-color-primary, #409eff); color: var(--el-color-primary, #409eff); }
+.model-image-preview { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; border: 1px solid #ebeef5; background: #fafafa; }
+.model-image-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 .push-picker {
   max-height: 240px;
   overflow-y: auto;

@@ -109,6 +109,8 @@ export type AnnouncementRow = {
   category: string
   content: string
   status: string
+  pinned: boolean
+  readVersion: number
   expiresAt: string | null
   createdBy: string
   pushCount: number
@@ -123,6 +125,7 @@ export type SaveAnnouncementRequest = {
   category: string
   content: string
   status: string
+  pinned?: boolean
   expiresAt: string | null
   createdBy: string
   pushEmail?: boolean
@@ -196,6 +199,8 @@ export type WoolTokenRow = {
   tokenValue: string
   baseUrl: string
   note: string
+  availableModels: string
+  modelImage: string | null
   totalQuota: string
   remainingQuota: string
   status: string
@@ -212,6 +217,8 @@ export type SaveWoolTokenRequest = {
   tokenValue: string
   baseUrl: string
   note: string
+  availableModels: string
+  modelImage: string | null
   totalQuota: string
   remainingQuota: string
   status: string
@@ -297,6 +304,7 @@ export const adminApi = {
   createAnnouncementsBatch: (payload: SaveAnnouncementRequest[]) => http.post('/admin/notify/announcements/batch', payload),
   updateAnnouncement: (id: number, payload: SaveAnnouncementRequest) => http.put(`/admin/notify/announcements/${id}`, payload),
   updateAnnouncementStatus: (id: number, status: string) => http.patch(`/admin/notify/announcements/${id}/status`, { status }),
+  updateAnnouncementPinned: (id: number, pinned: boolean) => http.patch(`/admin/notify/announcements/${id}/pinned`, { pinned }),
   pushAnnouncement: (id: number, opts?: { emails?: string[]; groupIds?: number[] }) => http.post(`/admin/notify/announcements/${id}/push`, buildPushBody(opts)),
   deleteAnnouncement: (id: number) => http.delete(`/admin/notify/announcements/${id}`),
   batchDeleteAnnouncements: (ids: number[]) => http.post('/admin/notify/announcements/batch-delete', { ids }),
@@ -340,5 +348,3 @@ export const adminApi = {
   updateKnowledgeStatus: (id: number, status: string) => http.patch(`/admin/knowledge/${id}/status`, { status }),
   deleteKnowledge: (id: number) => http.delete(`/admin/knowledge/${id}`)
 }
-
-

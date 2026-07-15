@@ -9,6 +9,8 @@ public record SaveWoolTokenRequest(
     String tokenValue,
     String baseUrl,
     String note,
+    String availableModels,
+    String modelImage,
     String totalQuota,
     String remainingQuota,
     String status,

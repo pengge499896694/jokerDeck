@@ -61,6 +61,8 @@ export type AnnouncementRow = {
   category: string
   content: string
   status: string
+  pinned: boolean
+  readVersion: number
   expiresAt: string | null
   createdBy: string
   pushCount?: number
@@ -78,6 +80,8 @@ export type WoolTokenPublicRow = {
   tokenMasked: string
   baseUrl: string
   note: string
+  availableModels: string
+  modelImage: string | null
   totalQuota: string
   remainingQuota: string
   status: string

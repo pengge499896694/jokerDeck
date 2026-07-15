@@ -277,6 +277,7 @@ public class NotificationService {
         request.category(),
         request.content(),
         status,
+        Boolean.TRUE.equals(request.pinned()),
         emptyToNull(request.expiresAt()),
         request.createdBy() == null ? "" : request.createdBy());
     long id = announcementMapper.lastInsertId();
@@ -324,18 +325,45 @@ public class NotificationService {
       throw new IllegalArgumentException("公告不存在");
     }
     String status = normalizeAnnouncementStatus(request.status(), existing.status());
+    boolean pinned = Boolean.TRUE.equals(request.pinned());
     announcementMapper.update(
         id,
         request.title(),
         request.category(),
         request.content(),
         status,
+        pinned,
         emptyToNull(request.expiresAt()));
+    if (("有效".equals(status) && !"有效".equals(existing.status())) || pinned != existing.pinned()) {
+      announcementMapper.bumpReadVersion(id);
+    }
     return announcementMapper.findById(id);
   }
 
+  @Transactional
   public AnnouncementRow updateStatus(long id, String status) {
-    announcementMapper.updateStatus(id, normalizeAnnouncementStatus(status, "有效"));
+    AnnouncementRow existing = announcementMapper.findById(id);
+    if (existing == null) {
+      throw new IllegalArgumentException("公告不存在");
+    }
+    String nextStatus = normalizeAnnouncementStatus(status, "有效");
+    announcementMapper.updateStatus(id, nextStatus);
+    if ("有效".equals(nextStatus) && !"有效".equals(existing.status())) {
+      announcementMapper.bumpReadVersion(id);
+    }
+    return announcementMapper.findById(id);
+  }
+
+  @Transactional
+  public AnnouncementRow updatePinned(long id, boolean pinned) {
+    AnnouncementRow existing = announcementMapper.findById(id);
+    if (existing == null) {
+      throw new IllegalArgumentException("公告不存在");
+    }
+    announcementMapper.updatePinned(id, pinned);
+    if (pinned != existing.pinned()) {
+      announcementMapper.bumpReadVersion(id);
+    }
     return announcementMapper.findById(id);
   }
 

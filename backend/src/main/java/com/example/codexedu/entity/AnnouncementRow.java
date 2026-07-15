@@ -6,6 +6,8 @@ public record AnnouncementRow(
     String category,
     String content,
     String status,
+    boolean pinned,
+    int readVersion,
     String expiresAt,
     String createdBy,
     int pushCount,

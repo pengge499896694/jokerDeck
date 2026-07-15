@@ -83,6 +83,12 @@
                   <el-tag :type="statusType(row.status)" size="small">{{ row.status }}</el-tag>
                 </template>
               </el-table-column>
+              <el-table-column label="置顶" width="90">
+                <template #default="{ row }">
+                  <el-tag v-if="row.pinned" size="small" type="danger" effect="plain">置顶</el-tag>
+                  <span v-else class="muted">否</span>
+                </template>
+              </el-table-column>
               <el-table-column prop="expiresAt" label="失效时间" width="150">
                 <template #default="{ row }">{{ row.expiresAt || '长期有效' }}</template>
               </el-table-column>
@@ -102,6 +108,9 @@
                 <template #default="{ row }">
                   <el-button size="small" text type="primary" @click="openEdit(row)">编辑</el-button>
                   <el-button size="small" text type="warning" @click="openPush(row)">推送</el-button>
+                  <el-button size="small" text :type="row.pinned ? 'info' : 'danger'" @click="togglePinned(row)">
+                    {{ row.pinned ? '取消置顶' : '置顶' }}
+                  </el-button>
                   <el-button size="small" text @click="toggleStatus(row)">
                     {{ row.status === '有效' ? '设为失效' : '设为有效' }}
                   </el-button>
@@ -131,6 +140,9 @@
                   <el-option label="草稿" value="草稿" />
                   <el-option label="已失效" value="已失效" />
                 </el-select>
+              </el-form-item>
+              <el-form-item label="前台弹窗">
+                <el-switch v-model="form.pinned" active-text="置顶提醒" inactive-text="普通公告" />
               </el-form-item>
               <el-form-item label="自动失效时间（可选，到点自动置为失效）">
                 <el-date-picker
@@ -495,7 +507,7 @@ const editId = ref<number | null>(null)
 // 发布时是否同时邮件推送，默认关闭（单纯发公告不打扰订阅者）
 const pushEmailOnPublish = ref(false)
 const form = ref<SaveAnnouncementRequest>({
-  title: '', category: '羊毛福利', content: '', status: '有效', expiresAt: null, createdBy: ''
+  title: '', category: '羊毛福利', content: '', status: '有效', pinned: false, expiresAt: null, createdBy: ''
 })
 
 // 推送目标选择
@@ -787,7 +799,7 @@ function openCreate() {
   editing.value = false
   editId.value = null
   pushEmailOnPublish.value = false
-  form.value = { title: '', category: '羊毛福利', content: '', status: '有效', expiresAt: null, createdBy: getAuthUser()?.username || 'admin' }
+  form.value = { title: '', category: '羊毛福利', content: '', status: '有效', pinned: false, expiresAt: null, createdBy: getAuthUser()?.username || 'admin' }
   activeTab.value = 'editor'
 }
 
@@ -805,6 +817,7 @@ async function openEdit(row: AnnouncementRow) {
     category: row.category,
     content,
     status: row.status,
+    pinned: !!row.pinned,
     expiresAt: row.expiresAt,
     createdBy: row.createdBy || getAuthUser()?.username || 'admin'
   }
@@ -911,6 +924,17 @@ async function toggleStatus(row: AnnouncementRow) {
     await loadAnnouncements()
   } catch {
     ElMessage.error('操作失败')
+  }
+}
+
+async function togglePinned(row: AnnouncementRow) {
+  const next = !row.pinned
+  try {
+    await adminApi.updateAnnouncementPinned(row.id, next)
+    ElMessage.success(next ? '已置顶，前台会作为未读弹窗提醒' : '已取消置顶')
+    await loadAnnouncements()
+  } catch (e: any) {
+    ElMessage.error(e?.response?.data?.message || '置顶操作失败')
   }
 }
 

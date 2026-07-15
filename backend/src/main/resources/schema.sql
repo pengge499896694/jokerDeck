@@ -113,6 +113,8 @@ CREATE TABLE IF NOT EXISTS announcements (
   category VARCHAR(32) NOT NULL DEFAULT '公告',
   content LONGTEXT NOT NULL,
   status VARCHAR(16) NOT NULL DEFAULT '有效',
+  pinned TINYINT(1) NOT NULL DEFAULT 0,
+  read_version INT NOT NULL DEFAULT 1,
   expires_at DATETIME NULL,
   push_count INT NOT NULL DEFAULT 0,
   last_push_at DATETIME NULL,
@@ -122,6 +124,26 @@ CREATE TABLE IF NOT EXISTS announcements (
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
+SET @stmt = NULL;
+SELECT IF(
+  NOT EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='announcements' AND COLUMN_NAME='pinned'),
+  'ALTER TABLE announcements ADD COLUMN pinned TINYINT(1) NOT NULL DEFAULT 0 AFTER status',
+  'SELECT 1'
+) INTO @stmt;
+PREPARE stmt FROM @stmt;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @stmt = NULL;
+SELECT IF(
+  NOT EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='announcements' AND COLUMN_NAME='read_version'),
+  'ALTER TABLE announcements ADD COLUMN read_version INT NOT NULL DEFAULT 1 AFTER pinned',
+  'SELECT 1'
+) INTO @stmt;
+PREPARE stmt FROM @stmt;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
 CREATE TABLE IF NOT EXISTS wool_tokens (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
   name VARCHAR(128) NOT NULL,
@@ -130,6 +152,8 @@ CREATE TABLE IF NOT EXISTS wool_tokens (
   token_value VARCHAR(1024) NOT NULL DEFAULT '',
   base_url VARCHAR(255) NOT NULL DEFAULT '',
   note VARCHAR(500) NOT NULL DEFAULT '',
+  available_models VARCHAR(1000) NOT NULL DEFAULT '',
+  model_image LONGTEXT NULL,
   total_quota VARCHAR(64) NOT NULL DEFAULT '',
   remaining_quota VARCHAR(64) NOT NULL DEFAULT '',
   status VARCHAR(16) NOT NULL DEFAULT '可用',
@@ -152,8 +176,28 @@ DEALLOCATE PREPARE stmt;
 
 SET @stmt = NULL;
 SELECT IF(
+  NOT EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='wool_tokens' AND COLUMN_NAME='available_models'),
+  'ALTER TABLE wool_tokens ADD COLUMN available_models VARCHAR(1000) NOT NULL DEFAULT '''' AFTER note',
+  'SELECT 1'
+) INTO @stmt;
+PREPARE stmt FROM @stmt;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @stmt = NULL;
+SELECT IF(
+  NOT EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='wool_tokens' AND COLUMN_NAME='model_image'),
+  'ALTER TABLE wool_tokens ADD COLUMN model_image LONGTEXT NULL AFTER available_models',
+  'SELECT 1'
+) INTO @stmt;
+PREPARE stmt FROM @stmt;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @stmt = NULL;
+SELECT IF(
   NOT EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='wool_tokens' AND COLUMN_NAME='total_quota'),
-  'ALTER TABLE wool_tokens ADD COLUMN total_quota VARCHAR(64) NOT NULL DEFAULT '''' AFTER note',
+  'ALTER TABLE wool_tokens ADD COLUMN total_quota VARCHAR(64) NOT NULL DEFAULT '''' AFTER model_image',
   'SELECT 1'
 ) INTO @stmt;
 PREPARE stmt FROM @stmt;

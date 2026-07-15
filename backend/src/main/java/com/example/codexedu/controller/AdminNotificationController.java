@@ -56,6 +56,11 @@ public class AdminNotificationController {
     return ApiResponse.ok(notificationService.updateStatus(id, body.get("status")));
   }
 
+  @PatchMapping("/announcements/{id}/pinned")
+  public ApiResponse<AnnouncementRow> updatePinned(@PathVariable long id, @RequestBody Map<String, Object> body) {
+    return ApiResponse.ok(notificationService.updatePinned(id, Boolean.TRUE.equals(body.get("pinned"))));
+  }
+
   @PostMapping("/announcements/{id}/push")
   public ApiResponse<Map<String, Object>> push(@PathVariable long id,
                                                @RequestBody(required = false) Map<String, Object> body) {

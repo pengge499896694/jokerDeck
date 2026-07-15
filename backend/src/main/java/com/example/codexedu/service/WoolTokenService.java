@@ -34,6 +34,8 @@ public class WoolTokenService {
           maskToken(token.tokenValue()),
           token.baseUrl(),
           token.note(),
+          token.availableModels(),
+          token.modelImage(),
           token.totalQuota(),
           token.remainingQuota(),
           token.status(),
@@ -91,6 +93,8 @@ public class WoolTokenService {
         safe(request.tokenValue(), ""),
         safe(request.baseUrl(), ""),
         safe(request.note(), ""),
+        safe(request.availableModels(), ""),
+        emptyToNull(request.modelImage()),
         safe(request.totalQuota(), ""),
         safe(request.remainingQuota(), ""),
         status,
@@ -113,6 +117,8 @@ public class WoolTokenService {
         safe(request.tokenValue(), ""),
         safe(request.baseUrl(), ""),
         safe(request.note(), ""),
+        safe(request.availableModels(), ""),
+        emptyToNull(request.modelImage()),
         safe(request.totalQuota(), ""),
         safe(request.remainingQuota(), ""),
         status,
@@ -197,7 +203,7 @@ public class WoolTokenService {
     String note = parsed.getOrDefault("note", "通过 CC Switch 一键导入");
     String displayName = parsed.getOrDefault("name", provider + " 导入");
 
-    mapper.insert(displayName, category, "Claude Code", tokenValue, baseUrl, note, "", "", "可用", null, 0);
+    mapper.insert(displayName, category, "Claude Code", tokenValue, baseUrl, note, "", null, "", "", "可用", null, 0);
     return mapper.findById(mapper.lastInsertId());
   }
 

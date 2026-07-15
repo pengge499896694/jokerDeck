@@ -28,11 +28,11 @@
                 <strong>公告提醒</strong>
                 <button v-if="unreadCount" @click="markAllRead">全部已读</button>
               </div>
-              <button v-for="notice in announcements" :key="notice.id" class="notice-item" :class="{ unread: !isAnnouncementRead(notice.id) }" @click="openAnnouncement(notice)">
+              <button v-for="notice in announcements" :key="notice.id" class="notice-item" :class="{ unread: !isAnnouncementRead(notice) }" @click="openAnnouncement(notice)">
                 <span class="notice-dot" />
                 <span class="notice-copy">
                   <strong>{{ notice.title }}</strong>
-                  <small>{{ notice.category }} · {{ notice.createdAt }}</small>
+                  <small>{{ notice.pinned ? '置顶 · ' : '' }}{{ notice.category }} · {{ notice.createdAt }}</small>
                 </span>
               </button>
               <div v-if="!announcements.length" class="notice-empty">暂无公告</div>
@@ -158,6 +158,10 @@
                   <span v-if="token.totalQuota" class="token-quota">总额度 {{ token.totalQuota }}</span>
                   <span v-if="token.remainingQuota" class="token-quota remain">剩余 {{ token.remainingQuota }}</span>
                 </div>
+                <div v-if="tokenModelList(token).length" class="token-models">
+                  <span v-for="model in tokenModelList(token)" :key="model" class="token-model-chip">{{ model }}</span>
+                </div>
+                <img v-if="token.modelImage" :src="token.modelImage" class="token-model-image" alt="可用模型" />
                 <div class="token-import-row">
                   <button
                     class="token-import-btn"
@@ -608,6 +612,10 @@
                   <template v-if="token.remainingQuota">剩余 {{ token.remainingQuota }}</template>
                   <template v-if="token.totalQuota"> / 总额 {{ token.totalQuota }}</template>
                 </span>
+                <span v-if="tokenModelList(token).length" class="list-row-models">
+                  <span v-for="model in tokenModelList(token)" :key="model" class="token-model-chip compact">{{ model }}</span>
+                </span>
+                <img v-if="token.modelImage" :src="token.modelImage" class="list-row-model-image" alt="可用模型" />
               </span>
               <div class="list-row-actions">
                 <button
@@ -799,9 +807,18 @@ const groupedTokens = computed(() => {
       return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib)
     })
 })
-const readAnnouncementIds = ref<number[]>([])
+
+function tokenModelList(token: WoolTokenPublicRow) {
+  return (token.availableModels || '')
+    .split(/[\n,，、;；]+/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+    .slice(0, 12)
+}
+
+const readAnnouncementKeys = ref<string[]>([])
 const announcementReadKey = 'jokerdeck_read_announcements'
-const unreadCount = computed(() => announcements.value.filter((item) => !readAnnouncementIds.value.includes(item.id)).length)
+const unreadCount = computed(() => announcements.value.filter((item) => !isAnnouncementRead(item)).length)
 const hasNextAnnouncement = computed(() => {
   if (!activeAnnouncement.value) return false
   const index = announcements.value.findIndex((item) => item.id === activeAnnouncement.value?.id)
@@ -822,7 +839,7 @@ let countdownTimer: number | undefined
 function openAnnouncement(a: AnnouncementRow) {
   activeAnnouncement.value = a
   noticeListOpen.value = false
-  markAnnouncementRead(a.id)
+  markAnnouncementRead(a)
 }
 
 function closeAnnouncement() {
@@ -874,22 +891,31 @@ function openNextAnnouncement() {
   if (next) openAnnouncement(next)
 }
 
-function isAnnouncementRead(id: number) {
-  return readAnnouncementIds.value.includes(id)
+function announcementReadToken(item: AnnouncementRow) {
+  return `${item.id}:${item.readVersion || 1}:${item.pinned ? 1 : 0}`
+}
+
+function isAnnouncementRead(item: AnnouncementRow) {
+  const token = announcementReadToken(item)
+  return readAnnouncementKeys.value.includes(token) || readAnnouncementKeys.value.includes(String(item.id))
 }
 
 function persistReadAnnouncements() {
-  localStorage.setItem(announcementReadKey, JSON.stringify(readAnnouncementIds.value))
+  localStorage.setItem(announcementReadKey, JSON.stringify(readAnnouncementKeys.value))
 }
 
-function markAnnouncementRead(id: number) {
-  if (readAnnouncementIds.value.includes(id)) return
-  readAnnouncementIds.value = [...readAnnouncementIds.value, id]
+function markAnnouncementRead(item: AnnouncementRow) {
+  const token = announcementReadToken(item)
+  if (readAnnouncementKeys.value.includes(token)) return
+  readAnnouncementKeys.value = [
+    ...readAnnouncementKeys.value.filter((key) => !key.startsWith(`${item.id}:`) && key !== String(item.id)),
+    token
+  ]
   persistReadAnnouncements()
 }
 
 function markAllRead() {
-  readAnnouncementIds.value = announcements.value.map((item) => item.id)
+  readAnnouncementKeys.value = announcements.value.map((item) => announcementReadToken(item))
   persistReadAnnouncements()
 }
 
@@ -1148,6 +1174,10 @@ function planClass(plan: string) {
 }
 
 function handleToolClick(tool: ToolItem) {
+  if (tool.route === '/tool/claude-setup') {
+    router.push(tool.route)
+    return
+  }
   const userRank = user.value ? planRank(user.value.memberPlan || '未开通') : planRank('普通用户')
   if (userRank < planRank(tool.requiredPlan)) {
     upgradeTargetPlan.value = tool.requiredPlan
@@ -1408,9 +1438,9 @@ function initParticles() {
 onMounted(async () => {
   try {
     const stored = JSON.parse(localStorage.getItem(announcementReadKey) || '[]')
-    readAnnouncementIds.value = Array.isArray(stored) ? stored.filter((id): id is number => Number.isInteger(id)) : []
+    readAnnouncementKeys.value = Array.isArray(stored) ? stored.map(String).filter(Boolean) : []
   } catch {
-    readAnnouncementIds.value = []
+    readAnnouncementKeys.value = []
   }
 
   try {
@@ -1433,7 +1463,10 @@ onMounted(async () => {
 
   try {
     announcements.value = await publicApi.announcements()
-    // 不再进站自动弹公告：铃铛红点已提示未读，避免一进来就被弹框打断
+    const pinnedUnread = announcements.value.find((item) => item.pinned && !isAnnouncementRead(item))
+    if (pinnedUnread) {
+      window.setTimeout(() => openAnnouncement(pinnedUnread), 500)
+    }
   } catch { /* fallback handled in api layer */ }
 
   try {
@@ -1448,7 +1481,7 @@ onMounted(async () => {
     const res = await publicApi.siteSettings()
     if (res.data?.data) siteIntro.value = res.data.data
     // 首次进入自动弹网站介绍：有内容 + 本机没弹过才弹，之后用 localStorage 记住不再打扰
-    if (siteIntro.value.introContent && !localStorage.getItem(siteIntroSeenKey)) {
+    if (siteIntro.value.introContent && !localStorage.getItem(siteIntroSeenKey) && !activeAnnouncement.value) {
       window.setTimeout(() => { siteIntroVisible.value = true }, 400)
     }
   } catch { /* 拉取失败则不弹网站介绍 */ }
@@ -1482,6 +1515,11 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+:global(html) { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 42%, transparent) transparent; }
+:global(::-webkit-scrollbar) { width: 10px; height: 10px; }
+:global(::-webkit-scrollbar-track) { background: transparent; }
+:global(::-webkit-scrollbar-thumb) { border: 3px solid transparent; border-radius: 999px; background: color-mix(in srgb, var(--accent) 38%, transparent); background-clip: content-box; }
+:global(::-webkit-scrollbar-thumb:hover) { background: color-mix(in srgb, var(--accent) 62%, transparent); background-clip: content-box; }
 .home { position: relative; min-height: 100vh; background: var(--bg-primary); overflow-x: hidden; }
 
 /* ===== Particle Canvas ===== */
@@ -1816,6 +1854,19 @@ onMounted(async () => {
 .token-import-btn:disabled { opacity: 0.6; cursor: default; }
 .token-import-btn.ghost { background: transparent; border-color: var(--border); color: var(--text-secondary); }
 .token-import-btn.ghost:hover:not(:disabled) { background: transparent; border-color: var(--accent); color: var(--accent); }
+.token-models, .list-row-models { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.token-model-chip {
+  max-width: 100%; padding: 3px 7px; border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  font-size: 11px; font-weight: 700; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.token-model-chip.compact { font-size: 10px; padding: 2px 6px; }
+.token-model-image, .list-row-model-image {
+  width: 100%; max-height: 150px; object-fit: contain; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg-secondary);
+}
+.list-row-model-image { max-height: 180px; margin-top: 4px; }
 .codexpp-loading { padding: 24px 0; text-align: center; color: var(--text-muted); font-size: 14px; }
 .codexpp-field { margin-bottom: 14px; text-align: left; }
 .codexpp-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
